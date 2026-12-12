@@ -1,4 +1,6 @@
 class Equipment < ApplicationRecord
+  include AttachmentRules
+
   belongs_to :boat
   belongs_to :parent, class_name: "Equipment", optional: true, inverse_of: :children
   has_many :children, -> { order(:position, :name) }, class_name: "Equipment", foreign_key: :parent_id,
@@ -6,6 +8,11 @@ class Equipment < ApplicationRecord
   has_many :hour_meter_readings, -> { chronological.reverse_order }, dependent: :destroy
   has_many :maintenance_plans, -> { order(:title) }, dependent: :destroy, inverse_of: :equipment
   has_many :maintenance_tasks, dependent: :destroy
+  has_many :interventions, -> { newest_first }, dependent: :destroy, inverse_of: :equipment
+  # Manuals, warranty, wiring diagrams…
+  has_many_attached :documents
+
+  attachment_rules :documents, content_types: DOCUMENTS, max_count: 20
 
   enum :side, { center: 0, port: 1, starboard: 2 }, validate: { allow_nil: true }
 
@@ -52,6 +59,12 @@ class Equipment < ApplicationRecord
   end
 
   def depth = ancestors.size
+
+  # This equipment and everything stored under it: the history of an engine
+  # includes its water pump impeller.
+  def subtree_ids
+    [ id, *descendant_ids_in(Equipment.where(boat_id: boat_id).select(:id, :parent_id).to_a) ]
+  end
 
   # Equipment of the same boat this one can be moved under: neither itself nor one of its descendants.
   def possible_parents

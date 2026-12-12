@@ -1,0 +1,39 @@
+# Today in the tests: 12 December 2026.
+
+# Closed the oil change of last year.
+oil_change_last_year:
+  boat: alize
+  equipment: port_engine
+  maintenance_task: oil_change_last_year
+  title: Vidange huile moteur
+  performed_on: 2025-11-20
+  hours: 1000
+  performed_by: owner
+  labor_cost_cents: 0
+
+# Free intervention by a professional, on a sub-equipment of the port engine.
+impeller_replacement:
+  boat: alize
+  equipment: impeller
+  title: Remplacement de la turbine
+  performed_on: 2026-06-14
+  performed_by: professional
+  provider_name: Chantier du port
+  labor_cost_cents: 18500
+  notes: Turbine Jabsco d'origine fendue.
+
+rigging_inspection:
+  boat: alize
+  equipment: rigging
+  title: Contrôle gréement dormant
+  performed_on: 2026-01-01
+  performed_by: professional
+  provider_name: Gréement Services
+  labor_cost_cents: 32050
+
+mistral_service:
+  boat: other_users_boat
+  equipment: mistral_engine
+  title: Révision
+  performed_on: 2026-09-01
+  hours: 300

@@ -1,0 +1,54 @@
+require "application_system_test_case"
+
+class JournalTest < ApplicationSystemTestCase
+  setup do
+    visit new_session_path
+    fill_in "Adresse e-mail", with: users(:one).email_address
+    fill_in "Mot de passe", with: "password"
+    click_on "Se connecter"
+    assert_selector "h1", text: "Tableau de bord"
+  end
+
+  test "recording an intervention that closes a task from the + Intervention button" do
+    click_on "Intervention"
+    click_on "Alizé"
+    assert_selector "h1", text: "Enregistrer une intervention"
+
+    select "Vidange huile moteur", from: "Tâche close par cette intervention"
+    assert_no_select "Équipement" # the task's
+    assert_field "Opération", with: "Vidange huile moteur"
+    fill_in "Heures relevées", with: "1260"
+    choose "Un professionnel", allow_label_click: true
+    fill_in "Nom du professionnel", with: "Chantier du port"
+    fill_in "Main d'œuvre", with: "95,50"
+    attach_file "Factures", file_fixture("invoice.pdf")
+    click_on "Enregistrer l'intervention"
+
+    assert_text "Vidange huile moteur : fait. Prochaine échéance :"
+    assert_text "Chantier du port (professionnel)"
+    assert_text "95,50"
+    assert_text "invoice.pdf"
+
+    click_on "Voir le journal"
+    assert_selector ".gb-entry", text: "Vidange huile moteur"
+  end
+
+  test "reporting a fault, then repairing it" do
+    within(".boat-list") { click_on "Alizé" }
+    click_on "Signaler une panne"
+    select "— — Turbine", from: "Équipement"
+    fill_in "Panne", with: "Débit d'eau faible"
+    choose "Haute", allow_label_click: true
+    attach_file "Photo", file_fixture("photo.jpg")
+    click_on "Signaler la panne"
+    assert_text "Panne signalée : Débit d'eau faible."
+
+    click_on "Marquer comme réparé"
+    fill_in "Notes", with: "Turbine changée"
+    click_on "Enregistrer l'intervention"
+    assert_text "Débit d'eau faible : fait."
+
+    click_on "Panne : Débit d'eau faible"
+    assert_selector ".gb-pill--success", text: "Fait"
+  end
+end

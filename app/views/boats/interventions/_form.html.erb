@@ -1,0 +1,104 @@
+<%# Nouvelle intervention (libre ou qui clôt une tâche) et modification. %>
+<% creating = intervention.new_record? %>
+<% task = intervention.maintenance_task %>
+<%= form_with model: [ boat, intervention ], class: "form" do |form| %>
+  <%= render "shared/form_errors", record: intervention %>
+
+  <div data-controller="conditional prefill" class="form">
+    <% if creating && (open_tasks = open_task_options(boat, task&.id)).present? %>
+      <div class="field">
+        <%= form.label :maintenance_task_id %>
+        <%= form.select :maintenance_task_id, open_tasks, { include_blank: t(".no_task") },
+              data: { conditional_target: "source", action: "conditional#update prefill#fill" }, aria: { describedby: "task-hint" } %>
+        <small class="field__hint" id="task-hint"><%= t(".task_hint") %></small>
+      </div>
+    <% end %>
+
+    <% if task %>
+      <%= tag.p t(".equipment_of_task", equipment: task.equipment.display_name), class: "field__hint",
+            data: ({ conditional_target: "part", conditional_when: "present" } if creating) %>
+    <% end %>
+    <% unless intervention.closes_task? %>
+      <div class="field" data-conditional-target="part" data-conditional-when="blank">
+        <%= form.label :equipment_id %>
+        <%= form.select :equipment_id, equipment_tree_options(boat.equipment), { include_blank: true }, required: true %>
+      </div>
+    <% end %>
+    <div class="field">
+      <%= form.label :title %>
+      <%= form.text_field :title, required: true, maxlength: 100, placeholder: t(".title_placeholder"),
+            data: { prefill_target: "field" }, aria: { describedby: ("title-hint" if creating) } %>
+      <% if creating %>
+        <small class="field__hint" id="title-hint"><%= t(".title_hint") %></small>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :performed_on %>
+      <%= form.date_field :performed_on, required: true, max: Current.user.today %>
+    </div>
+    <% if boat.hour_meters.any? %>
+      <div class="field">
+        <%= form.label :hours %>
+        <%= form.number_field :hours, min: 0, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "hours-hint" },
+              required: task&.maintenance_plan&.interval_hours.present? %>
+      </div>
+    <% end %>
+  </div>
+  <% if boat.hour_meters.any? %>
+    <small class="field__hint" id="hours-hint"><%= t(creating ? ".hours_hint" : ".hours_hint_edit") %></small>
+  <% end %>
+
+  <% if task&.maintenance_plan&.plan_parts&.any? %>
+    <div class="field">
+      <span class="field__label"><%= t(".planned_parts") %></span>
+      <ul class="card card--flush parts" role="list">
+        <% task.maintenance_plan.plan_parts.each do |part| %>
+          <li class="parts__row"><span><%= part.name %></span><span class="data"><%= plan_part_quantity(part) %></span></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div data-controller="conditional" class="form">
+    <fieldset class="field segmented">
+      <legend><%= Intervention.human_attribute_name(:performed_by) %></legend>
+      <% Intervention.performed_bies.each_key do |who| %>
+        <%= form.radio_button :performed_by, who, data: { conditional_target: "source", action: "conditional#update" } %>
+        <%= form.label :performed_by, Intervention.human_attribute_name("performed_by.#{who}"), value: who %>
+      <% end %>
+    </fieldset>
+    <div class="field" data-conditional-target="part" data-conditional-when="professional">
+      <%= form.label :provider_name %>
+      <%= form.text_field :provider_name, maxlength: 100, placeholder: t(".provider_placeholder") %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= form.label :labor_cost %>
+    <div class="input-unit">
+      <%= form.text_field :labor_cost, inputmode: "decimal", class: "input--data", placeholder: "0,00", aria: { describedby: "cost-hint" } %>
+      <span aria-hidden="true">€</span>
+    </div>
+    <small class="field__hint" id="cost-hint"><%= t(".cost_hint") %></small>
+  </div>
+
+  <div class="field">
+    <%= form.label :notes %>
+    <%= form.text_area :notes, rows: 4, placeholder: t(".notes_placeholder") %>
+  </div>
+
+  <div class="field">
+    <%= form.label :photos %>
+    <%= form.file_field :photos, multiple: true, accept: AttachmentRules::IMAGES.join(","), include_hidden: false %>
+  </div>
+  <div class="field">
+    <%= form.label :invoices %>
+    <%= form.file_field :invoices, multiple: true, accept: AttachmentRules::DOCUMENTS.join(","), include_hidden: false, aria: { describedby: "files-hint" } %>
+    <small class="field__hint" id="files-hint"><%= t(".files_hint", size: AttachmentRules::MAX_SIZE / 1.megabyte) %></small>
+  </div>
+
+  <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(creating ? ".submit_new" : ".submit_edit")) %>
+<% end %>

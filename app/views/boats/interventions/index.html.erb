@@ -1,0 +1,37 @@
+<% content_for :title, t(".title", name: @equipment&.display_name || @boat.name) %>
+
+<div class="page-head">
+  <h1><%= t(".heading") %></h1>
+  <nav class="breadcrumb" aria-label="<%= t("boats.equipment.show.path") %>">
+    <%= safe_join([ link_to(@boat.name, boat_path(@boat)), (link_to(@equipment.display_name, boat_equipment_path(@boat, @equipment)) if @equipment) ].compact, " › ") %>
+  </nav>
+</div>
+
+<% if @equipment %>
+  <p class="small muted"><%= t(".equipment_scope") %> <%= link_to t(".whole_boat"), boat_interventions_path(@boat) %></p>
+<% end %>
+
+<% if @interventions.any? %>
+  <% by_year = @interventions.group_by { |intervention| intervention.performed_on.year } %>
+  <% Intervention.labor_cost_by_year(@interventions).each do |year, cents| %>
+    <section class="section" aria-labelledby="year-<%= year %>">
+      <div class="year-head">
+        <h2 id="year-<%= year %>" class="data"><%= year %></h2>
+        <p class="small muted"><%= t(".year_summary", count: by_year[year].size, cost: format_money(cents)) %></p>
+      </div>
+      <ul class="task-list" role="list">
+        <% by_year[year].each do |intervention| %>
+          <li><%= render Gb::LogEntryComponent.new(intervention: intervention, show_equipment: @equipment.nil? || intervention.equipment_id != @equipment.id) %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+<% else %>
+  <div class="card section">
+    <p class="muted"><%= t(@equipment ? ".empty_equipment" : ".empty") %></p>
+  </div>
+<% end %>
+
+<p class="links"><%= link_to t("app.back"), @equipment ? boat_equipment_path(@boat, @equipment) : boat_path(@boat) %></p>
+
+<%= render "shared/fab", href: new_boat_intervention_path(@boat, equipment_id: @equipment&.id) %>

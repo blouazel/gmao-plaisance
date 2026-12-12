@@ -1,4 +1,6 @@
 class BoatsController < ApplicationController
+  include AttachmentParams
+
   before_action :set_boat, only: %i[ show edit update destroy ]
 
   def show
@@ -41,7 +43,8 @@ class BoatsController < ApplicationController
     end
 
     def boat_params
-      params.expect(boat: [ :kind, :name, :builder, :model_label, :year, :length_m, :registration, :home_port,
-        :wintering_on, :recommissioning_on ])
+      attributes = params.expect(boat: [ :kind, :name, :builder, :model_label, :year, :length_m, :registration, :home_port,
+        :wintering_on, :recommissioning_on, :photo, :remove_photo ])
+      keep_attachments(@boat, attributes, one: :photo)
     end
 end

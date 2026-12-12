@@ -5,6 +5,7 @@
   "files": [
     "components/Button/README.md",
     "components/HourMeter/README.md",
+    "components/LogEntry/README.md",
     "components/StatTile/README.md",
     "components/StatusPill/README.md",
     "components/TabBar/README.md",
@@ -23,6 +24,11 @@
       "name": "HourMeter",
       "group": "Données",
       "summary": "Carte du compteur d'heures d'un moteur : valeur courante, prochaine échéance en heures et progression vers elle."
+    },
+    {
+      "name": "LogEntry",
+      "group": "Listes",
+      "summary": "Ligne du journal d'interventions : date en colonne à gauche, titre, ligne de contexte et coût à droite."
     },
     {
       "name": "StatTile",

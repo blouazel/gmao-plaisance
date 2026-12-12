@@ -9,6 +9,25 @@
   <%= render "form", boat: @boat, equipment: @equipment %>
 </div>
 
+<% if @equipment.documents.attached? %>
+  <section class="section section-gap" aria-labelledby="documents-title">
+    <h2 id="documents-title"><%= Equipment.human_attribute_name(:documents) %></h2>
+    <ul class="card card--flush parts" role="list">
+      <% @equipment.documents.each do |document| %>
+        <li class="parts__row">
+          <span><%= document.filename %></span>
+          <%= button_to boat_equipment_document_path(@boat, @equipment, document), method: :delete,
+                class: "gb-btn gb-btn--secondary gb-btn--icon", title: t(".destroy_document", name: document.filename),
+                aria: { label: t(".destroy_document", name: document.filename) },
+                form: { data: { turbo_confirm: t(".destroy_document_confirm", name: document.filename) } } do %>
+            <%= render "shared/icon_trash" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
 <section class="section danger-zone" aria-labelledby="danger-zone">
   <h2 id="danger-zone" class="visually-hidden"><%= t(".destroy") %></h2>
   <p class="muted small"><%= t(".destroy_hint") %></p>

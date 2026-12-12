@@ -93,4 +93,28 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :not_found
   end
+
+  test "a photo of the boat, shown on its page, then removed" do
+    boat = boats(:alize)
+
+    patch boat_path(boat), params: { boat: { photo: fixture_file_upload("photo.jpg", "image/jpeg") } }
+    assert boat.reload.photo.attached?
+
+    get boat_path(boat)
+    assert_select "img.boat-cover[alt='Photo de Alizé']"
+
+    patch boat_path(boat), params: { boat: { name: "Alizé II" } }
+    assert boat.reload.photo.attached?, "an empty file field keeps the photo"
+
+    patch boat_path(boat), params: { boat: { remove_photo: "1" } }
+    assert_not boat.reload.photo.attached?
+  end
+
+  test "show: the latest interventions and a report fault button" do
+    get boat_path(boats(:alize))
+
+    assert_select "#journal-title + .task-list .gb-entry", 3
+    assert_select "a[href='#{new_boat_maintenance_task_path(boats(:alize))}']", "Signaler une panne"
+    assert_select ".fab-dock a[href='#{new_boat_intervention_path(boats(:alize))}']"
+  end
 end

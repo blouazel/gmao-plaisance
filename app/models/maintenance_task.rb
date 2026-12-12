@@ -1,18 +1,30 @@
 # Something to do on a piece of equipment: the open occurrence of a
-# preventive plan, or a corrective task (a fault to repair, step 3).
+# preventive plan, or a corrective task, a fault reported by the owner (title,
+# description, priority, photo) that stays open until it is repaired.
 #
-# Its status (overdue, due soon, upcoming) is never stored: see #deadline.
+# It is closed by an intervention (see MaintenanceTask::Completion). Its status
+# (overdue, due soon, upcoming) is never stored: see #deadline.
 class MaintenanceTask < ApplicationRecord
+  include AttachmentRules
+
   belongs_to :boat
   belongs_to :equipment
   belongs_to :maintenance_plan, optional: true
+  has_one :intervention, dependent: :nullify
+  has_one_attached :photo
 
   enum :kind, { preventive: 0, corrective: 1 }, validate: true
   enum :state, { open: 0, done: 1, cancelled: 2 }, default: :open, validate: true
+  enum :priority, { low: 0, normal: 1, high: 2 }, prefix: true, default: :normal, validate: true
+
+  attachment_rules :photo, content_types: IMAGES
+  removable_attachment :photo
 
   normalizes :title, with: ->(value) { value.squish.presence }
+  normalizes :description, with: ->(value) { value.strip.presence }
 
   validates :title, presence: true, length: { maximum: 100 }
+  validates :description, length: { maximum: 5_000 }
   validates :maintenance_plan, presence: true, if: :preventive?
   validates :maintenance_plan, absence: true, if: :corrective?
   validates :due_hours, :baseline_hours, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
@@ -44,6 +56,8 @@ class MaintenanceTask < ApplicationRecord
   def interval_hours
     maintenance_plan&.interval_hours || (due_hours - baseline_hours if due_hours && baseline_hours)
   end
+
+  def priority_name = self.class.human_attribute_name("priority.#{priority}")
 
   # Recomputes title and due date and hours from the plan and the baseline.
   def reschedule

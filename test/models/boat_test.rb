@@ -107,4 +107,23 @@ class BoatTest < ActiveSupport::TestCase
     assert_equal Date.new(2027, 10, 1), maintenance_tasks(:wintering).reload.due_on
     assert_equal Date.new(2026, 11, 20), maintenance_tasks(:oil_change).reload.due_on
   end
+
+  test "a photo, which must be an image, and can be removed" do
+    boat = boats(:alize)
+    boat.photo.attach(fixture_file_upload("notes.txt", "text/plain"))
+    assert boat.tap(&:validate).errors.of_kind?(:photo, :content_type)
+
+    boat.photo.attach(fixture_file_upload("photo.jpg", "image/jpeg"))
+    boat.save!
+    assert boat.reload.photo.attached?
+
+    boat.update!(remove_photo: true)
+    assert_not boat.reload.photo.attached?
+  end
+
+  test "destroying a boat destroys its journal" do
+    assert_difference -> { Intervention.count }, -3 do
+      boats(:alize).destroy!
+    end
+  end
 end

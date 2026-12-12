@@ -1,0 +1,40 @@
+<% content_for :title, t(".title") %>
+
+<div class="page-head">
+  <h1><%= t(".title") %></h1>
+  <p class="muted"><%= @intervention.title %> · <span class="data"><%= l(@intervention.performed_on) %></span></p>
+</div>
+
+<div class="card">
+  <%= render "form", boat: @boat, intervention: @intervention %>
+</div>
+
+<% files = @intervention.photos.attachments + @intervention.invoices.attachments %>
+<% if files.any? %>
+  <section class="section section-gap" aria-labelledby="files-title">
+    <h2 id="files-title"><%= t(".files") %></h2>
+    <ul class="card card--flush parts" role="list">
+      <% files.each do |file| %>
+        <li class="parts__row">
+          <span><%= file.filename %></span>
+          <%= button_to boat_intervention_attachment_path(@boat, @intervention, file), method: :delete,
+                class: "gb-btn gb-btn--secondary gb-btn--icon", title: t(".destroy_file", name: file.filename),
+                aria: { label: t(".destroy_file", name: file.filename) },
+                form: { data: { turbo_confirm: t(".destroy_file_confirm", name: file.filename) } } do %>
+            <%= render "shared/icon_trash" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% unless @intervention.closes_task? %>
+  <section class="section section-gap danger-zone" aria-labelledby="danger-zone">
+    <h2 id="danger-zone" class="visually-hidden"><%= t(".destroy") %></h2>
+    <%= button_to t(".destroy"), boat_intervention_path(@boat, @intervention), method: :delete, class: "gb-btn gb-btn--secondary",
+          form: { data: { turbo_confirm: t(".destroy_confirm", title: @intervention.title) } } %>
+  </section>
+<% end %>
+
+<p class="links"><%= link_to t("app.cancel"), boat_intervention_path(@boat, @intervention) %></p>

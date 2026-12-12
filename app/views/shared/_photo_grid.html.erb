@@ -1,0 +1,14 @@
+<%# Vignettes carrées ; chacune ouvre la photo entière. %>
+<ul class="photo-grid" role="list">
+  <% photos.each do |photo| %>
+    <li>
+      <%= link_to rails_blob_path(photo, disposition: :inline), class: "photo-grid__item", target: "_blank", rel: "noopener" do %>
+        <% if photo.variable? %>
+          <%= image_tag photo.variant(resize_to_fill: [ 320, 320 ]), alt: photo.filename.to_s, loading: "lazy", width: 160, height: 160 %>
+        <% else %>
+          <span class="photo-grid__name"><%= photo.filename %></span>
+        <% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

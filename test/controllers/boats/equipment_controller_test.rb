@@ -94,4 +94,26 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     post boat_equipment_index_path(boats(:other_users_boat)), params: { equipment: { name: "Intrus" } }
     assert_response :not_found
   end
+
+  test "documents are added to the existing ones and listed" do
+    engine = equipment(:port_engine)
+    engine.documents.attach(fixture_file_upload("invoice.pdf", "application/pdf"))
+
+    patch boat_equipment_path(@boat, engine), params: { equipment: { name: "Moteur", documents: [ fixture_file_upload("photo.jpg", "image/jpeg") ] } }
+    assert_equal %w[ invoice.pdf photo.jpg ], engine.reload.documents.map { it.filename.to_s }.sort
+
+    get boat_equipment_path(@boat, engine)
+    assert_select ".file-list__name", 2
+
+    get edit_boat_equipment_path(@boat, engine)
+    assert_select "button[aria-label='Retirer invoice.pdf']"
+  end
+
+  test "show: the history includes the sub-equipment" do
+    get boat_equipment_path(@boat, equipment(:port_engine))
+
+    assert_select "#history-title ~ .task-list .gb-entry__title", "Remplacement de la turbine"
+    assert_select "#history-title ~ .task-list .gb-entry", 2
+    assert_select ".fab-dock a[href=?]", new_boat_intervention_path(@boat, equipment_id: equipment(:port_engine).id)
+  end
 end

@@ -25,7 +25,8 @@ module Gb
         [
           (@task.boat.name if @show_boat),
           @task.equipment.display_name,
-          (@task.maintenance_plan ? helpers.plan_frequency(@task.maintenance_plan) : t("gb.task_row.corrective"))
+          (@task.maintenance_plan ? helpers.plan_frequency(@task.maintenance_plan) : t("gb.task_row.corrective")),
+          (t("gb.task_row.high_priority") if @task.corrective? && @task.priority_high?)
         ].compact.join(" · ")
       end
   end

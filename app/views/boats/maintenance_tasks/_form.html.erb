@@ -1,0 +1,44 @@
+<%# Signalement d'une panne (tâche corrective) et sa modification. %>
+<%= form_with model: [ boat, task ], class: "form" do |form| %>
+  <%= render "shared/form_errors", record: task %>
+
+  <div class="field">
+    <%= form.label :equipment_id %>
+    <%= form.select :equipment_id, equipment_tree_options(boat.equipment), { include_blank: true }, required: true %>
+  </div>
+  <div class="field">
+    <%= form.label :title, t(".title") %>
+    <%= form.text_field :title, required: true, maxlength: 100, placeholder: t(".title_placeholder"), autofocus: task.new_record? %>
+  </div>
+  <div class="field">
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 4, placeholder: t(".description_placeholder") %>
+  </div>
+
+  <fieldset class="field segmented segmented--3">
+    <legend><%= MaintenanceTask.human_attribute_name(:priority) %></legend>
+    <% MaintenanceTask.priorities.each_key do |priority| %>
+      <%= form.radio_button :priority, priority %>
+      <%= form.label :priority, MaintenanceTask.human_attribute_name("priority.#{priority}"), value: priority %>
+    <% end %>
+  </fieldset>
+
+  <div class="field">
+    <%= form.label :due_on, t(".due_on") %>
+    <%= form.date_field :due_on, aria: { describedby: "due-hint" } %>
+    <small class="field__hint" id="due-hint"><%= t(".due_hint") %></small>
+  </div>
+
+  <div class="field">
+    <%= form.label :photo %>
+    <% if task.photo.attached? && task.photo.persisted? %>
+      <div class="field field--check">
+        <%= form.check_box :remove_photo %>
+        <%= form.label :remove_photo, t(".remove_photo", name: task.photo.filename) %>
+      </div>
+    <% end %>
+    <%= form.file_field :photo, accept: AttachmentRules::IMAGES.join(",") %>
+  </div>
+
+  <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(task.new_record? ? ".submit_new" : ".submit_edit")) %>
+<% end %>

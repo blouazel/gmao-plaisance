@@ -51,5 +51,11 @@
     <small class="field__hint" id="side-hint"><%= t(".side_hint") %></small>
   </div>
 
+  <div class="field">
+    <%= form.label :documents %>
+    <%= form.file_field :documents, multiple: true, accept: AttachmentRules::DOCUMENTS.join(","), include_hidden: false, aria: { describedby: "documents-hint" } %>
+    <small class="field__hint" id="documents-hint"><%= t(".documents_hint", size: AttachmentRules::MAX_SIZE / 1.megabyte) %></small>
+  </div>
+
   <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(equipment.new_record? ? ".submit_new" : ".submit_edit")) %>
 <% end %>

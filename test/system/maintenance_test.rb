@@ -31,10 +31,14 @@ class MaintenanceTest < ApplicationSystemTestCase
     visit root_path
     within("#overdue") { click_on "Vidange tribord" }
     click_on "Marquer comme fait"
+    assert_field "Opération", with: "Vidange tribord" # proposed from the task, can be changed
+    assert_text "Filtre à huile"
     fill_in "Heures relevées", with: "1185"
-    click_on "Enregistrer"
+    click_on "Enregistrer l'intervention"
 
     assert_text "Vidange tribord : fait. Prochaine échéance :"
+    assert_selector "h1", text: "Vidange tribord"
+    visit root_path
     within("#upcoming") { assert_text "Vidange tribord" }
   end
 end
