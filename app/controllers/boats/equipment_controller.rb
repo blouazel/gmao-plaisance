@@ -1,5 +1,6 @@
 class Boats::EquipmentController < ApplicationController
   include BoatScoped
+  include AttachmentParams
 
   before_action :set_equipment, only: %i[ show edit update destroy ]
 
@@ -48,8 +49,8 @@ class Boats::EquipmentController < ApplicationController
     # parent_id is checked against this boat's equipment: an id from another boat is ignored.
     def equipment_params
       attributes = params.expect(equipment: [ :name, :parent_id, :brand, :model_ref, :serial_number,
-        :installed_on, :warranty_until, :tracks_hours, :side, :category ])
+        :installed_on, :warranty_until, :tracks_hours, :side, :category, documents: [] ])
       attributes[:parent_id] = @boat.equipment.find(attributes[:parent_id]).id if attributes[:parent_id].present?
-      attributes
+      keep_attachments(@equipment || @boat.equipment.new, attributes, many: :documents)
     end
 end

@@ -166,7 +166,7 @@ p { margin: 0 0 var(--space-4); }
 /* Fiche et relevés */
 .details { display: grid; gap: var(--space-2); margin: 0; }
 .details div { display: flex; justify-content: space-between; gap: var(--space-3); }
-.details dt { color: var(--ink-muted); }
+.details dt { flex: none; color: var(--ink-muted); }
 .details dd { margin: 0; text-align: right; }
 .readings { margin: 0; padding: 0; list-style: none; }
 .readings__row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); }
@@ -240,3 +240,61 @@ a.gb-task:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .parts__row form { margin: 0; }
 .section-gap { margin-top: var(--space-4); }
 .prose p:last-child { margin-bottom: 0; }
+
+/* L'attribut hidden l'emporte sur les display des classes. */
+[hidden] { display: none !important; }
+
+/* Bouton flottant « + Intervention » : en bas à droite, à portée de pouce. */
+.fab-dock {
+  position: fixed;
+  right: max(var(--space-5), calc((100vw - 480px) / 2 + var(--space-5)));
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+}
+.has-fab .app-main { padding-bottom: calc(var(--space-8) + var(--touch-comfort) + var(--space-5)); }
+
+/* Champ avec unité (€) */
+.input-unit { position: relative; }
+.input-unit input { padding-right: calc(var(--space-3) * 2 + 1ch); }
+.input-unit span { position: absolute; right: var(--space-3); top: 50%; transform: translateY(-50%); color: var(--ink-muted); font: var(--text-data); pointer-events: none; }
+.field input[type="file"] { padding: var(--space-2) var(--space-3); line-height: 26px; }
+
+/* Journal */
+.year-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.year-head h2, .year-head p { margin: 0; }
+a.gb-entry { min-height: var(--touch-min); text-decoration: none; }
+a.gb-entry:hover { border-color: var(--line-strong); }
+a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gb-entry__title, .gb-entry__meta, .gb-entry__day, .gb-entry__month { display: block; }
+
+/* Photos et fichiers joints */
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.photo-grid__item {
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 1; overflow: hidden;
+  background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md);
+  color: var(--ink); text-decoration: none;
+}
+.photo-grid__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-grid__item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.photo-grid__name { padding: var(--space-2); font: var(--text-body-sm); overflow-wrap: anywhere; text-align: center; }
+.file-list { margin: 0; padding: 0; list-style: none; }
+.file-list li + li { border-top: 1px solid var(--line); }
+.file-list__item {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--touch-min); padding: var(--space-2) var(--space-4);
+  color: var(--ink); text-decoration: none;
+}
+.file-list__item svg { flex: none; color: var(--ink-muted); }
+.file-list__item:hover .file-list__name { text-decoration: underline; }
+.file-list__item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.file-list__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.file-list__size { font: var(--text-body-sm); color: var(--ink-muted); white-space: nowrap; }
+
+/* Photo du bateau */
+.boat-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.current-file { display: flex; align-items: center; gap: var(--space-3); }
+.current-file img { width: 88px; height: 50px; object-fit: cover; border-radius: var(--radius-xs); border: 1px solid var(--line); }
+.actions__form { display: flex; flex: 1 1 auto; margin: 0; }
+.actions__form .gb-btn { flex: 1 1 auto; }
+.segmented--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

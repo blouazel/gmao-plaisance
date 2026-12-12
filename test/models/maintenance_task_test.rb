@@ -164,4 +164,39 @@ class MaintenanceTaskTest < ActiveSupport::TestCase
     assert_not task.valid?
     assert task.errors.of_kind?(:maintenance_plan, :invalid)
   end
+
+  test "a corrective task is a reported fault: no plan, a priority, an optional due date" do
+    fault = boats(:alize).maintenance_tasks.new(kind: :corrective, equipment: equipment(:impeller), title: " Débit d'eau  faible ",
+      description: "  Peu d'eau à l'échappement.  ")
+
+    assert fault.valid?
+    assert_equal "Débit d'eau faible", fault.title
+    assert_equal "Peu d'eau à l'échappement.", fault.description
+    assert fault.priority_normal?
+    assert_equal "Normale", fault.priority_name
+    assert_equal :upcoming, fault.due_status
+
+    fault.due_on = Date.new(2026, 12, 20)
+    assert_equal :due_soon, fault.due_status
+
+    fault.maintenance_plan = maintenance_plans(:oil_change)
+    assert fault.tap(&:validate).errors.of_kind?(:maintenance_plan, :present)
+  end
+
+  test "the photo of a fault must be an image and can be removed" do
+    fault = boats(:alize).maintenance_tasks.new(kind: :corrective, equipment: equipment(:impeller), title: "Fuite")
+    fault.photo.attach(fixture_file_upload("invoice.pdf", "application/pdf"))
+    assert fault.tap(&:validate).errors.of_kind?(:photo, :content_type)
+
+    fault.photo.attach(fixture_file_upload("photo.jpg", "image/jpeg"))
+    fault.save!
+    assert fault.photo.attached?
+
+    fault.update!(remove_photo: true)
+    assert_not fault.reload.photo.attached?
+  end
+
+  test "the database refuses an unknown priority" do
+    assert_raises(ActiveRecord::StatementInvalid) { maintenance_tasks(:oil_change).update_column(:priority, 3) }
+  end
 end

@@ -38,6 +38,31 @@
   </div>
 </section>
 
+<% if @equipment.documents.attached? %>
+  <section class="section" aria-labelledby="documents-title">
+    <h2 id="documents-title"><%= Equipment.human_attribute_name(:documents) %></h2>
+    <%= render "shared/file_list", files: @equipment.documents %>
+  </section>
+<% end %>
+
+<section class="section" aria-labelledby="history-title">
+  <h2 id="history-title"><%= t(".history") %></h2>
+  <% history = Intervention.where(equipment_id: @equipment.subtree_ids).newest_first.includes(:equipment) %>
+  <% if (latest = history.limit(5).to_a).any? %>
+    <ul class="task-list" role="list">
+      <% latest.each do |intervention| %>
+        <li><%= render Gb::LogEntryComponent.new(intervention: intervention, show_equipment: intervention.equipment_id != @equipment.id) %></li>
+      <% end %>
+    </ul>
+    <p class="links"><%= link_to t(".all_history"), boat_interventions_path(@boat, equipment_id: @equipment.id) %></p>
+  <% else %>
+    <p class="muted"><%= t(".no_history") %></p>
+  <% end %>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_maintenance_task_path(@boat, equipment_id: @equipment.id)).with_content(t(".report_fault")) %>
+  </div>
+</section>
+
 <section class="section" aria-labelledby="plans-title">
   <h2 id="plans-title"><%= t(".plans") %></h2>
   <% if (plans = @equipment.maintenance_plans.includes(:open_task)).any? %>
@@ -102,3 +127,5 @@
 <% end %>
 
 <p class="links"><%= link_to t("app.back"), boat_path(@boat) %></p>
+
+<%= render "shared/fab", href: new_boat_intervention_path(@boat, equipment_id: @equipment.id) %>

@@ -11,7 +11,11 @@ module BoatsHelper
 
   # Options for the "Rangé dans" select, indented to show the tree.
   def equipment_parent_options(equipment)
-    candidates = equipment.possible_parents
+    equipment_tree_options(equipment.possible_parents)
+  end
+
+  # Options for a select of equipment, indented to show the tree.
+  def equipment_tree_options(candidates)
     by_parent = candidates.group_by(&:parent_id)
     walk = lambda do |parent_id, depth|
       Array(by_parent[parent_id]).flat_map do |item|

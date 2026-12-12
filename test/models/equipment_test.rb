@@ -92,4 +92,19 @@ class EquipmentTest < ActiveSupport::TestCase
   test "the database refuses an unknown category" do
     assert_raises(ActiveRecord::StatementInvalid) { equipment(:rigging).update_column(:category, 13) }
   end
+
+  test "documents: PDF or images" do
+    item = equipment(:port_engine)
+    item.documents.attach(fixture_file_upload("invoice.pdf", "application/pdf"), fixture_file_upload("photo.jpg", "image/jpeg"))
+    assert item.valid?
+
+    item.documents.attach(fixture_file_upload("notes.txt", "text/plain"))
+    assert item.tap(&:validate).errors.of_kind?(:documents, :content_type)
+  end
+
+  test "subtree ids: the equipment and everything under it" do
+    assert_equal [ equipment(:propulsion), equipment(:port_engine), equipment(:starboard_engine), equipment(:impeller) ].map(&:id).sort,
+      equipment(:propulsion).subtree_ids.sort
+    assert_equal [ equipment(:rigging).id ], equipment(:rigging).subtree_ids
+  end
 end

@@ -1,5 +1,9 @@
 <% content_for :title, @boat.name %>
 
+<% if @boat.photo.attached? && @boat.photo.variable? %>
+  <%= image_tag @boat.photo.variant(:cover), alt: t(".photo_alt", name: @boat.name), class: "boat-cover", width: 960, height: 540 %>
+<% end %>
+
 <div class="page-head">
   <h1><%= @boat.name %></h1>
   <p class="muted"><%= boat_summary(@boat) %></p>
@@ -21,6 +25,23 @@
   <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: boat_maintenance_tasks_path(@boat)).with_content(t(".open_schedule")) %>
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_maintenance_task_path(@boat)).with_content(t(".report_fault")) %>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="journal-title">
+  <h2 id="journal-title"><%= t(".journal") %></h2>
+  <% if (latest = @boat.interventions.includes(:equipment).limit(3).to_a).any? %>
+    <ul class="task-list" role="list">
+      <% latest.each do |intervention| %>
+        <li><%= render Gb::LogEntryComponent.new(intervention: intervention) %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted"><%= t(".no_interventions") %></p>
+  <% end %>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: boat_interventions_path(@boat)).with_content(t(".open_journal")) %>
   </div>
 </section>
 
@@ -53,3 +74,5 @@
   <%= link_to t("app.back"), root_path %>
   <%= link_to t(".edit"), edit_boat_path(@boat) %>
 </p>
+
+<%= render "shared/fab", href: new_boat_intervention_path(@boat) %>

@@ -3,6 +3,9 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resources :passwords, param: :token
 
+  # "+ Intervention" from the dashboard: picks the boat first when there are several.
+  get "interventions/new", to: "interventions#new", as: :new_intervention
+
   resources :boats, except: :index do
     scope module: :boats do
       resources :equipment, except: :index do
@@ -10,10 +13,18 @@ Rails.application.routes.draw do
         resources :maintenance_plans, except: :index do
           resources :plan_parts, only: %i[ create destroy ]
         end
+        scope module: :equipment do
+          resources :documents, only: :destroy
+        end
       end
-      resources :maintenance_tasks, only: %i[ index show ] do
+      resources :maintenance_tasks, except: :destroy do
         scope module: :maintenance_tasks do
-          resource :completion, only: %i[ new create ]
+          resource :cancellation, only: :create
+        end
+      end
+      resources :interventions do
+        scope module: :interventions do
+          resources :attachments, only: :destroy
         end
       end
     end

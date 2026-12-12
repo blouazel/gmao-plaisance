@@ -78,4 +78,18 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a.gb-btn--primary[href='#{new_boat_path}']", "Ajouter un bateau"
   end
+
+  test "+ Intervention: asks for the boat, or goes to the boat filtered" do
+    sign_in_as users(:one)
+
+    get root_path
+    assert_select ".fab-dock a[href='#{new_intervention_path}']", /Intervention/
+
+    get root_path(boat_id: boats(:alize).id)
+    assert_select ".fab-dock a[href='#{new_boat_intervention_path(boats(:alize))}']"
+
+    users(:one).boats.destroy_all
+    get root_path
+    assert_select ".fab-dock", 0
+  end
 end

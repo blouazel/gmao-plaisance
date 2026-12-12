@@ -18,4 +18,10 @@
   </div>
 <% end %>
 
+<div class="actions">
+  <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_maintenance_task_path(@boat)).with_content(t(".report_fault")) %>
+</div>
+
 <p class="links"><%= link_to t("app.back"), boat_path(@boat) %></p>
+
+<%= render "shared/fab", href: new_boat_intervention_path(@boat) %>

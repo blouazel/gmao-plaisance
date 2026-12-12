@@ -10,9 +10,37 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_170300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_180100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
 
   create_table "boats", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -67,6 +95,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_170300) do
     t.check_constraint "hours >= 0", name: "hour_meter_readings_hours_positive"
   end
 
+  create_table "interventions", force: :cascade do |t|
+    t.bigint "boat_id", null: false
+    t.bigint "equipment_id", null: false
+    t.bigint "maintenance_task_id"
+    t.string "title", null: false
+    t.date "performed_on", null: false
+    t.integer "hours"
+    t.integer "performed_by", default: 0, null: false
+    t.string "provider_name"
+    t.integer "labor_cost_cents"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["boat_id", "performed_on"], name: "index_interventions_on_boat_id_and_performed_on"
+    t.index ["equipment_id", "performed_on"], name: "index_interventions_on_equipment_id_and_performed_on"
+    t.index ["maintenance_task_id"], name: "index_interventions_on_maintenance_task_id", unique: true
+    t.check_constraint "hours >= 0", name: "interventions_hours_positive"
+    t.check_constraint "labor_cost_cents >= 0", name: "interventions_labor_cost_positive"
+    t.check_constraint "performed_by = ANY (ARRAY[0, 1])", name: "interventions_performed_by_known"
+  end
+
   create_table "maintenance_plans", force: :cascade do |t|
     t.bigint "equipment_id", null: false
     t.string "title", null: false
@@ -97,6 +146,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_170300) do
     t.integer "state", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "description"
+    t.integer "priority", default: 1, null: false
     t.index ["boat_id", "state"], name: "index_maintenance_tasks_on_boat_id_and_state"
     t.index ["equipment_id"], name: "index_maintenance_tasks_on_equipment_id"
     t.index ["maintenance_plan_id"], name: "index_maintenance_tasks_on_maintenance_plan_id"
@@ -104,6 +155,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_170300) do
     t.check_constraint "(kind = 0) = (maintenance_plan_id IS NOT NULL)", name: "maintenance_tasks_preventive_has_plan"
     t.check_constraint "due_hours >= 0 AND baseline_hours >= 0", name: "maintenance_tasks_hours_positive"
     t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "maintenance_tasks_kind_known"
+    t.check_constraint "priority = ANY (ARRAY[0, 1, 2])", name: "maintenance_tasks_priority_known"
     t.check_constraint "state = ANY (ARRAY[0, 1, 2])", name: "maintenance_tasks_state_known"
   end
 
@@ -141,10 +193,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_170300) do
     t.check_constraint "hours_threshold_pct >= 1 AND hours_threshold_pct <= 100", name: "users_hours_threshold_pct_range"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "boats", "users"
   add_foreign_key "equipment", "boats"
   add_foreign_key "equipment", "equipment", column: ["boat_id", "parent_id"], primary_key: ["boat_id", "id"], name: "fk_equipment_parent_same_boat"
   add_foreign_key "hour_meter_readings", "equipment"
+  add_foreign_key "interventions", "boats"
+  add_foreign_key "interventions", "equipment", column: ["boat_id", "equipment_id"], primary_key: ["boat_id", "id"], name: "fk_interventions_equipment_same_boat", on_delete: :cascade
+  add_foreign_key "interventions", "maintenance_tasks", on_delete: :nullify
   add_foreign_key "maintenance_plans", "equipment"
   add_foreign_key "maintenance_tasks", "boats"
   add_foreign_key "maintenance_tasks", "equipment", column: ["boat_id", "equipment_id"], primary_key: ["boat_id", "id"], name: "fk_maintenance_tasks_equipment_same_boat", on_delete: :cascade

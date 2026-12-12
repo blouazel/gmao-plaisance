@@ -23,11 +23,31 @@
     <% if (baseline = task_baseline(@task)) %>
       <div><dt><%= t(".counted_from") %></dt><dd><%= baseline %></dd></div>
     <% end %>
+    <% if @task.corrective? %>
+      <div><dt><%= MaintenanceTask.human_attribute_name(:priority) %></dt><dd><%= @task.priority_name %></dd></div>
+    <% end %>
+    <% if @task.intervention %>
+      <div><dt><%= t(".intervention") %></dt><dd><%= link_to l(@task.intervention.performed_on, format: :long), boat_intervention_path(@boat, @task.intervention) %></dd></div>
+    <% end %>
     <% if plan %>
       <div><dt><%= t(".frequency") %></dt><dd><%= link_to plan_frequency(plan), boat_equipment_maintenance_plan_path(@boat, @task.equipment, plan) %></dd></div>
     <% end %>
   </dl>
 </section>
+
+<% if @task.description %>
+  <section class="section" aria-labelledby="description-title">
+    <h2 id="description-title"><%= MaintenanceTask.human_attribute_name(:description) %></h2>
+    <div class="card prose"><%= simple_format(@task.description) %></div>
+  </section>
+<% end %>
+
+<% if @task.photo.attached? %>
+  <section class="section" aria-labelledby="photo-title">
+    <h2 id="photo-title"><%= MaintenanceTask.human_attribute_name(:photo) %></h2>
+    <%= render "shared/photo_grid", photos: [ @task.photo ] %>
+  </section>
+<% end %>
 
 <% if plan&.instructions %>
   <section class="section" aria-labelledby="instructions-title">
@@ -49,8 +69,15 @@
 
 <% if @task.open? %>
   <div class="actions">
-    <%= render Gb::ButtonComponent.new(href: new_boat_maintenance_task_completion_path(@boat, @task)).with_content(t(".complete")) %>
+    <%= render Gb::ButtonComponent.new(href: new_boat_intervention_path(@boat, maintenance_task_id: @task.id)).with_content(t(@task.corrective? ? ".repair" : ".complete")) %>
   </div>
+  <% if @task.corrective? %>
+    <div class="actions">
+      <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_boat_maintenance_task_path(@boat, @task)).with_content(t(".edit")) %>
+      <%= button_to t(".cancel"), boat_maintenance_task_cancellation_path(@boat, @task), class: "gb-btn gb-btn--secondary",
+            form: { class: "actions__form", data: { turbo_confirm: t(".cancel_confirm") } } %>
+    </div>
+  <% end %>
 <% end %>
 
 <p class="links"><%= link_to t(".schedule"), boat_maintenance_tasks_path(@boat) %></p>

@@ -8,11 +8,17 @@ fr:
     edit: "Modifier"
     cancel: "Annuler"
     optional: "facultatif"
+    new_intervention: "Intervention"
 
   # Espace insécable (la fine U+202F manque au sous-ensemble latin d'Inter) : « 1 248 h » ne se coupe jamais.
   number:
     format:
       delimiter: "\u00A0"
+    currency:
+      format:
+        delimiter: "\u00A0"
+        format: "%n\u00A0%u"
+        unit: "€"
 
   units:
     hours: "%{value}\u00A0h"
@@ -41,8 +47,13 @@ fr:
       maintenance_task:
         one: "Tâche d'entretien"
         other: "Tâches d'entretien"
+      intervention:
+        one: "Intervention"
+        other: "Interventions"
     attributes:
       boat:
+        photo: "Photo"
+        remove_photo: "Supprimer la photo"
         kind: "Type"
         name: "Nom"
         builder: "Constructeur"
@@ -69,6 +80,7 @@ fr:
         tracks_hours: "Compteur d'heures"
         side: "Position à bord"
         category: "Catégorie"
+        documents: "Documents"
       equipment/category:
         propulsion: "Propulsion"
         standing_rigging: "Gréement dormant"
@@ -109,9 +121,37 @@ fr:
       maintenance_task:
         title: "Titre"
         equipment: "Équipement"
+        equipment_id: "Équipement"
         maintenance_plan: "Plan d'entretien"
         due_on: "Échéance"
         due_hours: "Échéance (heures)"
+        description: "Description"
+        priority: "Priorité"
+        photo: "Photo"
+        remove_photo: "Supprimer la photo"
+      maintenance_task/priority:
+        low: "Basse"
+        normal: "Normale"
+        high: "Haute"
+      intervention:
+        boat: "Bateau"
+        equipment: "Équipement"
+        equipment_id: "Équipement"
+        maintenance_task: "Tâche"
+        maintenance_task_id: "Tâche close par cette intervention"
+        title: "Opération"
+        performed_on: "Date de l'intervention"
+        hours: "Heures relevées"
+        performed_by: "Réalisée par"
+        provider_name: "Nom du professionnel"
+        labor_cost: "Main d'œuvre"
+        labor_cost_cents: "Main d'œuvre"
+        notes: "Notes"
+        photos: "Photos"
+        invoices: "Factures"
+      intervention/performed_by:
+        owner: "Moi"
+        professional: "Un professionnel"
       hour_meter_reading:
         equipment: "Équipement"
         read_on: "Date du relevé"
@@ -125,11 +165,25 @@ fr:
         hours_threshold_pct: "Seuil d'heures moteur (%)"
         weekly_digest: "Résumé hebdomadaire"
     errors:
+      messages:
+        content_type: "%{filename} : format non accepté, envoyez une photo (JPEG, PNG, WebP, HEIC) ou un PDF"
+        too_big: "%{filename} : fichier trop lourd, %{size} Mo au maximum"
+        too_many: "%{count} fichiers au maximum"
+        not_an_amount: "n'est pas un montant : saisissez par exemple 120 ou 120,50"
       models:
         equipment:
           attributes:
             parent:
               descendant: "ne peut pas être l'équipement lui-même ni l'un de ses sous-équipements"
+        intervention:
+          attributes:
+            base:
+              task_not_open: "Cette tâche est déjà close : rechargez la page."
+            performed_on:
+              in_future: "ne peut pas être dans le futur"
+            hours:
+              below_previous: "inférieures au relevé précédent (%{hours} le %{read_on}) : saisissez une valeur plus élevée"
+              above_next: "supérieures au relevé suivant (%{hours} le %{read_on}) : vérifiez la date ou la valeur"
         maintenance_plan:
           attributes:
             base:
@@ -150,23 +204,10 @@ fr:
               below_previous: "inférieures au relevé précédent (%{hours} le %{read_on}) : saisissez une valeur plus élevée"
               above_next: "supérieures au relevé suivant (%{hours} le %{read_on}) : vérifiez la date ou la valeur"
 
-  activemodel:
-    attributes:
-      maintenance_task/completion:
-        performed_on: "Date de l'intervention"
-        hours: "Heures relevées"
-    errors:
-      models:
-        maintenance_task/completion:
-          attributes:
-            base:
-              not_open: "Cette tâche est déjà close."
-            performed_on:
-              in_future: "ne peut pas être dans le futur"
-
   date:
     formats:
       day_month: "%-d %B"
+      short_month: "%b"
 
   gb:
     hour_meter:
@@ -193,6 +234,7 @@ fr:
       cancelled: "Annulée"
     task_row:
       corrective: "Correctif"
+      high_priority: "priorité haute"
 
   home:
     show:
@@ -211,6 +253,8 @@ fr:
 
   maintenance_tasks:
     baseline: "%{date} à %{hours}"
+    or: " ou "
+    no_due: "sans échéance"
     groups:
       overdue: "En retard"
       due_soon: "Sous %{count} jours"
@@ -239,6 +283,12 @@ fr:
         wintering: "à l'hivernage"
         recommissioning: "à la remise en service"
 
+  interventions:
+    provider: "%{name} (professionnel)"
+    new:
+      title: "Nouvelle intervention"
+      pick_boat: "Sur quel bateau ?"
+
   plan_parts:
     units:
       piece:
@@ -253,6 +303,11 @@ fr:
       schedule: "Entretien"
       no_tasks: "Aucun entretien planifié. Ajoutez un plan depuis la fiche d'un équipement."
       open_schedule: "Voir l'échéancier"
+      report_fault: "Signaler une panne"
+      journal: "Journal"
+      no_interventions: "Aucune intervention enregistrée. Touchez « Intervention » après chaque entretien ou réparation."
+      open_journal: "Voir le journal"
+      photo_alt: "Photo de %{name}"
       hours: "Heures moteur"
       equipment: "Équipements"
       no_equipment: "Aucun équipement. Ajoutez par exemple un système « Propulsion », puis vos moteurs dedans."
@@ -264,7 +319,7 @@ fr:
       title: "Modifier le bateau"
       danger_zone: "Supprimer le bateau"
       destroy: "Supprimer ce bateau"
-      destroy_hint: "Supprime aussi ses équipements, leurs relevés d'heures et leurs plans d'entretien. Cette action est définitive."
+      destroy_hint: "Supprime aussi ses équipements, leurs relevés d'heures, leurs plans d'entretien et le journal d'interventions. Cette action est définitive."
       destroy_confirm: "Supprimer %{name} et tout son historique ?"
     form:
       submit_new: "Créer le bateau"
@@ -273,6 +328,7 @@ fr:
       seasons_hint: "Dates des tâches d'hivernage et de remise en service, chaque année."
       day: "Jour"
       month: "Mois"
+      photo_hint: "JPEG, PNG, WebP ou HEIC, %{size} Mo au maximum."
     create:
       success: "%{name} est à flot."
     update:
@@ -294,13 +350,19 @@ fr:
         children: "Sous-équipements"
         edit: "Modifier"
         path: "Emplacement"
+        history: "Historique"
+        no_history: "Aucune intervention sur cet équipement."
+        all_history: "Voir tout l'historique"
+        report_fault: "Signaler une panne"
       new:
         title: "Nouvel équipement"
       edit:
         title: "Modifier l'équipement"
         destroy: "Supprimer cet équipement"
-        destroy_hint: "Supprime aussi ses sous-équipements et leurs relevés d'heures."
+        destroy_hint: "Supprime aussi ses sous-équipements, leurs relevés d'heures et leur historique d'interventions."
         destroy_confirm: "Supprimer %{name} et ses sous-équipements ?"
+        destroy_document: "Retirer %{name}"
+        destroy_document_confirm: "Retirer le document %{name} ?"
       form:
         no_parent: "À la racine du bateau"
         tracks_hours_hint: "Moteur, groupe électrogène, dessalinisateur…"
@@ -308,6 +370,7 @@ fr:
         no_side: "Non précisée"
         no_category: "Aucune"
         category_hint: "Laissée vide, elle reprend celle de l'équipement parent."
+        documents_hint: "Manuel, garantie, schéma : PDF ou photo, %{size} Mo au maximum par fichier."
         submit_new: "Ajouter l'équipement"
         submit_edit: "Enregistrer"
       create:
@@ -316,6 +379,9 @@ fr:
         success: "Équipement enregistré."
       destroy:
         success: "%{name} supprimé."
+      documents:
+        destroy:
+          success: "Document retiré : %{name}."
 
     maintenance_plans:
       new:
@@ -372,6 +438,7 @@ fr:
         title_short: "Échéancier"
         empty: "Aucune tâche ouverte. Ajoutez un plan d'entretien depuis la fiche d'un équipement."
         empty_filtered: "Aucune tâche ouverte pour ce système."
+        report_fault: "Signaler une panne"
       show:
         due: "Échéance"
         status: "Statut"
@@ -379,18 +446,86 @@ fr:
         counted_from: "Comptée depuis"
         frequency: "Fréquence"
         parts: "Pièces prévues"
+        intervention: "Intervention"
         complete: "Marquer comme fait"
+        repair: "Marquer comme réparé"
+        edit: "Modifier le signalement"
+        cancel: "Annuler le signalement"
+        cancel_confirm: "Annuler ce signalement ? La panne disparaîtra de l'échéancier."
         schedule: "Voir l'échéancier"
-      completions:
-        new:
-          title: "Marquer comme fait"
-          hours_hint: "Heures lues au compteur le jour de l'intervention."
-          next_hint: "La prochaine échéance sera comptée depuis cette date et ces heures."
-          submit: "Enregistrer"
+      new:
+        title: "Signaler une panne"
+      edit:
+        title: "Modifier le signalement"
+      form:
+        title: "Panne"
+        title_placeholder: "Fuite au presse-étoupe"
+        description_placeholder: "Ce que vous avez constaté, depuis quand…"
+        due_on: "À réparer avant le"
+        due_hint: "Facultatif. Sans date, la panne reste dans l'échéancier sans échéance."
+        remove_photo: "Supprimer la photo (%{name})"
+        submit_new: "Signaler la panne"
+        submit_edit: "Enregistrer"
+      create:
+        success: "Panne signalée : %{title}."
+      update:
+        success: "Signalement enregistré."
+      cancellations:
         create:
-          success: "%{title} : fait."
-          success_with_next: "%{title} : fait. Prochaine échéance : %{due}."
-          or: " ou "
+          success: "Signalement annulé : %{title}."
+
+    interventions:
+      index:
+        title: "Journal · %{name}"
+        heading: "Journal"
+        equipment_scope: "Interventions sur cet équipement et ses sous-équipements."
+        whole_boat: "Voir tout le journal du bateau"
+        year_summary:
+          one: "1 intervention · main d'œuvre %{cost}"
+          other: "%{count} interventions · main d'œuvre %{cost}"
+        empty: "Aucune intervention enregistrée. Touchez « Intervention » après chaque entretien ou réparation."
+        empty_equipment: "Aucune intervention sur cet équipement."
+      show:
+        details: "Détails"
+        closed_task: "Tâche close"
+        fault: "Panne : %{title}"
+        next_due: "Prochaine échéance"
+        edit: "Modifier l'intervention"
+        journal: "Voir le journal"
+        equipment_history: "Historique de l'équipement"
+      new:
+        title: "Enregistrer une intervention"
+      edit:
+        title: "Modifier l'intervention"
+        files: "Fichiers joints"
+        destroy_file: "Retirer %{name}"
+        destroy_file_confirm: "Retirer le fichier %{name} ?"
+        destroy: "Supprimer cette intervention"
+        destroy_confirm: "Supprimer l'intervention « %{title} » ?"
+      form:
+        no_task: "Aucune : intervention libre"
+        task_hint: "Choisissez la tâche que cette intervention clôt : la suivante sera comptée depuis cette date et ces heures."
+        title_placeholder: "Remplacement de la turbine"
+        hours_hint: "Heures lues au compteur le jour de l'intervention, pour un équipement qui en a un. Elles sont ajoutées aux relevés."
+        fixed_hint: "La date, les heures et l'équipement ne se modifient plus une fois l'intervention enregistrée."
+        planned_parts: "Pièces prévues"
+        provider_placeholder: "Chantier naval du port"
+        cost_hint: "En euros, hors pièces."
+        notes_placeholder: "Huile 15W40, joint de bouchon changé…"
+        files_hint: "Photos : JPEG, PNG, WebP ou HEIC. Factures : PDF ou photo. %{size} Mo au maximum par fichier."
+        submit_new: "Enregistrer l'intervention"
+        submit_edit: "Enregistrer"
+      create:
+        success: "Intervention enregistrée : %{title}."
+        success_closed: "%{title} : fait."
+        success_with_next: "%{title} : fait. Prochaine échéance : %{due}."
+      update:
+        success: "Intervention enregistrée."
+      destroy:
+        success: "Intervention supprimée : %{title}."
+      attachments:
+        destroy:
+          success: "Fichier retiré : %{name}."
 
     hour_meter_readings:
       new:

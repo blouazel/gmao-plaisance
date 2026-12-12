@@ -40,6 +40,21 @@
     <%= form.text_field :home_port %>
   </div>
 
+  <div class="field">
+    <%= form.label :photo %>
+    <% if boat.photo.attached? && boat.photo.persisted? %>
+      <div class="current-file">
+        <% if boat.photo.variable? %><%= image_tag boat.photo.variant(resize_to_fill: [ 176, 100 ]), alt: "" %><% end %>
+        <div class="field field--check">
+          <%= form.check_box :remove_photo %>
+          <%= form.label :remove_photo %>
+        </div>
+      </div>
+    <% end %>
+    <%= form.file_field :photo, accept: AttachmentRules::IMAGES.join(","), aria: { describedby: "photo-hint" } %>
+    <small class="field__hint" id="photo-hint"><%= t(".photo_hint", size: AttachmentRules::MAX_SIZE / 1.megabyte) %></small>
+  </div>
+
   <fieldset class="fieldset">
     <legend><%= t(".seasons") %></legend>
     <p class="field__hint"><%= t(".seasons_hint") %></p>

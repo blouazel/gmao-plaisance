@@ -1,0 +1,12 @@
+<%# Fichiers joints (factures, manuels) : nom, taille, ouverture dans un nouvel onglet. %>
+<ul class="card card--flush file-list" role="list">
+  <% files.each do |file| %>
+    <li>
+      <%= link_to rails_blob_path(file, disposition: :inline), class: "file-list__item", target: "_blank", rel: "noopener" do %>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>
+        <span class="file-list__name"><%= file.filename %></span>
+        <span class="file-list__size"><%= number_to_human_size(file.byte_size) %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

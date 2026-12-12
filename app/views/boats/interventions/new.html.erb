@@ -1,0 +1,13 @@
+<% task = @intervention.maintenance_task %>
+<% content_for :title, t(".title") %>
+
+<div class="page-head">
+  <h1><%= t(".title") %></h1>
+  <p class="muted"><%= task ? "#{task.title} · #{task.equipment.display_name}" : @boat.name %></p>
+</div>
+
+<div class="card">
+  <%= render "form", boat: @boat, intervention: @intervention %>
+</div>
+
+<p class="links"><%= link_to t("app.cancel"), task ? boat_maintenance_task_path(@boat, task) : boat_path(@boat) %></p>

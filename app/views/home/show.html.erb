@@ -61,3 +61,7 @@
 <% end %>
 
 <p class="muted small"><%= t(".signed_in_as", email: Current.user.email_address) %></p>
+
+<% if @boats.any? %>
+  <%= render "shared/fab", href: @boat ? new_boat_intervention_path(@boat) : new_intervention_path %>
+<% end %>

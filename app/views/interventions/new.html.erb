@@ -1,0 +1,19 @@
+<% content_for :title, t(".title") %>
+
+<div class="page-head">
+  <h1><%= t(".title") %></h1>
+  <p class="muted"><%= t(".pick_boat") %></p>
+</div>
+
+<ul class="boat-list" role="list">
+  <% @boats.each do |boat| %>
+    <li>
+      <%= link_to new_boat_intervention_path(boat), class: "boat-card" do %>
+        <span class="boat-card__name"><%= boat.name %></span>
+        <span class="boat-card__meta"><%= boat_summary(boat) %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<p class="links"><%= link_to t("app.cancel"), root_path %></p>
