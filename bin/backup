@@ -1,0 +1,42 @@
+#!/bin/sh
+# Backs up production, on the Pi (gmao-plaisance-backup.timer, every night at 3:30):
+#   bin/backup
+# - database: pg_dump (custom format, compressed), checked with pg_restore --list,
+#   kept 14 days in ~/backups/gmao-plaisance;
+# - then, if BACKUP_REMOTE is set in ~/.config/gmao-plaisance/env (for instance
+#   "protondrive-gmao:GMAO-Plaisance", an rclone remote on a Proton account of its own,
+#   separate from CoachOpti's):
+#   dump copied to <remote>/base and kept 60 days there, Active Storage files
+#   (photos, invoices) copied to <remote>/fichiers. Files are only added there, never
+#   deleted: a file wiped from the Pi by mistake stays on Proton Drive.
+# Cache, queue and cable databases are not backed up: they only hold transient data.
+set -eu
+umask 077
+cd "$(dirname "$0")/.."
+
+DIR=${BACKUP_DIR:-$HOME/backups/gmao-plaisance}
+STAMP=$(date +%Y-%m-%d-%H%M)
+FILE="$DIR/gmao-plaisance-$STAMP.dump"
+mkdir -p "$DIR"
+
+export PGPASSWORD="$GMAO_PLAISANCE_DATABASE_PASSWORD"
+pg_dump --format=custom --no-owner --no-privileges \
+  --host="${GMAO_PLAISANCE_DATABASE_HOST:-localhost}" --username=gmao_plaisance \
+  --file="$FILE.tmp" gmao_plaisance_production
+if ! pg_restore --list "$FILE.tmp" > /dev/null; then
+  echo "Sauvegarde illisible : $FILE.tmp" >&2
+  rm -f "$FILE.tmp"
+  exit 1
+fi
+mv "$FILE.tmp" "$FILE"
+find "$DIR" -name 'gmao-plaisance-*.dump' -mtime +14 -delete
+echo "Sauvegarde locale : $FILE ($(du -h "$FILE" | cut -f1))"
+
+if [ -n "${BACKUP_REMOTE:-}" ]; then
+  rclone copy --quiet "$FILE" "$BACKUP_REMOTE/base"
+  rclone delete --quiet --min-age 60d --include 'gmao-plaisance-*.dump' "$BACKUP_REMOTE/base"
+  rclone copy --quiet --exclude '.keep' storage "$BACKUP_REMOTE/fichiers"
+  echo "Copie envoyée sur $BACKUP_REMOTE (base et fichiers)"
+else
+  echo "BACKUP_REMOTE non défini : pas de copie hors du Pi."
+fi

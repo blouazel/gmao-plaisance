@@ -33,3 +33,6 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+# Ruby version pinned by bin/deploy on the Pi (mise use).
+/mise.toml

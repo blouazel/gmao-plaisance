@@ -1,0 +1,10 @@
+# Nightly at 3:30, after CoachOpti's 3:00 backup; caught up at boot if the Pi was off.
+[Unit]
+Description=GMAO Plaisance, sauvegarde chaque nuit à 3 h 30
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
