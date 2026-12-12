@@ -59,7 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130200) do
     t.integer "hours", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["equipment_id", "read_on", "hours"], name: "idx_on_equipment_id_read_on_hours_ad527cc0d8"
+    t.index ["equipment_id", "read_on", "hours"], name: "index_hour_meter_readings_chronology"
     t.check_constraint "hours >= 0", name: "hour_meter_readings_hours_positive"
   end
 
