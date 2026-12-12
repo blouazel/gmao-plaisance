@@ -1,0 +1,19 @@
+# GMAO Plaisance: publishes gmao.local on the home network (mDNS), next to coachopti.local.
+# Uses the Pi's first IPv4 address at start: restart the service if the box changes it.
+# Installed by bin/setup-pi.
+[Unit]
+Description=GMAO Plaisance, nom gmao.local sur le réseau de la maison
+After=avahi-daemon.service network-online.target
+Wants=network-online.target
+Requires=avahi-daemon.service
+
+[Service]
+Type=simple
+User=coach
+ExecStart=/bin/sh -c 'exec avahi-publish --address --no-reverse gmao.local "$(hostname -I | cut -d " " -f 1)"'
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

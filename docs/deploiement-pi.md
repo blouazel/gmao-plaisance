@@ -12,7 +12,7 @@ GMAO Plaisance tourne sur le Raspberry Pi 5 (8 Go, SSD NVMe 1 To) qui héberge d
 | Fichiers | | Active Storage `local`, dans `~/gmao-plaisance/storage` |
 | Services | `coachopti-web`, `coachopti-telegram` | `gmao-plaisance-web` (Solid Queue dans Puma) |
 | Sauvegarde | 3 h, Proton Drive | 3 h 30, Proton Drive (compte dédié) |
-| Accès | `http://coachopti.local:3000`, maison | `http://coachopti.local:3001` à la maison, `https://<pi>.<tailnet>.ts.net:8443` partout via Tailscale |
+| Accès | `http://coachopti.local:3000`, maison | `http://gmao.local:3001` à la maison, `https://gmao.<tailnet>.ts.net` partout via Tailscale |
 
 ## Premier déploiement
 
@@ -36,20 +36,30 @@ Sur le Mac, depuis `~/code/blouazel/gmao-plaisance` :
    ```
 
 5. Depuis le Mac : `bin/deploy` (tests, puis `git pull`, gems, `db:prepare`, assets sur le Pi). La première fois, le redémarrage du service échoue car il n'est pas encore installé : c'est normal.
-6. Sur le Pi : `bin/install-services`. L'app répond sur `http://coachopti.local:3001`.
+6. Sur le Pi : `bin/install-services`. L'app répond sur `http://gmao.local:3001`.
 7. Créer le compte : ouvrir l'app et s'inscrire.
 
 Ensuite, chaque mise en production se fait par `bin/deploy` depuis le Mac.
 
-## Accès hors de la maison : Tailscale
+## Adresses de l'app
 
-Tailscale relie le Pi et le téléphone dans un réseau privé chiffré : l'app n'est jamais exposée sur Internet et aucun port de la box n'est ouvert.
+GMAO Plaisance a ses propres noms, distincts de ceux de CoachOpti :
 
-1. Sur le Pi : `curl -fsSL https://tailscale.com/install.sh | sh`, puis `sudo tailscale up` et ouvrir le lien affiché pour se connecter.
-2. Dans la console Tailscale (DNS) : activer MagicDNS et *HTTPS Certificates*.
-3. Sur le Pi : relancer `bin/setup-pi`. Il publie l'app avec `tailscale serve` sur le port 8443 et affiche son adresse `https://….ts.net:8443`. Le port 443 reste à CoachOpti (son Funnel public) : ne jamais lancer `tailscale serve` sans `--https=8443` pour GMAO, cela remplacerait le Funnel de CoachOpti.
-4. Mettre cette adresse (sans `https://`, avec `:8443`) dans `APP_HOST` de `~/.config/gmao-plaisance/env`, puis `sudo systemctl restart gmao-plaisance-web`.
-5. Installer Tailscale sur le téléphone avec le même compte, ouvrir l'adresse et l'ajouter à l'écran d'accueil.
+- à la maison : `http://gmao.local:3001`, nom publié en mDNS par `gmao-plaisance-mdns` (avahi) ;
+- partout, y compris à la maison : `https://gmao.<tailnet>.ts.net`, via un nœud Tailscale dédié, `gmao`.
+
+### Nœud Tailscale `gmao`
+
+Le nœud Tailscale du Pi porte CoachOpti et son Funnel public (port 443) : GMAO n'y touche pas. `gmao-plaisance-tailscale` lance un second `tailscaled` en mode *userspace* (sans interface réseau, état dans `/var/lib/gmao-plaisance-tailscale`), qui apparaît dans le tailnet comme une machine à part nommée `gmao`. L'app n'est jamais exposée sur Internet.
+
+1. Prérequis : Tailscale installé sur le Pi, MagicDNS et *HTTPS Certificates* activés dans la console Tailscale (DNS).
+2. Sur le Pi : `bin/setup-pi`. Il installe le service et indique la commande de connexion, à lancer une fois :
+   `sudo tailscale --socket=/run/gmao-plaisance-tailscale/tailscaled.sock up --hostname=gmao`, puis ouvrir le lien affiché.
+3. Relancer `bin/setup-pi` : il publie l'app avec `tailscale serve` sur ce nœud et affiche son adresse.
+4. Mettre cette adresse (sans `https://`) dans `APP_HOST` de `~/.config/gmao-plaisance/env`, puis `sudo systemctl restart gmao-plaisance-web`.
+5. Sur le téléphone : Tailscale avec le même compte, ouvrir l'adresse et l'ajouter à l'écran d'accueil.
+
+Pour agir sur ce nœud, toujours passer `--socket=/run/gmao-plaisance-tailscale/tailscaled.sock` à `tailscale` ; sans cette option, la commande vise le nœud de CoachOpti.
 
 ## Sauvegardes
 

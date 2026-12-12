@@ -1,0 +1,20 @@
+# GMAO Plaisance: a Tailscale node of its own, named "gmao" (https://gmao.<tailnet>.ts.net),
+# separate from the Pi's node, which carries CoachOpti and its public Funnel. Userspace
+# networking: no tailscale interface, no change to the Pi's routes. Installed by bin/setup-pi.
+[Unit]
+Description=GMAO Plaisance, nœud Tailscale gmao
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --port=0 \
+  --statedir=/var/lib/gmao-plaisance-tailscale \
+  --socket=/run/gmao-plaisance-tailscale/tailscaled.sock
+StateDirectory=gmao-plaisance-tailscale
+StateDirectoryMode=0700
+RuntimeDirectory=gmao-plaisance-tailscale
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
