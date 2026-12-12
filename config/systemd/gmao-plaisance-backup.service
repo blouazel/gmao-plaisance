@@ -1,0 +1,15 @@
+# GMAO Plaisance: nightly backup (bin/backup), started by gmao-plaisance-backup.timer.
+[Unit]
+Description=GMAO Plaisance, sauvegarde de la base et des fichiers
+After=network-online.target postgresql.service
+Wants=network-online.target
+OnFailure=coachopti-alert@%n.service
+
+[Service]
+Type=oneshot
+User=coach
+WorkingDirectory=/home/coach/gmao-plaisance
+EnvironmentFile=/home/coach/.config/gmao-plaisance/env
+ExecStart=/home/coach/gmao-plaisance/bin/backup
+UMask=0077
+NoNewPrivileges=true

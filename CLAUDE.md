@@ -12,7 +12,7 @@ Sources de vérité : `docs/spec.md` (fonctionnel, modèle de données, héberge
 - Active Storage (photos, factures), Action Mailer, Solid Queue (`config/recurring.yml`), Solid Cache.
 - ViewComponent pour les composants (`app/components/gb/`).
 - Tests : Minitest + fixtures. Pas de RSpec, pas de FactoryBot.
-- Déploiement : Kamal 2 sur Raspberry Pi 5, secours à froid sur Clever Cloud (voir `docs/spec.md`, section Hébergement).
+- Déploiement : natif sur Raspberry Pi 5 à côté de CoachOpti (systemd, `bin/deploy`, accès distant par Tailscale, voir `docs/deploiement-pi.md`), secours à froid sur Clever Cloud (voir `docs/spec.md`, section Hébergement).
 
 ## Conventions Rails
 

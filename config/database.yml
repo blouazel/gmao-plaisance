@@ -90,6 +90,8 @@ production:
     database: gmao_plaisance_production
     username: gmao_plaisance
     password: <%= ENV["GMAO_PLAISANCE_DATABASE_PASSWORD"] %>
+    # On the Pi: PostgreSQL on the same machine, over TCP with a password (see docs/deploiement-pi.md).
+    host: <%= ENV.fetch("GMAO_PLAISANCE_DATABASE_HOST", "localhost") %>
   cache:
     <<: *primary_production
     database: gmao_plaisance_production_cache

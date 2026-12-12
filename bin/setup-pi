@@ -1,0 +1,59 @@
+#!/bin/sh
+# Prepares the Pi for GMAO Plaisance, next to CoachOpti. Run on the Pi, as the CoachOpti
+# user, from ~/gmao-plaisance (safe to run again):
+#   bin/setup-pi
+# - PostgreSQL, libvips (photo thumbnails) and the PostgreSQL client headers (pg gem);
+# - a gmao_plaisance PostgreSQL role, with a random password, allowed to create its databases;
+# - the service environment file ~/.config/gmao-plaisance/env, readable by this user only;
+# - firewall: port 3001 opened to the home network, like CoachOpti's port 3000;
+# - outside the home: if Tailscale is installed and logged in, `tailscale serve` publishes
+#   the app in HTTPS on the tailnet only (https://<pi>.<tailnet>.ts.net), never on Internet.
+set -eu
+cd "$(dirname "$0")/.."
+ENV_FILE="$HOME/.config/gmao-plaisance/env"
+PORT=3001
+
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql libpq-dev libvips-tools jq > /dev/null
+echo "PostgreSQL : $(psql --version), données dans $(sudo -u postgres psql -tAc 'SHOW data_directory')"
+
+umask 077
+mkdir -p "$(dirname "$ENV_FILE")" storage
+if [ ! -f "$ENV_FILE" ]; then
+  password=$(openssl rand -hex 24)
+  cat > "$ENV_FILE" <<CONF
+# GMAO Plaisance, environnement de production (bin/setup-pi). Lisible par $(whoami) seulement.
+RAILS_ENV=production
+PORT=$PORT
+SOLID_QUEUE_IN_PUMA=1
+GMAO_PLAISANCE_DATABASE_PASSWORD=$password
+# Contenu de config/master.key, copié depuis le Mac.
+RAILS_MASTER_KEY=
+# Adresse de l'app dans les liens des e-mails.
+APP_HOST=coachopti.local:$PORT
+# Copie des sauvegardes hors du Pi : remote rclone du compte Proton dédié (rclone config).
+BACKUP_REMOTE=protondrive-gmao:GMAO-Plaisance
+CONF
+  echo "Fichier d'environnement créé : $ENV_FILE (RAILS_MASTER_KEY à renseigner)"
+fi
+set -a; . "$ENV_FILE"; set +a
+
+if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'gmao_plaisance'" | grep -q 1; then
+  sudo -u postgres psql -q -c "CREATE ROLE gmao_plaisance LOGIN CREATEDB PASSWORD '$GMAO_PLAISANCE_DATABASE_PASSWORD'"
+  echo "Rôle PostgreSQL gmao_plaisance créé."
+fi
+
+if command -v ufw > /dev/null && sudo ufw status | grep -q "Status: active"; then
+  LAN4=$(ip -4 route show proto kernel scope link | awk 'NR == 1 { print $1 }')
+  LAN6=$(ip -6 route show proto ra | awk '$1 ~ /::\/64$/ { print $1; exit }')
+  for net in $LAN4 $LAN6 fe80::/10; do
+    sudo ufw allow from "$net" to any port $PORT proto tcp comment "GMAO Plaisance web, maison" > /dev/null
+  done
+  sudo ufw status numbered | grep "$PORT"
+fi
+
+if command -v tailscale > /dev/null && tailscale status > /dev/null 2>&1; then
+  sudo tailscale serve --bg $PORT > /dev/null
+  echo "Hors de la maison (tailnet) : https://$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
+else
+  echo "Tailscale absent ou déconnecté : accès depuis la maison seulement (docs/deploiement-pi.md)."
+fi

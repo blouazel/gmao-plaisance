@@ -1,0 +1,27 @@
+# GMAO Plaisance: web interface (Puma, port 3001, home network) and background jobs
+# (Solid Queue inside Puma: reminders). Installed by bin/install-services.
+[Unit]
+Description=GMAO Plaisance, interface web et tâches de fond
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+# More than 5 crashes in 10 minutes: the service stops and the administrator is warned.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+OnFailure=coachopti-alert@%n.service
+
+[Service]
+Type=simple
+User=coach
+WorkingDirectory=/home/coach/gmao-plaisance
+EnvironmentFile=/home/coach/.config/gmao-plaisance/env
+Environment=PATH=/home/coach/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/coach/.local/share/mise/shims/bundle exec puma -C config/puma.rb
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
