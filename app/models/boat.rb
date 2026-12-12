@@ -5,10 +5,11 @@ class Boat < ApplicationRecord
   include AttachmentRules
 
   belongs_to :user
+  belongs_to :catalog_boat_model, class_name: "Catalog::BoatModel", optional: true, inverse_of: :boats
   # Before the equipment: an intervention is destroyed with its files.
   has_many :interventions, -> { newest_first }, dependent: :destroy, inverse_of: :boat
-  has_many :equipment, -> { order(:position, :name) }, dependent: :destroy, inverse_of: :boat
-  has_many :root_equipment, -> { roots.order(:position, :name) }, class_name: "Equipment", inverse_of: :boat
+  has_many :equipment, -> { in_tree_order }, dependent: :destroy, inverse_of: :boat
+  has_many :root_equipment, -> { roots.in_tree_order }, class_name: "Equipment", inverse_of: :boat
   has_many :maintenance_tasks, dependent: :destroy
   has_one_attached :photo do |attachable|
     attachable.variant :cover, resize_to_fill: [ 960, 540 ], preprocessed: false

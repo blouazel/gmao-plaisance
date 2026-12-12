@@ -1,10 +1,10 @@
-<%= form_with model: boat, class: "form" do |form| %>
+<%= form_with model: boat, class: "form", data: ({ controller: "kind-template" } if boat.new_record?) do |form| %>
   <%= render "shared/form_errors", record: boat %>
 
   <fieldset class="field segmented">
     <legend><%= Boat.human_attribute_name(:kind) %></legend>
     <% Boat.kinds.each_key do |kind| %>
-      <%= form.radio_button :kind, kind %>
+      <%= form.radio_button :kind, kind, data: { action: "kind-template#sync" } %>
       <%= form.label :kind, Boat.human_attribute_name("kind.#{kind}"), value: kind %>
     <% end %>
   </fieldset>
@@ -62,6 +62,10 @@
       <%= season_date_fields(form, attribute) %>
     <% end %>
   </fieldset>
+
+  <% if boat.new_record? %>
+    <%= render "boats/outfitting", outfitting: outfitting %>
+  <% end %>
 
   <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(boat.new_record? ? ".submit_new" : ".submit_edit")) %>
 <% end %>

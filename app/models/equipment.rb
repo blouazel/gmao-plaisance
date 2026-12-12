@@ -2,8 +2,9 @@ class Equipment < ApplicationRecord
   include AttachmentRules
 
   belongs_to :boat
+  belongs_to :catalog_equipment_model, class_name: "Catalog::EquipmentModel", optional: true, inverse_of: :equipment
   belongs_to :parent, class_name: "Equipment", optional: true, inverse_of: :children
-  has_many :children, -> { order(:position, :name) }, class_name: "Equipment", foreign_key: :parent_id,
+  has_many :children, -> { in_tree_order }, class_name: "Equipment", foreign_key: :parent_id,
     dependent: :destroy, inverse_of: :parent
   has_many :hour_meter_readings, -> { chronological.reverse_order }, dependent: :destroy
   has_many :maintenance_plans, -> { order(:title) }, dependent: :destroy, inverse_of: :equipment
@@ -23,6 +24,8 @@ class Equipment < ApplicationRecord
   }, prefix: true, validate: { allow_nil: true }
 
   scope :roots, -> { where(parent_id: nil) }
+  # Port engine before starboard when they share a name and a position.
+  scope :in_tree_order, -> { order(:position, :name, :side) }
 
   normalizes :name, :brand, :model_ref, :serial_number, with: ->(value) { value.squish.presence }
 
@@ -68,7 +71,7 @@ class Equipment < ApplicationRecord
 
   # Equipment of the same boat this one can be moved under: neither itself nor one of its descendants.
   def possible_parents
-    candidates = Equipment.where(boat_id: boat_id).order(:position, :name).to_a
+    candidates = Equipment.where(boat_id: boat_id).in_tree_order.to_a
     return candidates if new_record?
 
     excluded = descendant_ids_in(candidates) << id

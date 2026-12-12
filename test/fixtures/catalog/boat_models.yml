@@ -1,0 +1,11 @@
+sailboat:
+  slug: sailboat
+  name: Voilier
+  kind: sailboat
+  position: 0
+
+motorboat:
+  slug: motorboat
+  name: Bateau à moteur
+  kind: motorboat
+  position: 1

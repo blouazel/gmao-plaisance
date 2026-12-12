@@ -1,0 +1,41 @@
+<%# Équipements de départ : gabarit (ou aucun) et éléments cochés, copiés à la création du bateau. %>
+<% boat_models = Catalog::BoatModel.ordered.includes(:equipment_models) %>
+<%= fields :outfitting, model: outfitting do |fields| %>
+  <fieldset class="fieldset" data-controller="conditional">
+    <legend><%= t(".title") %></legend>
+    <p class="field__hint"><%= t(".hint") %></p>
+
+    <div class="segmented segmented--3" role="radiogroup" aria-label="<%= t(".template") %>">
+      <% boat_models.each do |boat_model| %>
+        <%= fields.radio_button :boat_model_id, boat_model.id,
+              data: { conditional_target: "source", action: "conditional#update", kind_template_target: "template", kind: boat_model.kind } %>
+        <%= fields.label :boat_model_id, boat_model.name, value: boat_model.id %>
+      <% end %>
+      <%= fields.radio_button :boat_model_id, "", checked: outfitting.boat_model_id.nil?,
+            data: { conditional_target: "source", action: "conditional#update", kind_template_target: "template" } %>
+      <%= fields.label :boat_model_id, t(".none"), value: "" %>
+    </div>
+
+    <div class="fieldset" data-conditional-target="part" data-conditional-when="present">
+      <div class="segmented" role="radiogroup" aria-label="<%= t(".engine_count") %>" aria-describedby="engine-count-hint">
+        <% Boat::Outfitting::ENGINE_COUNTS.each do |count| %>
+          <%= fields.radio_button :engine_count, count %>
+          <%= fields.label :engine_count, t(".engines", count: count), value: count %>
+        <% end %>
+      </div>
+      <small class="field__hint" id="engine-count-hint"><%= t(".engine_count_hint") %></small>
+    </div>
+
+    <%= hidden_field_tag "outfitting[equipment_model_ids][]", "", id: nil %>
+    <% boat_models.each do |boat_model| %>
+      <div class="outfit" data-conditional-target="part" data-conditional-when="<%= boat_model.id %>" data-controller="checklist">
+        <div class="outfit__actions">
+          <button type="button" class="gb-btn gb-btn--secondary" data-action="checklist#checkAll"><%= t(".check_all") %></button>
+          <button type="button" class="gb-btn gb-btn--secondary" data-action="checklist#uncheckAll"><%= t(".uncheck_all") %></button>
+        </div>
+        <%= render "boats/outfitting_tree", outfitting: outfitting, boat_model: boat_model,
+              by_parent: boat_model.equipment_models.group_by(&:parent_id), parent_id: nil %>
+      </div>
+    <% end %>
+  </fieldset>
+<% end %>

@@ -1,0 +1,68 @@
+sailboat_propulsion:
+  boat_model: sailboat
+  key: propulsion
+  name: Propulsion
+  category: propulsion
+  position: 0
+
+sailboat_engine:
+  boat_model: sailboat
+  parent: sailboat_propulsion
+  key: engine
+  name: Moteur
+  per_engine: true
+  tracks_hours: true
+  position: 0
+
+sailboat_raw_water_pump:
+  boat_model: sailboat
+  parent: sailboat_engine
+  key: raw_water_pump
+  name: Pompe à eau de mer
+  position: 0
+
+sailboat_propeller:
+  boat_model: sailboat
+  parent: sailboat_propulsion
+  key: propeller
+  name: Hélice
+  per_engine: true
+  position: 1
+
+sailboat_sails:
+  boat_model: sailboat
+  key: sails
+  name: Voiles
+  category: sails
+  position: 1
+
+sailboat_mainsail:
+  boat_model: sailboat
+  parent: sailboat_sails
+  key: mainsail
+  name: Grand-voile
+  position: 0
+
+sailboat_spinnaker:
+  boat_model: sailboat
+  parent: sailboat_sails
+  key: spinnaker
+  name: Spinnaker
+  preselected: false
+  position: 1
+
+motorboat_propulsion:
+  boat_model: motorboat
+  key: propulsion
+  name: Propulsion
+  category: propulsion
+  position: 0
+
+motorboat_engine:
+  boat_model: motorboat
+  parent: motorboat_propulsion
+  key: engine
+  name: Moteur
+  per_engine: true
+  tracks_hours: true
+  position: 0

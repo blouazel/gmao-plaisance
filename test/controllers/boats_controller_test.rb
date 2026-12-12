@@ -13,6 +13,34 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
     get new_boat_path
     assert_response :success
     assert_select "input[type=radio][name='boat[kind]'][value=sailboat][checked]"
+    assert_select "input[type=radio][name='outfitting[boat_model_id]'][value='#{catalog_boat_models(:sailboat).id}'][checked]"
+    assert_select "input[type=checkbox][name='outfitting[equipment_model_ids][]'][value='#{catalog_equipment_models(:sailboat_mainsail).id}'][checked]"
+    assert_select "input[type=checkbox][value='#{catalog_equipment_models(:sailboat_spinnaker).id}']:not([checked])"
+  end
+
+  test "create from a template copies the checked equipment" do
+    items = %i[sailboat_propulsion sailboat_engine sailboat_sails sailboat_mainsail].map { |name| catalog_equipment_models(name).id }
+    post boats_path, params: {
+      boat: { kind: "sailboat", name: "Kraken" },
+      outfitting: { boat_model_id: catalog_boat_models(:sailboat).id, engine_count: "2", equipment_model_ids: [ "", *items ] }
+    }
+
+    boat = users(:one).boats.find_by!(name: "Kraken")
+    assert_redirected_to boat_path(boat)
+    assert_equal [ "Grand-voile", "Moteur bâbord", "Moteur tribord", "Propulsion", "Voiles" ], boat.equipment.map(&:display_name).sort
+  end
+
+  test "create with errors keeps the template choice" do
+    item = catalog_equipment_models(:sailboat_spinnaker).id
+    post boats_path, params: {
+      boat: { kind: "sailboat", name: "" },
+      outfitting: { boat_model_id: catalog_boat_models(:sailboat).id, engine_count: "2", equipment_model_ids: [ "", item ] }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "input[type=checkbox][value='#{item}'][checked]"
+    assert_select "input[type=checkbox][value='#{catalog_equipment_models(:sailboat_mainsail).id}']:not([checked])"
+    assert_select "input[type=radio][name='outfitting[engine_count]'][value='2'][checked]"
   end
 
   test "create" do

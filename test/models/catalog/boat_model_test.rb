@@ -1,0 +1,52 @@
+require "test_helper"
+
+class Catalog::BoatModelTest < ActiveSupport::TestCase
+  test "preselected ids leave out unchecked items and everything under them" do
+    model = catalog_boat_models(:sailboat)
+    catalog_equipment_models(:sailboat_engine).update!(preselected: false)
+
+    assert_equal %i[sailboat_propulsion sailboat_propeller sailboat_sails sailboat_mainsail].map { |name| catalog_equipment_models(name).id },
+      model.preselected_ids
+  end
+
+  test "the shipped templates load, and loading again changes nothing" do
+    Catalog.load
+    sailboat = Catalog::BoatModel.find_by!(slug: "sailboat")
+    motorboat = Catalog::BoatModel.find_by!(slug: "motorboat")
+    counts = [ sailboat, motorboat ].map { |model| model.equipment_models.count }
+
+    assert_no_difference -> { Catalog::EquipmentModel.count } do
+      Catalog.load
+    end
+    assert_equal counts, [ sailboat, motorboat ].map { |model| model.reload.equipment_models.count }
+
+    assert sailboat.sailboat?
+    assert motorboat.motorboat?
+    assert_equal Equipment.categories.keys, sailboat.equipment_models.where(parent_id: nil).map(&:category)
+    engine = sailboat.equipment_models.find_by!(key: "engine")
+    assert engine.per_engine?
+    assert engine.tracks_hours?
+    assert_includes engine.children.map(&:name), "Circuit de refroidissement"
+  end
+
+  test "loading updates items by key and removes the ones no longer listed" do
+    model = catalog_boat_models(:sailboat)
+    copied = users(:one).boats.create!(name: "Kraken", kind: :sailboat).equipment.create!(
+      name: "Spinnaker", catalog_equipment_model: catalog_equipment_models(:sailboat_spinnaker))
+    file = Tempfile.new([ "sailboat", ".yml" ])
+    file.write({ "slug" => "sailboat", "name" => "Voilier de croisière", "kind" => "sailboat", "equipment" => [
+      { "key" => "sails", "name" => "Voiles", "category" => "sails", "children" => [ { "key" => "mainsail", "name" => "GV" } ] }
+    ] }.to_yaml)
+    file.close
+
+    Catalog::BoatModel.load_file(file.path)
+
+    assert_equal "Voilier de croisière", model.reload.name
+    assert_equal [ [ "mainsail", "sails", "GV" ], [ "sails", nil, "Voiles" ] ],
+      model.equipment_models.map { |item| [ item.key, item.parent&.key, item.name ] }.sort_by(&:first)
+    assert_equal catalog_equipment_models(:sailboat_mainsail).id, model.equipment_models.find_by!(key: "mainsail").id
+    assert_nil copied.reload.catalog_equipment_model_id
+  ensure
+    file&.unlink
+  end
+end

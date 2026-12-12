@@ -298,3 +298,25 @@ a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .actions__form { display: flex; flex: 1 1 auto; margin: 0; }
 .actions__form .gb-btn { flex: 1 1 auto; }
 .segmented--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Équipements de départ (gabarit à cocher) */
+.segmented--3 label { text-align: center; }
+.outfit { display: grid; gap: var(--space-3); }
+.outfit__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.outfit-tree { margin: 0; padding: 0; list-style: none; }
+.outfit > .outfit-tree { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.outfit > .outfit-tree > li + li { border-top: 1px solid var(--line); }
+.outfit-tree .outfit-tree { margin-left: calc(var(--space-3) + 10px); border-left: 2px solid var(--line); }
+.outfit-tree__row { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-3); }
+.outfit-tree .outfit-tree .outfit-tree__row { padding-left: var(--space-2); }
+.outfit-tree__row input { flex: none; width: 22px; height: 22px; margin: 11px 0; accent-color: var(--primary); }
+.outfit-tree__row label { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; min-height: var(--touch-min); padding: var(--space-3) 0; cursor: pointer; }
+.outfit > .outfit-tree > li > .outfit-tree__row label { font: var(--text-label); font-weight: 600; }
+.outfit-tree__meta { font: var(--text-body-sm); color: var(--ink-muted); }
+.outfit-tree__toggle {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-width: var(--touch-min); min-height: var(--touch-min); padding: 0 var(--space-2);
+  background: none; border: 0; border-radius: var(--radius-md); color: var(--ink-muted); cursor: pointer;
+}
+.outfit-tree__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.outfit-tree__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
