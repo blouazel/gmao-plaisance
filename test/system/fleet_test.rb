@@ -11,19 +11,23 @@ class FleetTest < ApplicationSystemTestCase
 
   test "creating a sailboat with two engines and recording their hours" do
     click_on "Ajouter un bateau"
+    assert_selector "h1", text: "Nouveau bateau"
     choose "Voilier", allow_label_click: true
     fill_in "Nom", with: "Kraken"
     fill_in "Constructeur", with: "Lagoon"
+    assert_field "Nom", with: "Kraken"
     click_on "Créer le bateau"
     assert_text "Kraken est à flot."
 
     click_on "Ajouter un équipement"
+    assert_selector "h1", text: "Nouvel équipement"
     fill_in "Nom", with: "Propulsion"
     click_on "Ajouter l'équipement"
     assert_text "Propulsion ajouté."
 
     { "Bâbord" => "Moteur bâbord", "Tribord" => "Moteur tribord" }.each do |side, display_name|
       click_on "Ajouter un équipement"
+      assert_selector "h1", text: "Nouvel équipement"
       fill_in "Nom", with: "Moteur"
       select "Propulsion", from: "Rangé dans"
       fill_in "Marque", with: "Yanmar"
