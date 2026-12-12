@@ -1,0 +1,76 @@
+<!-- @dsCard height=320 -->
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Instrument de bord</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
+<style>
+html,body{margin:0}
+body{position:relative;width:960px;height:320px;overflow:hidden;background:var(--surface);color:var(--ink);font-family:var(--font-sans)}
+svg{position:absolute;left:0;top:0}
+.blk{rx:var(--radius-md);ry:var(--radius-md)}
+.marine{fill:var(--marine-fill)} .alert{fill:var(--danger)} .amber{fill:var(--warning)} .tint{fill:var(--track)} .deep{fill:var(--ink)} .dot{fill:var(--surface)}
+.name{position:absolute;left:32px;bottom:32px;width:440px}
+h1{margin:0;font:700 72px/.95 var(--font-sans);letter-spacing:-0.03em}
+p{margin:16px 0 0;font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
+</style></head><body>
+<svg width="960" height="320" viewBox="0 0 960 320" aria-hidden="true">
+<!-- blocs : marine-fill 224x224 (dalle), danger et warning 96x160, track 224x128, ink 224x64 ; pas de 32 px, coins radius-md -->
+<!-- arrangement : grille modulaire à gauche-droite, dalle marine en haut à gauche de la zone, deux colonnes d'état, deux bandes en bas -->
+<!-- motif : grille de points au pas space-8 (32 px) sur la dalle, parce que le système est technique, mono, dense et suit une échelle de 4 px -->
+<!-- pas et rayons : space-8, space-4 ; radius-md ; points de 3 px -->
+<rect class="blk marine" x="480" y="0" width="224" height="224"/>
+<circle class="dot" cx="496" cy="16" r="3"/>
+<circle class="dot" cx="496" cy="48" r="3"/>
+<circle class="dot" cx="496" cy="80" r="3"/>
+<circle class="dot" cx="496" cy="112" r="3"/>
+<circle class="dot" cx="496" cy="144" r="3"/>
+<circle class="dot" cx="496" cy="176" r="3"/>
+<circle class="dot" cx="496" cy="208" r="3"/>
+<circle class="dot" cx="528" cy="16" r="3"/>
+<circle class="dot" cx="528" cy="48" r="3"/>
+<circle class="dot" cx="528" cy="80" r="3"/>
+<circle class="dot" cx="528" cy="112" r="3"/>
+<circle class="dot" cx="528" cy="144" r="3"/>
+<circle class="dot" cx="528" cy="176" r="3"/>
+<circle class="dot" cx="528" cy="208" r="3"/>
+<circle class="dot" cx="560" cy="16" r="3"/>
+<circle class="dot" cx="560" cy="48" r="3"/>
+<circle class="dot" cx="560" cy="80" r="3"/>
+<circle class="dot" cx="560" cy="112" r="3"/>
+<circle class="dot" cx="560" cy="144" r="3"/>
+<circle class="dot" cx="560" cy="176" r="3"/>
+<circle class="dot" cx="560" cy="208" r="3"/>
+<circle class="dot" cx="592" cy="16" r="3"/>
+<circle class="dot" cx="592" cy="48" r="3"/>
+<circle class="dot" cx="592" cy="80" r="3"/>
+<circle class="dot" cx="592" cy="112" r="3"/>
+<circle class="dot" cx="592" cy="144" r="3"/>
+<circle class="dot" cx="592" cy="176" r="3"/>
+<circle class="dot" cx="592" cy="208" r="3"/>
+<circle class="dot" cx="624" cy="16" r="3"/>
+<circle class="dot" cx="624" cy="48" r="3"/>
+<circle class="dot" cx="624" cy="80" r="3"/>
+<circle class="dot" cx="624" cy="112" r="3"/>
+<circle class="dot" cx="624" cy="144" r="3"/>
+<circle class="dot" cx="624" cy="176" r="3"/>
+<circle class="dot" cx="624" cy="208" r="3"/>
+<circle class="dot" cx="656" cy="16" r="3"/>
+<circle class="dot" cx="656" cy="48" r="3"/>
+<circle class="dot" cx="656" cy="80" r="3"/>
+<circle class="dot" cx="656" cy="112" r="3"/>
+<circle class="dot" cx="656" cy="144" r="3"/>
+<circle class="dot" cx="656" cy="176" r="3"/>
+<circle class="dot" cx="656" cy="208" r="3"/>
+<circle class="dot" cx="688" cy="16" r="3"/>
+<circle class="dot" cx="688" cy="48" r="3"/>
+<circle class="dot" cx="688" cy="80" r="3"/>
+<circle class="dot" cx="688" cy="112" r="3"/>
+<circle class="dot" cx="688" cy="144" r="3"/>
+<circle class="dot" cx="688" cy="176" r="3"/>
+<circle class="dot" cx="688" cy="208" r="3"/>
+<rect class="blk alert" x="736" y="0" width="96" height="160"/>
+<rect class="blk amber" x="864" y="0" width="96" height="160"/>
+<rect class="blk tint" x="736" y="192" width="224" height="128"/>
+<rect class="blk deep" x="480" y="256" width="224" height="64"/>
+</svg>
+<div class="name"><h1>Instrument<br>de bord</h1><p>L'entretien de son bateau, d'un coup d'œil.</p></div>
+</body></html>

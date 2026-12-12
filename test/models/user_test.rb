@@ -15,6 +15,7 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "Europe/Paris", user.time_zone
     assert_equal [ 30, 7 ], user.reminder_days
     assert_equal 10, user.hours_threshold_pct
+    assert_not user.weekly_digest
   end
 
   test "is valid with defaults" do

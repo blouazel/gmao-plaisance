@@ -46,7 +46,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     follow_redirect!
-    assert_flash "a été modifié"
+    assert_flash "Mot de passe modifié"
   end
 
   test "update with a too short password" do

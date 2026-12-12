@@ -1,7 +1,8 @@
 <% content_for :title, t("app.name") %>
 
-<section>
-  <h1><%= t(".title") %></h1>
-  <p><%= t(".signed_in_as", email: Current.user.email_address) %></p>
+<h1><%= t(".title") %></h1>
+
+<div class="card">
   <p><%= t(".empty") %></p>
-</section>
+  <p class="muted"><%= t(".signed_in_as", email: Current.user.email_address) %></p>
+</div>

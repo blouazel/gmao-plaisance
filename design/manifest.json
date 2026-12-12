@@ -1,0 +1,49 @@
+{
+  "manifestVersion": 3,
+  "name": "Instrument de bord — GMAO Plaisance",
+  "namespace": "Gmao",
+  "files": [
+    "components/Button/README.md",
+    "components/HourMeter/README.md",
+    "components/StatTile/README.md",
+    "components/StatusPill/README.md",
+    "components/TabBar/README.md",
+    "components/TaskRow/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Bouton à 44 px minimum de haut, en trois variantes : principal, secondaire et flottant."
+    },
+    {
+      "name": "HourMeter",
+      "group": "Données",
+      "summary": "Carte du compteur d'heures d'un moteur : valeur courante, prochaine échéance en heures et progression vers elle."
+    },
+    {
+      "name": "StatTile",
+      "group": "Statuts",
+      "summary": "Tuile de synthèse : un nombre en police mono et un libellé, pour une des trois catégories de l'échéancier."
+    },
+    {
+      "name": "StatusPill",
+      "group": "Statuts",
+      "summary": "Badge arrondi qui dit où en est une tâche : en retard, échéance proche, à venir ou fait."
+    },
+    {
+      "name": "TabBar",
+      "group": "Navigation",
+      "summary": "Barre d'onglets du bas, fixe sur mobile : Accueil, Bateau, Journal, Stock."
+    },
+    {
+      "name": "TaskRow",
+      "group": "Listes",
+      "summary": "Ligne d'une tâche d'entretien : titre, ligne de contexte (équipement, fréquence) et badge de statut à droite."
+    }
+  ],
+  "assetGroups": []
+}

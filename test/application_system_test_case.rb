@@ -18,5 +18,12 @@ end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageResetFallback)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ]
+  # SELENIUM_REMOTE_URL lets the tests drive a chromedriver running outside
+  # this process (e.g. Ruby in a container, Chrome on the host).
+  if ENV["SELENIUM_REMOTE_URL"]
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ],
+      options: { browser: :remote, url: ENV["SELENIUM_REMOTE_URL"] }
+  else
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ]
+  end
 end

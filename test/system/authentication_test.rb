@@ -8,9 +8,9 @@ class AuthenticationTest < ApplicationSystemTestCase
     fill_in "Adresse e-mail", with: "skipper@example.com"
     fill_in "Mot de passe", with: "motdepasse"
     fill_in "Confirmation du mot de passe", with: "motdepasse"
-    click_on "Créer mon compte"
+    click_on "Créer le compte"
 
-    assert_text "Bienvenue à bord !"
+    assert_text "Bienvenue à bord."
     assert_text "Connecté en tant que skipper@example.com."
 
     click_on "Se déconnecter"
@@ -28,7 +28,7 @@ class AuthenticationTest < ApplicationSystemTestCase
     initial = page.evaluate_script("document.documentElement.dataset.theme")
     expected = initial == "dark" ? "light" : "dark"
 
-    click_on "Thème clair / sombre"
+    click_on "Changer de thème"
     assert_equal expected, page.evaluate_script("document.documentElement.dataset.theme")
 
     visit new_registration_path

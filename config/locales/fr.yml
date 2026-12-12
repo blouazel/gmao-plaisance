@@ -2,7 +2,8 @@ fr:
   app:
     name: "GMAO Plaisance"
     sign_out: "Se déconnecter"
-    toggle_theme: "Thème clair / sombre"
+    toggle_theme: "Changer de thème"
+    account_nav: "Compte"
 
   activerecord:
     models:
@@ -17,6 +18,7 @@ fr:
         time_zone: "Fuseau horaire"
         reminder_days: "Jours de rappel"
         hours_threshold_pct: "Seuil d'heures moteur (%)"
+        weekly_digest: "Résumé hebdomadaire"
 
   home:
     show:
@@ -31,38 +33,38 @@ fr:
       forgot_password: "Mot de passe oublié ?"
       sign_up: "Créer un compte"
     create:
-      invalid: "Adresse e-mail ou mot de passe incorrect."
-      rate_limited: "Trop de tentatives. Réessaie dans quelques minutes."
+      invalid: "Adresse e-mail ou mot de passe incorrect : vérifiez votre saisie."
+      rate_limited: "Trop de tentatives : réessayez dans quelques minutes."
 
   registrations:
     new:
       title: "Créer un compte"
-      submit: "Créer mon compte"
+      submit: "Créer le compte"
       password_hint: "8 caractères minimum."
       sign_in: "J'ai déjà un compte"
     create:
-      success: "Bienvenue à bord !"
-      rate_limited: "Trop de tentatives. Réessaie dans quelques minutes."
+      success: "Bienvenue à bord."
+      rate_limited: "Trop de tentatives : réessayez dans quelques minutes."
 
   passwords:
-    invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
+    invalid_token: "Le lien de réinitialisation est invalide ou a expiré : demandez-en un nouveau."
     new:
       title: "Mot de passe oublié"
-      submit: "Recevoir le lien de réinitialisation"
+      submit: "Envoyer le lien"
       back: "Retour à la connexion"
     create:
       sent: "Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d'être envoyé."
-      rate_limited: "Trop de tentatives. Réessaie dans quelques minutes."
+      rate_limited: "Trop de tentatives : réessayez dans quelques minutes."
     edit:
       title: "Nouveau mot de passe"
       password: "Nouveau mot de passe"
       submit: "Enregistrer"
     update:
-      success: "Ton mot de passe a été modifié. Tu peux te reconnecter."
+      success: "Mot de passe modifié : vous pouvez vous reconnecter."
 
   passwords_mailer:
     reset:
-      subject: "Réinitialisation de ton mot de passe"
-      intro: "Tu peux choisir un nouveau mot de passe depuis"
+      subject: "Réinitialisation de votre mot de passe"
+      intro: "Vous pouvez choisir un nouveau mot de passe depuis"
       link: "cette page"
       expires: "Ce lien expire dans %{duration}."

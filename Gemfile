@@ -1,5 +1,7 @@
 source "https://rubygems.org"
 
+ruby file: ".ruby-version"
+
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
@@ -66,3 +68,5 @@ group :test do
 end
 
 gem "rails-i18n", "~> 8.1"
+
+gem "view_component", "~> 4.25"

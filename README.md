@@ -4,7 +4,9 @@ Suivi d'entretien pour bateaux de plaisance : opérations à faire, historique, 
 
 ## Stack
 
-Ruby 4.0, Rails 8.1, PostgreSQL, Hotwire (importmap), Propshaft, Solid Queue / Cache / Cable, Minitest.
+Ruby 4.0, Rails 8.1, PostgreSQL, Hotwire (importmap), Propshaft, Solid Queue / Cache / Cable, ViewComponent, Minitest.
+
+Spec fonctionnelle : `docs/spec.md`. Plan : `docs/plan.md`. Design system « Instrument de bord » : `design/` (tokens et `bundle.css` copiés dans `app/assets/stylesheets/`).
 
 ## Démarrer
 

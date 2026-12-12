@@ -10,10 +10,11 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%# Applique le thème avant le premier rendu pour éviter un flash clair en mode sombre. %>
+    <%# Pose data-theme avant le premier rendu : choix enregistré, sinon prefers-color-scheme. %>
     <%= javascript_tag nonce: true do %>
       (function () {
-        var stored = localStorage.getItem("theme");
+        var stored = null;
+        try { stored = localStorage.getItem("theme"); } catch (e) {}
         var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = stored || (prefersDark ? "dark" : "light");
       })();
@@ -24,6 +25,8 @@
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
+    <%= preload_link_tag "inter-latin-400-normal.woff2", crossorigin: "anonymous" %>
+    <%= preload_link_tag "inter-latin-700-normal.woff2", crossorigin: "anonymous" %>
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
@@ -32,11 +35,19 @@
   <body>
     <header class="app-header">
       <%= link_to t("app.name"), root_path, class: "app-header__brand" %>
-      <nav class="app-header__nav">
-        <button type="button" class="button button--ghost" data-controller="theme" data-action="theme#toggle"
-                aria-label="<%= t("app.toggle_theme") %>"><%= t("app.toggle_theme") %></button>
+      <nav class="app-header__nav" aria-label="<%= t("app.account_nav") %>">
+        <%= render Gb::ButtonComponent.new(variant: :secondary, icon_only: true,
+              title: t("app.toggle_theme"), aria: { label: t("app.toggle_theme") },
+              data: { controller: "theme", action: "theme#toggle" }) do %>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+        <% end %>
         <% if authenticated? %>
-          <%= button_to t("app.sign_out"), session_path, method: :delete, class: "button button--ghost" %>
+          <%= form_with url: session_path, method: :delete do %>
+            <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit, icon_only: true,
+                  title: t("app.sign_out"), aria: { label: t("app.sign_out") }) do %>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            <% end %>
+          <% end %>
         <% end %>
       </nav>
     </header>

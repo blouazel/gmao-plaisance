@@ -1,8 +1,8 @@
 <% content_for :title, t(".title") %>
 
-<section class="auth">
-  <h1><%= t(".title") %></h1>
+<h1><%= t(".title") %></h1>
 
+<div class="card">
   <%= form_with url: session_path, class: "form" do |form| %>
     <div class="field">
       <%= form.label :email_address, t("activerecord.attributes.user.email_address") %>
@@ -12,11 +12,11 @@
       <%= form.label :password, t("activerecord.attributes.user.password") %>
       <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %>
     </div>
-    <%= form.submit t(".submit"), class: "button button--primary" %>
+    <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".submit")) %>
   <% end %>
+</div>
 
-  <p class="auth__links">
-    <%= link_to t(".forgot_password"), new_password_path %>
-    <%= link_to t(".sign_up"), new_registration_path %>
-  </p>
-</section>
+<p class="links">
+  <%= link_to t(".forgot_password"), new_password_path %>
+  <%= link_to t(".sign_up"), new_registration_path %>
+</p>
