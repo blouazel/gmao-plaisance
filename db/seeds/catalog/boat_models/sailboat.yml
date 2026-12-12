@@ -67,6 +67,8 @@ equipment:
       - { key: backstay, name: Pataras }
       - { key: shrouds, name: Haubans }
       - { key: lower_shrouds, name: Bas-haubans }
+      - { key: intermediate_shrouds, name: Inters, preselected: false }
+      - { key: runners, name: Bastaques, preselected: false }
       - { key: turnbuckles, name: Ridoirs et cadènes }
       - { key: mast_step, name: Pied de mât }
 
@@ -75,7 +77,15 @@ equipment:
     category: running_rigging
     children:
       - { key: boom, name: Bôme }
-      - { key: halyards, name: Drisses }
+      - key: halyards
+        name: Drisses et balancines
+        children:
+          - { key: main_halyard, name: Drisse de GV }
+          - { key: genoa_halyard, name: Drisse de génois }
+          - { key: spinnaker_halyard, name: Drisse de spi, preselected: false }
+          - { key: solent_halyard, name: Drisse de solent, preselected: false }
+          - { key: topping_lift, name: Balancine de GV }
+          - { key: pole_topping_lift, name: Balancine de tangon, preselected: false }
       - { key: sheets, name: Écoutes }
       - { key: reefing_lines, name: Bosses de ris }
       - { key: furler, name: Enrouleur de génois }
