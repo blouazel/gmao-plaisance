@@ -6,18 +6,19 @@
 # - a gmao_plaisance PostgreSQL role, with a random password, allowed to create its databases;
 # - the service environment file ~/.config/gmao-plaisance/env, readable by this user only;
 # - firewall: port 3001 opened to the home network, like CoachOpti's port 3000;
-# - outside the home: if Tailscale is installed and logged in, `tailscale serve` publishes
-#   the app in HTTPS on the tailnet only (https://<pi>.<tailnet>.ts.net:8443), never on
-#   Internet. Port 443 belongs to CoachOpti (its public Funnel): never touch it here.
+# - at home: the name gmao.local (mDNS, gmao-plaisance-mdns), so http://gmao.local:3001;
+# - everywhere: a Tailscale node of its own, "gmao" (gmao-plaisance-tailscale), serving the
+#   app in HTTPS on the tailnet only: https://gmao.<tailnet>.ts.net. The Pi's own Tailscale
+#   node belongs to CoachOpti (its public Funnel on 443): this script never touches it.
 set -eu
 cd "$(dirname "$0")/.."
 # ufw lives in /usr/sbin, missing from the PATH of a plain ssh session.
 PATH="$PATH:/usr/sbin:/sbin"
 ENV_FILE="$HOME/.config/gmao-plaisance/env"
 PORT=3001
-TAILNET_PORT=8443
+TS_SOCKET=/run/gmao-plaisance-tailscale/tailscaled.sock
 
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql libpq-dev libvips-tools jq > /dev/null
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql libpq-dev libvips-tools jq avahi-utils > /dev/null
 echo "PostgreSQL : $(psql --version), données dans $(sudo -u postgres psql -tAc 'SHOW data_directory')"
 
 umask 077
@@ -33,7 +34,7 @@ GMAO_PLAISANCE_DATABASE_PASSWORD=$password
 # Contenu de config/master.key, copié depuis le Mac.
 RAILS_MASTER_KEY=
 # Adresse de l'app dans les liens des e-mails.
-APP_HOST=coachopti.local:$PORT
+APP_HOST=gmao.local:$PORT
 # Copie des sauvegardes hors du Pi : remote rclone du compte Proton dédié (rclone config).
 BACKUP_REMOTE=protondrive-gmao:GMAO-Plaisance
 CONF
@@ -55,9 +56,23 @@ if command -v ufw > /dev/null && sudo ufw status | grep -q "Status: active"; the
   sudo ufw status numbered | grep "$PORT"
 fi
 
-if command -v tailscale > /dev/null && tailscale status > /dev/null 2>&1; then
-  sudo tailscale serve --bg --https=$TAILNET_PORT $PORT > /dev/null
-  echo "Hors de la maison (tailnet) : https://$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//'):$TAILNET_PORT"
+sudo install -m 644 config/systemd/gmao-plaisance-mdns.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now gmao-plaisance-mdns > /dev/null
+echo "À la maison : http://gmao.local:$PORT"
+
+if [ -x /usr/sbin/tailscaled ]; then
+  sudo install -m 644 config/systemd/gmao-plaisance-tailscale.service /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now gmao-plaisance-tailscale > /dev/null
+  for _ in 1 2 3 4 5 6 7 8 9 10; do sudo test -S "$TS_SOCKET" && break; sleep 1; done
+  if [ "$(sudo tailscale --socket="$TS_SOCKET" status --json | jq -r '.BackendState')" = "Running" ]; then
+    sudo tailscale --socket="$TS_SOCKET" serve --bg $PORT > /dev/null
+    echo "Partout (tailnet) : https://$(sudo tailscale --socket="$TS_SOCKET" status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
+  else
+    echo "Nœud Tailscale gmao à connecter une fois, puis relancer bin/setup-pi :"
+    echo "  sudo tailscale --socket=$TS_SOCKET up --hostname=gmao"
+  fi
 else
-  echo "Tailscale absent ou déconnecté : accès depuis la maison seulement (docs/deploiement-pi.md)."
+  echo "Tailscale absent : accès depuis la maison seulement (docs/deploiement-pi.md)."
 fi
