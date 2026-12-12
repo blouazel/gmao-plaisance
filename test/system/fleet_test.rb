@@ -13,9 +13,10 @@ class FleetTest < ApplicationSystemTestCase
     click_on "Ajouter un bateau"
     assert_selector "h1", text: "Nouveau bateau"
     puts "DEBUG before choose: #{page.evaluate_script("document.querySelectorAll('#boat_name').length")}"
-    choose "Voilier", allow_label_click: true
+    assert_checked_field "Voilier", visible: :all
+    page.execute_script("window.__keys = []; document.addEventListener('keydown', e => window.__keys.push(e.key + '@' + e.target.id + ':' + e.defaultPrevented), true); document.addEventListener('beforeinput', e => window.__keys.push('bi:' + e.data), true)")
     fill_in "Nom", with: "Kraken"
-    puts "DEBUG after Nom: #{page.evaluate_script("document.getElementById('boat_name').value").inspect} active=#{page.evaluate_script("document.activeElement.id")} url=#{page.current_url} ua=#{page.evaluate_script("navigator.userAgent")}"
+    puts "DEBUG after Nom: #{page.evaluate_script("document.getElementById('boat_name').value").inspect} active=#{page.evaluate_script("document.activeElement.id")} keys=#{page.evaluate_script("window.__keys.join(' ')")} url=#{page.current_url} ua=#{page.evaluate_script("navigator.userAgent")}"
     fill_in "Constructeur", with: "Lagoon"
     puts "DEBUG after Constructeur: name=#{page.evaluate_script("document.getElementById('boat_name').value").inspect} builder=#{page.evaluate_script("document.getElementById('boat_builder').value").inspect}"
     assert_field "Nom", with: "Kraken"
