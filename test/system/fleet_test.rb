@@ -12,9 +12,12 @@ class FleetTest < ApplicationSystemTestCase
   test "creating a sailboat with two engines and recording their hours" do
     click_on "Ajouter un bateau"
     assert_selector "h1", text: "Nouveau bateau"
+    puts "DEBUG before choose: #{page.evaluate_script("document.querySelectorAll('#boat_name').length")}"
     choose "Voilier", allow_label_click: true
     fill_in "Nom", with: "Kraken"
+    puts "DEBUG after Nom: #{page.evaluate_script("document.getElementById('boat_name').value").inspect} active=#{page.evaluate_script("document.activeElement.id")} url=#{page.current_url} ua=#{page.evaluate_script("navigator.userAgent")}"
     fill_in "Constructeur", with: "Lagoon"
+    puts "DEBUG after Constructeur: name=#{page.evaluate_script("document.getElementById('boat_name').value").inspect} builder=#{page.evaluate_script("document.getElementById('boat_builder').value").inspect}"
     assert_field "Nom", with: "Kraken"
     click_on "Créer le bateau"
     assert_text "Kraken est à flot."
