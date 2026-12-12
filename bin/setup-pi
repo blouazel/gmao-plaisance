@@ -7,11 +7,13 @@
 # - the service environment file ~/.config/gmao-plaisance/env, readable by this user only;
 # - firewall: port 3001 opened to the home network, like CoachOpti's port 3000;
 # - outside the home: if Tailscale is installed and logged in, `tailscale serve` publishes
-#   the app in HTTPS on the tailnet only (https://<pi>.<tailnet>.ts.net), never on Internet.
+#   the app in HTTPS on the tailnet only (https://<pi>.<tailnet>.ts.net:8443), never on
+#   Internet. Port 443 belongs to CoachOpti (its public Funnel): never touch it here.
 set -eu
 cd "$(dirname "$0")/.."
 ENV_FILE="$HOME/.config/gmao-plaisance/env"
 PORT=3001
+TAILNET_PORT=8443
 
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql libpq-dev libvips-tools jq > /dev/null
 echo "PostgreSQL : $(psql --version), données dans $(sudo -u postgres psql -tAc 'SHOW data_directory')"
@@ -52,8 +54,8 @@ if command -v ufw > /dev/null && sudo ufw status | grep -q "Status: active"; the
 fi
 
 if command -v tailscale > /dev/null && tailscale status > /dev/null 2>&1; then
-  sudo tailscale serve --bg $PORT > /dev/null
-  echo "Hors de la maison (tailnet) : https://$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
+  sudo tailscale serve --bg --https=$TAILNET_PORT $PORT > /dev/null
+  echo "Hors de la maison (tailnet) : https://$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//'):$TAILNET_PORT"
 else
   echo "Tailscale absent ou déconnecté : accès depuis la maison seulement (docs/deploiement-pi.md)."
 fi
