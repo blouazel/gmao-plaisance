@@ -48,7 +48,7 @@ class Boats::EquipmentController < ApplicationController
     # parent_id is checked against this boat's equipment: an id from another boat is ignored.
     def equipment_params
       attributes = params.expect(equipment: [ :name, :parent_id, :brand, :model_ref, :serial_number,
-        :installed_on, :warranty_until, :tracks_hours, :side ])
+        :installed_on, :warranty_until, :tracks_hours, :side, :category ])
       attributes[:parent_id] = @boat.equipment.find(attributes[:parent_id]).id if attributes[:parent_id].present?
       attributes
     end

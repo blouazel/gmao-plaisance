@@ -9,6 +9,12 @@
     <%= form.label :parent_id %>
     <%= form.select :parent_id, equipment_parent_options(equipment), include_blank: t(".no_parent") %>
   </div>
+  <div class="field">
+    <%= form.label :category %>
+    <%= form.select :category, Equipment.categories.keys.map { |category| [ Equipment.human_attribute_name("category.#{category}"), category ] },
+          { include_blank: t(".no_category") }, aria: { describedby: "category-hint" } %>
+    <small class="field__hint" id="category-hint"><%= t(".category_hint") %></small>
+  </div>
   <div class="field-row">
     <div class="field">
       <%= form.label :brand %>

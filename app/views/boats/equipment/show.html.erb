@@ -16,6 +16,9 @@
 <section class="section" aria-labelledby="details-title">
   <h2 id="details-title"><%= t(".details") %></h2>
   <dl class="card details">
+    <% if @equipment.category %>
+      <div><dt><%= Equipment.human_attribute_name(:category) %></dt><dd><%= @equipment.category_name %></dd></div>
+    <% end %>
     <% %i[brand model_ref serial_number].each do |attribute| %>
       <% if (value = @equipment.public_send(attribute)) %>
         <div><dt><%= Equipment.human_attribute_name(attribute) %></dt><dd><%= value %></dd></div>

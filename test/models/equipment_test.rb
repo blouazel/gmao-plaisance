@@ -66,4 +66,30 @@ class EquipmentTest < ActiveSupport::TestCase
       equipment(:propulsion).destroy!
     end
   end
+
+  test "a new item takes its parent's category unless one is chosen" do
+    alternator = boats(:alize).equipment.create!(name: "Alternateur", parent: equipment(:port_engine))
+    assert alternator.category_propulsion?
+
+    battery = boats(:alize).equipment.create!(name: "Batterie moteur", parent: equipment(:port_engine), category: :electrical)
+    assert battery.category_electrical?
+
+    assert_nil boats(:alize).equipment.create!(name: "Divers").category
+  end
+
+  test "category has a French name" do
+    assert_equal "Gréement dormant", equipment(:rigging).category_name
+    assert_nil equipment(:outboard).category_name
+  end
+
+  test "rejects an unknown category" do
+    item = boats(:alize).equipment.new(name: "Radar", category: "radar")
+
+    assert_not item.valid?
+    assert item.errors.of_kind?(:category, :inclusion)
+  end
+
+  test "the database refuses an unknown category" do
+    assert_raises(ActiveRecord::StatementInvalid) { equipment(:rigging).update_column(:category, 13) }
+  end
 end
