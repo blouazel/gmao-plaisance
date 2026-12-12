@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :boats, -> { order(:name) }, dependent: :destroy
 
   normalizes :email_address, with: ->(email) { email.strip.downcase }
   normalizes :reminder_days, with: ->(days) { Array(days).compact_blank.map(&:to_i).uniq.sort.reverse }

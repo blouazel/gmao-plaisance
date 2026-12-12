@@ -10,9 +10,58 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_130200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "boats", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "kind", null: false
+    t.string "name", null: false
+    t.string "builder"
+    t.string "model_label"
+    t.integer "year"
+    t.decimal "length_m", precision: 5, scale: 2
+    t.string "registration"
+    t.string "home_port"
+    t.boolean "reminders_enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_boats_on_user_id"
+    t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "boats_kind_known"
+    t.check_constraint "length_m > 0::numeric", name: "boats_length_m_positive"
+    t.check_constraint "year >= 1850 AND year <= 2200", name: "boats_year_range"
+  end
+
+  create_table "equipment", force: :cascade do |t|
+    t.bigint "boat_id", null: false
+    t.bigint "parent_id"
+    t.string "name", null: false
+    t.string "brand"
+    t.string "model_ref"
+    t.string "serial_number"
+    t.date "installed_on"
+    t.date "warranty_until"
+    t.boolean "tracks_hours", default: false, null: false
+    t.integer "side"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["boat_id", "id"], name: "index_equipment_on_boat_id_and_id", unique: true
+    t.index ["boat_id", "parent_id", "position"], name: "index_equipment_on_boat_id_and_parent_id_and_position"
+    t.check_constraint "parent_id <> id", name: "equipment_not_own_parent"
+    t.check_constraint "side = ANY (ARRAY[0, 1, 2])", name: "equipment_side_known"
+  end
+
+  create_table "hour_meter_readings", force: :cascade do |t|
+    t.bigint "equipment_id", null: false
+    t.date "read_on", null: false
+    t.integer "hours", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["equipment_id", "read_on", "hours"], name: "index_hour_meter_readings_chronology"
+    t.check_constraint "hours >= 0", name: "hour_meter_readings_hours_positive"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -36,5 +85,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.check_constraint "hours_threshold_pct >= 1 AND hours_threshold_pct <= 100", name: "users_hours_threshold_pct_range"
   end
 
+  add_foreign_key "boats", "users"
+  add_foreign_key "equipment", "boats"
+  add_foreign_key "equipment", "equipment", column: ["boat_id", "parent_id"], primary_key: ["boat_id", "id"], name: "fk_equipment_parent_same_boat"
+  add_foreign_key "hour_meter_readings", "equipment"
   add_foreign_key "sessions", "users"
 end

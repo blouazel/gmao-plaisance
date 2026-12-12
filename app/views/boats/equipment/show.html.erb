@@ -1,0 +1,75 @@
+<% content_for :title, @equipment.display_name %>
+
+<div class="page-head">
+  <h1><%= @equipment.display_name %></h1>
+  <nav class="breadcrumb" aria-label="<%= t(".path") %>">
+    <%= safe_join([ link_to(@boat.name, boat_path(@boat)), *@equipment.ancestors.map { |node| link_to(node.display_name, boat_equipment_path(@boat, node)) } ], " › ") %>
+  </nav>
+</div>
+
+<% if @equipment.tracks_hours? %>
+  <section class="section" aria-label="<%= Equipment.human_attribute_name(:tracks_hours) %>">
+    <%= render Gb::HourMeterComponent.new(equipment: @equipment) %>
+  </section>
+<% end %>
+
+<section class="section" aria-labelledby="details-title">
+  <h2 id="details-title"><%= t(".details") %></h2>
+  <dl class="card details">
+    <% %i[brand model_ref serial_number].each do |attribute| %>
+      <% if (value = @equipment.public_send(attribute)) %>
+        <div><dt><%= Equipment.human_attribute_name(attribute) %></dt><dd><%= value %></dd></div>
+      <% end %>
+    <% end %>
+    <% %i[installed_on warranty_until].each do |attribute| %>
+      <% if (value = @equipment.public_send(attribute)) %>
+        <div><dt><%= Equipment.human_attribute_name(attribute) %></dt><dd class="data"><%= l(value) %></dd></div>
+      <% end %>
+    <% end %>
+    <% if @equipment.side %>
+      <div><dt><%= Equipment.human_attribute_name(:side) %></dt><dd><%= Equipment.human_attribute_name("side.#{@equipment.side}") %></dd></div>
+    <% end %>
+  </dl>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_boat_equipment_path(@boat, @equipment)).with_content(t(".edit")) %>
+  </div>
+</section>
+
+<% if @equipment.children.any? %>
+  <section class="section" aria-labelledby="children-title">
+    <h2 id="children-title"><%= t(".children") %></h2>
+    <div class="card card--flush">
+      <%= render "boats/equipment/tree", boat: @boat, by_parent: @boat.equipment.group_by(&:parent_id), parent_id: @equipment.id %>
+    </div>
+  </section>
+<% end %>
+<div class="actions">
+  <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_path(@boat, parent_id: @equipment.id)).with_content(t(".add_child")) %>
+</div>
+
+<% if @equipment.tracks_hours? %>
+  <section class="section" aria-labelledby="readings-title">
+    <h2 id="readings-title"><%= t(".readings") %></h2>
+    <% if @equipment.hour_meter_readings.any? %>
+      <ul class="card card--flush readings" role="list">
+        <% @equipment.hour_meter_readings.each do |reading| %>
+          <li class="readings__row">
+            <span class="data"><%= l(reading.read_on) %></span>
+            <span class="data readings__hours"><%= format_hours(reading.hours) %></span>
+            <%= button_to boat_equipment_hour_meter_reading_path(@boat, @equipment, reading), method: :delete,
+                  class: "gb-btn gb-btn--secondary gb-btn--icon",
+                  title: t(".destroy_reading", date: l(reading.read_on)),
+                  aria: { label: t(".destroy_reading", date: l(reading.read_on)) },
+                  form: { data: { turbo_confirm: t(".destroy_reading_confirm") } } do %>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted"><%= t(".no_readings") %></p>
+    <% end %>
+  </section>
+<% end %>
+
+<p class="links"><%= link_to t("app.back"), boat_path(@boat) %></p>

@@ -1,0 +1,72 @@
+require "test_helper"
+
+class BoatsControllerTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as users(:one) }
+
+  test "guests are sent to sign in" do
+    sign_out
+    get boat_path(boats(:alize))
+    assert_redirected_to new_session_path
+  end
+
+  test "new" do
+    get new_boat_path
+    assert_response :success
+    assert_select "input[type=radio][name='boat[kind]'][value=sailboat][checked]"
+  end
+
+  test "create" do
+    assert_difference -> { users(:one).boats.count } do
+      post boats_path, params: { boat: { kind: "sailboat", name: "Kraken", builder: "Jeanneau", year: 2012, length_m: "9.95" } }
+    end
+
+    boat = users(:one).boats.find_by!(name: "Kraken")
+    assert_redirected_to boat_path(boat)
+    assert_equal 9.95, boat.length_m
+  end
+
+  test "create with errors" do
+    assert_no_difference -> { Boat.count } do
+      post boats_path, params: { boat: { kind: "sailboat", name: "" } }
+    end
+    assert_response :unprocessable_entity
+    assert_select ".form-errors"
+  end
+
+  test "show lists hour meters and the equipment tree" do
+    get boat_path(boats(:alize))
+
+    assert_response :success
+    assert_select "h1", "Alizé"
+    assert_select ".gb-hours", 2
+    assert_select ".gb-hours__eq", "Moteur bâbord · Yanmar 3YM30"
+    assert_select ".tree .tree .tree__name", text: "Turbine"
+  end
+
+  test "update" do
+    patch boat_path(boats(:alize)), params: { boat: { home_port: "Lorient" } }
+
+    assert_redirected_to boat_path(boats(:alize))
+    assert_equal "Lorient", boats(:alize).reload.home_port
+  end
+
+  test "destroy" do
+    assert_difference -> { Boat.count }, -1 do
+      delete boat_path(boats(:alize))
+    end
+    assert_redirected_to root_path
+  end
+
+  test "another account's boat is not found" do
+    get boat_path(boats(:other_users_boat))
+    assert_response :not_found
+
+    patch boat_path(boats(:other_users_boat)), params: { boat: { name: "Pirate" } }
+    assert_response :not_found
+
+    assert_no_difference -> { Boat.count } do
+      delete boat_path(boats(:other_users_boat))
+    end
+    assert_response :not_found
+  end
+end

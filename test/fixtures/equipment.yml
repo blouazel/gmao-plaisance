@@ -1,0 +1,42 @@
+propulsion:
+  boat: alize
+  name: Propulsion
+  position: 0
+
+port_engine:
+  boat: alize
+  parent: propulsion
+  name: Moteur
+  brand: Yanmar
+  model_ref: 3YM30
+  side: port
+  tracks_hours: true
+
+starboard_engine:
+  boat: alize
+  parent: propulsion
+  name: Moteur
+  brand: Yanmar
+  model_ref: 3YM30
+  side: starboard
+  tracks_hours: true
+
+impeller:
+  boat: alize
+  parent: port_engine
+  name: Turbine
+
+rigging:
+  boat: alize
+  name: Gréement
+  position: 1
+
+outboard:
+  boat: goeland
+  name: Hors-bord
+  tracks_hours: true
+
+mistral_engine:
+  boat: other_users_boat
+  name: Moteur
+  tracks_hours: true

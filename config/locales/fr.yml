@@ -4,13 +4,67 @@ fr:
     sign_out: "Se déconnecter"
     toggle_theme: "Changer de thème"
     account_nav: "Compte"
+    back: "Retour"
+    edit: "Modifier"
+    cancel: "Annuler"
+    optional: "facultatif"
+
+  # Espace insécable (la fine U+202F manque au sous-ensemble latin d'Inter) : « 1 248 h » ne se coupe jamais.
+  number:
+    format:
+      delimiter: "\u00A0"
+
+  units:
+    hours: "%{value}\u00A0h"
+    meters: "%{value}\u00A0m"
 
   activerecord:
     models:
       user:
         one: "Utilisateur"
         other: "Utilisateurs"
+      boat:
+        one: "Bateau"
+        other: "Bateaux"
+      equipment:
+        one: "Équipement"
+        other: "Équipements"
+      hour_meter_reading:
+        one: "Relevé d'heures"
+        other: "Relevés d'heures"
     attributes:
+      boat:
+        kind: "Type"
+        name: "Nom"
+        builder: "Constructeur"
+        model_label: "Modèle"
+        year: "Année"
+        length_m: "Longueur (m)"
+        registration: "Immatriculation"
+        home_port: "Port d'attache"
+        reminders_enabled: "Rappels par e-mail"
+      boat/kind:
+        sailboat: "Voilier"
+        motorboat: "Bateau à moteur"
+      equipment:
+        name: "Nom"
+        parent: "Rangé dans"
+        parent_id: "Rangé dans"
+        brand: "Marque"
+        model_ref: "Modèle"
+        serial_number: "N° de série"
+        installed_on: "Date d'installation"
+        warranty_until: "Garantie jusqu'au"
+        tracks_hours: "Compteur d'heures"
+        side: "Position à bord"
+      equipment/side:
+        center: "Centre"
+        port: "Bâbord"
+        starboard: "Tribord"
+      hour_meter_reading:
+        equipment: "Équipement"
+        read_on: "Date du relevé"
+        hours: "Heures"
       user:
         email_address: "Adresse e-mail"
         password: "Mot de passe"
@@ -19,12 +73,105 @@ fr:
         reminder_days: "Jours de rappel"
         hours_threshold_pct: "Seuil d'heures moteur (%)"
         weekly_digest: "Résumé hebdomadaire"
+    errors:
+      models:
+        equipment:
+          attributes:
+            parent:
+              descendant: "ne peut pas être l'équipement lui-même ni l'un de ses sous-équipements"
+        hour_meter_reading:
+          attributes:
+            equipment:
+              no_hour_meter: "n'a pas de compteur d'heures"
+            read_on:
+              in_future: "ne peut pas être dans le futur"
+            hours:
+              below_previous: "inférieures au relevé précédent (%{hours} le %{read_on}) : saisissez une valeur plus élevée"
+              above_next: "supérieures au relevé suivant (%{hours} le %{read_on}) : vérifiez la date ou la valeur"
+
+  gb:
+    hour_meter:
+      record: "Relever les heures"
+      record_for: "Relever les heures : %{equipment}"
+      read_on: "Relevé du %{date}"
+      no_reading: "Aucun relevé pour l'instant"
 
   home:
     show:
       title: "Ma flotte"
       signed_in_as: "Connecté en tant que %{email}."
-      empty: "Aucun bateau pour l'instant."
+      empty: "Aucun bateau pour l'instant. Commencez par décrire le vôtre."
+      new_boat: "Ajouter un bateau"
+      equipment_count:
+        zero: "aucun équipement"
+        one: "1 équipement"
+        other: "%{count} équipements"
+
+  boats:
+    show:
+      hours: "Heures moteur"
+      equipment: "Équipements"
+      no_equipment: "Aucun équipement. Ajoutez par exemple un système « Propulsion », puis vos moteurs dedans."
+      add_equipment: "Ajouter un équipement"
+      edit: "Modifier le bateau"
+    new:
+      title: "Nouveau bateau"
+    edit:
+      title: "Modifier le bateau"
+      danger_zone: "Supprimer le bateau"
+      destroy: "Supprimer ce bateau"
+      destroy_hint: "Supprime aussi ses équipements et leurs relevés d'heures. Cette action est définitive."
+      destroy_confirm: "Supprimer %{name} et tout son historique ?"
+    form:
+      submit_new: "Créer le bateau"
+      submit_edit: "Enregistrer"
+    create:
+      success: "%{name} est à flot."
+    update:
+      success: "Bateau enregistré."
+    destroy:
+      success: "%{name} a été supprimé."
+    equipment:
+      show:
+        details: "Fiche"
+        readings: "Relevés d'heures"
+        no_readings: "Aucun relevé."
+        destroy_reading: "Supprimer le relevé du %{date}"
+        destroy_reading_confirm: "Supprimer ce relevé ?"
+        add_child: "Ajouter un sous-équipement"
+        children: "Sous-équipements"
+        edit: "Modifier"
+        path: "Emplacement"
+      new:
+        title: "Nouvel équipement"
+      edit:
+        title: "Modifier l'équipement"
+        destroy: "Supprimer cet équipement"
+        destroy_hint: "Supprime aussi ses sous-équipements et leurs relevés d'heures."
+        destroy_confirm: "Supprimer %{name} et ses sous-équipements ?"
+      form:
+        no_parent: "À la racine du bateau"
+        tracks_hours_hint: "Moteur, groupe électrogène, dessalinisateur…"
+        side_hint: "Pour distinguer deux moteurs : bâbord et tribord."
+        no_side: "Non précisée"
+        submit_new: "Ajouter l'équipement"
+        submit_edit: "Enregistrer"
+      create:
+        success: "%{name} ajouté."
+      update:
+        success: "Équipement enregistré."
+      destroy:
+        success: "%{name} supprimé."
+
+    hour_meter_readings:
+      new:
+        title: "Relever les heures"
+        last_reading: "Dernier relevé : %{hours} le %{date}."
+        submit: "Enregistrer le relevé"
+      create:
+        success: "%{equipment} : %{hours} relevées."
+      destroy:
+        success: "Relevé supprimé."
 
   sessions:
     new:

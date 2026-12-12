@@ -1,0 +1,88 @@
+require "test_helper"
+
+class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    sign_in_as users(:one)
+    @boat = boats(:alize)
+  end
+
+  test "new preselects the parent given in the URL" do
+    get new_boat_equipment_path(@boat, parent_id: equipment(:propulsion).id)
+
+    assert_response :success
+    assert_select "select[name='equipment[parent_id]'] option[selected][value='#{equipment(:propulsion).id}']"
+  end
+
+  test "create an engine under Propulsion" do
+    assert_difference -> { @boat.equipment.count } do
+      post boat_equipment_index_path(@boat), params: { equipment: {
+        name: "Moteur", parent_id: equipment(:propulsion).id, brand: "Volvo Penta", model_ref: "D2-40",
+        tracks_hours: "1", side: "center", installed_on: "2020-05-01"
+      } }
+    end
+
+    engine = @boat.equipment.reorder(:id).last
+    assert_redirected_to boat_path(@boat)
+    assert_equal equipment(:propulsion), engine.parent
+    assert engine.tracks_hours?
+    assert engine.center?
+  end
+
+  test "create with errors" do
+    post boat_equipment_index_path(@boat), params: { equipment: { name: "" } }
+    assert_response :unprocessable_entity
+  end
+
+  test "a parent from another boat is not found" do
+    assert_no_difference -> { Equipment.count } do
+      post boat_equipment_index_path(@boat), params: { equipment: { name: "Turbine", parent_id: equipment(:mistral_engine).id } }
+    end
+    assert_response :not_found
+  end
+
+  test "show" do
+    get boat_equipment_path(@boat, equipment(:port_engine))
+
+    assert_response :success
+    assert_select "h1", "Moteur bâbord"
+    assert_select ".readings__row", 2
+    assert_select ".tree__name", "Turbine"
+  end
+
+  test "edit excludes the item and its descendants from parents" do
+    get edit_boat_equipment_path(@boat, equipment(:propulsion))
+
+    assert_response :success
+    assert_select "select[name='equipment[parent_id]'] option", count: 2 # blank + Gréement
+  end
+
+  test "update" do
+    patch boat_equipment_path(@boat, equipment(:impeller)), params: { equipment: { parent_id: equipment(:starboard_engine).id } }
+
+    assert_redirected_to boat_equipment_path(@boat, equipment(:impeller))
+    assert_equal equipment(:starboard_engine), equipment(:impeller).reload.parent
+  end
+
+  test "update refuses a cycle" do
+    patch boat_equipment_path(@boat, equipment(:propulsion)), params: { equipment: { parent_id: equipment(:impeller).id } }
+    assert_response :unprocessable_entity
+  end
+
+  test "destroy" do
+    assert_difference -> { Equipment.count }, -2 do
+      delete boat_equipment_path(@boat, equipment(:port_engine))
+    end
+    assert_redirected_to boat_path(@boat)
+  end
+
+  test "equipment of another boat or account is not found" do
+    get boat_equipment_path(@boat, equipment(:outboard))
+    assert_response :not_found
+
+    get boat_equipment_path(boats(:other_users_boat), equipment(:mistral_engine))
+    assert_response :not_found
+
+    post boat_equipment_index_path(boats(:other_users_boat)), params: { equipment: { name: "Intrus" } }
+    assert_response :not_found
+  end
+end

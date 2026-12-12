@@ -1,0 +1,19 @@
+alize:
+  user: one
+  kind: sailboat
+  name: Alizé
+  builder: Bénéteau
+  model_label: Oceanis 34
+  year: 2008
+  length_m: 10.4
+  home_port: La Trinité-sur-Mer
+
+goeland:
+  user: one
+  kind: motorboat
+  name: Goéland
+
+other_users_boat:
+  user: two
+  kind: sailboat
+  name: Mistral
