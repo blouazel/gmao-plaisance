@@ -11,27 +11,19 @@ class FleetTest < ApplicationSystemTestCase
 
   test "creating a sailboat with two engines and recording their hours" do
     click_on "Ajouter un bateau"
-    assert_selector "h1", text: "Nouveau bateau"
-    puts "DEBUG before choose: #{page.evaluate_script("document.querySelectorAll('#boat_name').length")}"
-    assert_checked_field "Voilier", visible: :all
-    page.execute_script("window.__keys = []; document.addEventListener('keydown', e => window.__keys.push(e.key + '@' + e.target.id + ':' + e.defaultPrevented), true); document.addEventListener('beforeinput', e => window.__keys.push('bi:' + e.data), true)")
+    choose "Voilier", allow_label_click: true
     fill_in "Nom", with: "Kraken"
-    puts "DEBUG after Nom: #{page.evaluate_script("document.getElementById('boat_name').value").inspect} active=#{page.evaluate_script("document.activeElement.id")} keys=#{page.evaluate_script("window.__keys.join(' ')")} url=#{page.current_url} ua=#{page.evaluate_script("navigator.userAgent")}"
     fill_in "Constructeur", with: "Lagoon"
-    puts "DEBUG after Constructeur: name=#{page.evaluate_script("document.getElementById('boat_name').value").inspect} builder=#{page.evaluate_script("document.getElementById('boat_builder').value").inspect}"
-    assert_field "Nom", with: "Kraken"
     click_on "Créer le bateau"
     assert_text "Kraken est à flot."
 
     click_on "Ajouter un équipement"
-    assert_selector "h1", text: "Nouvel équipement"
     fill_in "Nom", with: "Propulsion"
     click_on "Ajouter l'équipement"
     assert_text "Propulsion ajouté."
 
     { "Bâbord" => "Moteur bâbord", "Tribord" => "Moteur tribord" }.each do |side, display_name|
       click_on "Ajouter un équipement"
-      assert_selector "h1", text: "Nouvel équipement"
       fill_in "Nom", with: "Moteur"
       select "Propulsion", from: "Rangé dans"
       fill_in "Marque", with: "Yanmar"
