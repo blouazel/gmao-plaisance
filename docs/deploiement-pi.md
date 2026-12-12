@@ -12,7 +12,7 @@ GMAO Plaisance tourne sur le Raspberry Pi 5 (8 Go, SSD NVMe 1 To) qui héberge d
 | Fichiers | | Active Storage `local`, dans `~/gmao-plaisance/storage` |
 | Services | `coachopti-web`, `coachopti-telegram` | `gmao-plaisance-web` (Solid Queue dans Puma) |
 | Sauvegarde | 3 h, Proton Drive | 3 h 30, Proton Drive (compte dédié) |
-| Accès | `http://coachopti.local:3000`, maison | `http://coachopti.local:3001` à la maison, `https://<pi>.<tailnet>.ts.net` partout via Tailscale |
+| Accès | `http://coachopti.local:3000`, maison | `http://coachopti.local:3001` à la maison, `https://<pi>.<tailnet>.ts.net:8443` partout via Tailscale |
 
 ## Premier déploiement
 
@@ -47,8 +47,8 @@ Tailscale relie le Pi et le téléphone dans un réseau privé chiffré : l'app 
 
 1. Sur le Pi : `curl -fsSL https://tailscale.com/install.sh | sh`, puis `sudo tailscale up` et ouvrir le lien affiché pour se connecter.
 2. Dans la console Tailscale (DNS) : activer MagicDNS et *HTTPS Certificates*.
-3. Sur le Pi : relancer `bin/setup-pi`. Il publie l'app avec `tailscale serve` et affiche son adresse `https://….ts.net`.
-4. Mettre cette adresse (sans `https://`) dans `APP_HOST` de `~/.config/gmao-plaisance/env`, puis `sudo systemctl restart gmao-plaisance-web`.
+3. Sur le Pi : relancer `bin/setup-pi`. Il publie l'app avec `tailscale serve` sur le port 8443 et affiche son adresse `https://….ts.net:8443`. Le port 443 reste à CoachOpti (son Funnel public) : ne jamais lancer `tailscale serve` sans `--https=8443` pour GMAO, cela remplacerait le Funnel de CoachOpti.
+4. Mettre cette adresse (sans `https://`, avec `:8443`) dans `APP_HOST` de `~/.config/gmao-plaisance/env`, puis `sudo systemctl restart gmao-plaisance-web`.
 5. Installer Tailscale sur le téléphone avec le même compte, ouvrir l'adresse et l'ajouter à l'écran d'accueil.
 
 ## Sauvegardes
