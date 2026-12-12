@@ -20,4 +20,26 @@ module BoatsHelper
     end
     walk.call(nil, 0)
   end
+
+  # Day and month of a season date (the year is not asked: it is always 2000).
+  def season_date_fields(form, attribute)
+    date = form.object.public_send(attribute)
+    id = "#{form.object_name}_#{attribute}"
+    tag.div(class: "field") do
+      safe_join([
+        tag.span(Boat.human_attribute_name(attribute), class: "field__label", id: "#{id}_label"),
+        tag.div(class: "field-row") do
+          safe_join([
+            select_day(date, { prefix: form.object_name, field_name: "#{attribute}(3i)" },
+              id: "#{id}_3i", aria: { labelledby: "#{id}_label #{id}_3i_label" }),
+            select_month(date, { prefix: form.object_name, field_name: "#{attribute}(2i)" },
+              id: "#{id}_2i", aria: { labelledby: "#{id}_label #{id}_2i_label" })
+          ])
+        end,
+        tag.span(t("boats.form.day"), id: "#{id}_3i_label", class: "visually-hidden"),
+        tag.span(t("boats.form.month"), id: "#{id}_2i_label", class: "visually-hidden"),
+        hidden_field_tag("#{form.object_name}[#{attribute}(1i)]", Boat::SEASON_YEAR, id: nil)
+      ])
+    end
+  end
 end

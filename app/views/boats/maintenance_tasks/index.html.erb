@@ -1,0 +1,21 @@
+<% content_for :title, t(".title", boat: @boat.name) %>
+
+<div class="page-head">
+  <h1><%= t(".title_short") %></h1>
+  <nav class="breadcrumb" aria-label="<%= t("boats.equipment.show.path") %>"><%= link_to @boat.name, boat_path(@boat) %></nav>
+</div>
+
+<%= render "maintenance_tasks/category_filter", url: boat_maintenance_tasks_path(@boat), category: @category %>
+
+<% if @schedule.any? %>
+  <%= render "maintenance_tasks/tiles", schedule: @schedule %>
+  <% MaintenanceTask::Deadline::STATUSES.each do |status| %>
+    <%= render "maintenance_tasks/group", status: status, tasks: @schedule.public_send(status), schedule: @schedule %>
+  <% end %>
+<% else %>
+  <div class="card section">
+    <p class="muted"><%= t(@category ? ".empty_filtered" : ".empty") %></p>
+  </div>
+<% end %>
+
+<p class="links"><%= link_to t("app.back"), boat_path(@boat) %></p>

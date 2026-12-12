@@ -1,0 +1,18 @@
+<%# Une liste de l'échéancier. limit: nombre de tâches montrées, more_path: lien vers la liste complète. %>
+<% limit = local_assigns[:limit] %>
+<% shown = limit ? tasks.first(limit) : tasks %>
+<section class="section" id="<%= status %>" aria-labelledby="<%= status %>-title">
+  <h2 id="<%= status %>-title"><%= t("maintenance_tasks.groups.#{status}", count: Current.user.due_soon_days) %></h2>
+  <% if tasks.any? %>
+    <ul class="task-list" role="list">
+      <% shown.each do |task| %>
+        <li><%= render Gb::TaskRowComponent.new(task: task, show_boat: local_assigns[:show_boat], today: schedule.today) %></li>
+      <% end %>
+    </ul>
+    <% if shown.size < tasks.size %>
+      <p class="links"><%= link_to t("maintenance_tasks.groups.more", count: tasks.size), local_assigns[:more_path] %></p>
+    <% end %>
+  <% else %>
+    <p class="muted"><%= t("maintenance_tasks.groups.empty.#{status}", count: Current.user.due_soon_days) %></p>
+  <% end %>
+</section>

@@ -5,30 +5,59 @@
 </div>
 
 <% if @boats.any? %>
-  <ul class="boat-list" role="list">
-    <% @boats.each do |boat| %>
-      <li>
-        <%= link_to boat_path(boat), class: "boat-card" do %>
-          <span class="boat-card__name"><%= boat.name %></span>
-          <span class="boat-card__meta"><%= boat_summary(boat) %></span>
-          <% boat.hour_meters.each do |meter| %>
-            <span class="boat-card__hours">
-              <span><%= meter.display_name %></span>
-              <span class="data"><%= format_hours(meter.latest_reading&.hours) || "—" %></span>
-            </span>
-          <% end %>
+  <% show_boat = @boats.size > 1 && @boat.nil? %>
+
+  <% if @schedule.any? || @category || @boat %>
+    <%= render "maintenance_tasks/category_filter", url: root_path, category: @category, boats: (@boats if @boats.size > 1), boat: @boat %>
+  <% end %>
+
+  <% if @schedule.any? %>
+    <%= render "maintenance_tasks/tiles", schedule: @schedule %>
+    <%= render "maintenance_tasks/group", status: :overdue, tasks: @schedule.overdue, schedule: @schedule, show_boat: show_boat %>
+    <%= render "maintenance_tasks/group", status: :due_soon, tasks: @schedule.due_soon, schedule: @schedule, show_boat: show_boat %>
+    <%= render "maintenance_tasks/group", status: :upcoming, tasks: @schedule.upcoming, schedule: @schedule, show_boat: show_boat,
+          limit: (HomeController::UPCOMING_PREVIEW unless @all_upcoming), more_path: root_path(filters.merge(upcoming: "all", anchor: "upcoming")) %>
+  <% else %>
+    <div class="card section">
+      <p class="muted"><%= t(@category || @boat ? ".no_tasks_filtered" : ".no_tasks") %></p>
+    </div>
+  <% end %>
+
+  <% meters = (@boat ? [ @boat ] : @boats).flat_map(&:hour_meters) %>
+  <% if meters.any? %>
+    <section class="section" aria-labelledby="hours-title">
+      <h2 id="hours-title"><%= t(".hours") %></h2>
+      <div class="stack">
+        <% meters.each do |meter| %>
+          <%= render Gb::HourMeterComponent.new(equipment: meter, show_boat: show_boat) %>
         <% end %>
-      </li>
-    <% end %>
-  </ul>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="section" aria-labelledby="fleet-title">
+    <h2 id="fleet-title"><%= t(".fleet") %></h2>
+    <ul class="boat-list" role="list">
+      <% @boats.each do |boat| %>
+        <li>
+          <%= link_to boat_path(boat), class: "boat-card" do %>
+            <span class="boat-card__name"><%= boat.name %></span>
+            <span class="boat-card__meta"><%= boat_summary(boat) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <div class="actions">
+      <%= render Gb::ButtonComponent.new(href: new_boat_path, variant: :secondary).with_content(t(".new_boat")) %>
+    </div>
+  </section>
 <% else %>
   <div class="card">
     <p><%= t(".empty") %></p>
   </div>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(href: new_boat_path).with_content(t(".new_boat")) %>
+  </div>
 <% end %>
-
-<div class="actions">
-  <%= render Gb::ButtonComponent.new(href: new_boat_path, variant: @boats.any? ? :secondary : :primary).with_content(t(".new_boat")) %>
-</div>
 
 <p class="muted small"><%= t(".signed_in_as", email: Current.user.email_address) %></p>

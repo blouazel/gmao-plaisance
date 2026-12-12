@@ -38,6 +38,32 @@
   </div>
 </section>
 
+<section class="section" aria-labelledby="plans-title">
+  <h2 id="plans-title"><%= t(".plans") %></h2>
+  <% if (plans = @equipment.maintenance_plans.includes(:open_task)).any? %>
+    <ul class="card card--flush plan-list" role="list">
+      <% plans.each do |plan| %>
+        <li>
+          <%= link_to boat_equipment_maintenance_plan_path(@boat, @equipment, plan), class: "plan-list__item" do %>
+            <span class="plan-list__body">
+              <span class="plan-list__title"><%= plan.title %></span>
+              <span class="plan-list__meta"><%= plan_frequency(plan) %><%= t(".inactive") unless plan.active? %></span>
+            </span>
+            <% if plan.open_task %>
+              <%= render Gb::StatusPillComponent.for_task(plan.open_task) %>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted"><%= t(".no_plans") %></p>
+  <% end %>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_maintenance_plan_path(@boat, @equipment)).with_content(t(".add_plan")) %>
+  </div>
+</section>
+
 <% if @equipment.children.any? %>
   <section class="section" aria-labelledby="children-title">
     <h2 id="children-title"><%= t(".children") %></h2>

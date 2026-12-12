@@ -1,0 +1,19 @@
+<% content_for :title, t(".title") %>
+
+<div class="page-head">
+  <h1><%= t(".title") %></h1>
+  <p class="muted"><%= @boat.name %> · <%= @equipment.display_name %></p>
+</div>
+
+<div class="card">
+  <%= render "form", boat: @boat, equipment: @equipment, plan: @plan %>
+</div>
+
+<section class="section danger-zone" aria-labelledby="danger-zone">
+  <h2 id="danger-zone" class="visually-hidden"><%= t(".destroy") %></h2>
+  <p class="muted small"><%= t(".destroy_hint") %></p>
+  <%= button_to t(".destroy"), boat_equipment_maintenance_plan_path(@boat, @equipment, @plan), method: :delete, class: "gb-btn gb-btn--secondary",
+        form: { data: { turbo_confirm: t(".destroy_confirm", title: @plan.title) } } %>
+</section>
+
+<p class="links"><%= link_to t("app.cancel"), boat_equipment_maintenance_plan_path(@boat, @equipment, @plan) %></p>

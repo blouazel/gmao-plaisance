@@ -1,0 +1,15 @@
+<%# Filtre de l'échéancier par système (catégorie d'équipement), et par bateau si boats est donné. %>
+<%= form_with url: url, method: :get, class: "filters", role: "search", aria: { label: t("maintenance_tasks.filters.label") } do |form| %>
+  <% if local_assigns[:boats] %>
+    <div class="field">
+      <%= form.label :boat_id, t("maintenance_tasks.filters.boat") %>
+      <%= form.select :boat_id, boats.map { |boat| [ boat.name, boat.id ] }, selected: local_assigns[:boat]&.id, include_blank: t("maintenance_tasks.filters.all_boats") %>
+    </div>
+  <% end %>
+  <div class="field">
+    <%= form.label :category, t("maintenance_tasks.filters.category") %>
+    <%= form.select :category, Equipment.categories.keys.map { |category| [ Equipment.human_attribute_name("category.#{category}"), category ] },
+          selected: category, include_blank: t("maintenance_tasks.filters.all_categories") %>
+  </div>
+  <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t("maintenance_tasks.filters.submit")) %>
+<% end %>

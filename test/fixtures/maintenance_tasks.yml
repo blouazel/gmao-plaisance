@@ -1,0 +1,54 @@
+# Today in the tests: 12 December 2026.
+
+oil_change_last_year:
+  boat: alize
+  equipment: port_engine
+  maintenance_plan: oil_change
+  kind: preventive
+  title: Vidange huile moteur
+  baseline_on: 2024-11-20
+  baseline_hours: 800
+  due_on: 2025-11-20
+  due_hours: 1000
+  state: done
+
+# Overdue: 22 days late, and 48 h over.
+oil_change:
+  boat: alize
+  equipment: port_engine
+  maintenance_plan: oil_change
+  kind: preventive
+  title: Vidange huile moteur
+  baseline_on: 2025-11-20
+  baseline_hours: 1000
+  due_on: 2026-11-20
+  due_hours: 1200
+
+# Due soon: in 20 days.
+rigging_check:
+  boat: alize
+  equipment: rigging
+  maintenance_plan: rigging_check
+  kind: preventive
+  title: Contrôle gréement dormant
+  baseline_on: 2026-01-01
+  due_on: 2027-01-01
+
+# Upcoming: next wintering.
+wintering:
+  boat: alize
+  equipment: port_engine
+  maintenance_plan: wintering
+  kind: preventive
+  title: Hivernage moteur
+  baseline_on: 2026-10-20
+  due_on: 2027-10-15
+
+mistral_oil_change:
+  boat: other_users_boat
+  equipment: mistral_engine
+  maintenance_plan: mistral_oil_change
+  kind: preventive
+  title: Vidange
+  baseline_hours: 150
+  due_hours: 250

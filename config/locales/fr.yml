@@ -32,6 +32,15 @@ fr:
       hour_meter_reading:
         one: "Relevé d'heures"
         other: "Relevés d'heures"
+      maintenance_plan:
+        one: "Plan d'entretien"
+        other: "Plans d'entretien"
+      plan_part:
+        one: "Pièce prévue"
+        other: "Pièces prévues"
+      maintenance_task:
+        one: "Tâche d'entretien"
+        other: "Tâches d'entretien"
     attributes:
       boat:
         kind: "Type"
@@ -43,6 +52,8 @@ fr:
         registration: "Immatriculation"
         home_port: "Port d'attache"
         reminders_enabled: "Rappels par e-mail"
+        wintering_on: "Hivernage"
+        recommissioning_on: "Remise en service"
       boat/kind:
         sailboat: "Voilier"
         motorboat: "Bateau à moteur"
@@ -76,6 +87,31 @@ fr:
         center: "Centre"
         port: "Bâbord"
         starboard: "Tribord"
+      maintenance_plan:
+        title: "Opération"
+        instructions: "Consignes"
+        interval_months: "Tous les (mois)"
+        interval_hours: "Toutes les (heures)"
+        season: "Saison"
+        active: "Plan actif"
+        last_done_on: "Date de la dernière intervention"
+        last_done_hours: "Heures à la dernière intervention"
+      maintenance_plan/season:
+        wintering: "Hivernage"
+        recommissioning: "Remise en service"
+      plan_part:
+        name: "Pièce"
+        quantity: "Quantité"
+        unit: "Unité"
+      plan_part/unit:
+        piece: "Pièce"
+        liter: "Litre"
+      maintenance_task:
+        title: "Titre"
+        equipment: "Équipement"
+        maintenance_plan: "Plan d'entretien"
+        due_on: "Échéance"
+        due_hours: "Échéance (heures)"
       hour_meter_reading:
         equipment: "Équipement"
         read_on: "Date du relevé"
@@ -94,6 +130,16 @@ fr:
           attributes:
             parent:
               descendant: "ne peut pas être l'équipement lui-même ni l'un de ses sous-équipements"
+        maintenance_plan:
+          attributes:
+            base:
+              no_trigger: "Indiquez un intervalle en mois, en heures (ou les deux), ou une saison."
+            season:
+              exclusive: "s'emploie seule : videz les intervalles en mois et en heures"
+            interval_hours:
+              no_hour_meter: "demandent un compteur d'heures sur l'équipement : cochez « Compteur d'heures » dans sa fiche"
+            last_done_on:
+              in_future: "ne peut pas être dans le futur"
         hour_meter_reading:
           attributes:
             equipment:
@@ -104,16 +150,57 @@ fr:
               below_previous: "inférieures au relevé précédent (%{hours} le %{read_on}) : saisissez une valeur plus élevée"
               above_next: "supérieures au relevé suivant (%{hours} le %{read_on}) : vérifiez la date ou la valeur"
 
+  activemodel:
+    attributes:
+      maintenance_task/completion:
+        performed_on: "Date de l'intervention"
+        hours: "Heures relevées"
+    errors:
+      models:
+        maintenance_task/completion:
+          attributes:
+            base:
+              not_open: "Cette tâche est déjà close."
+            performed_on:
+              in_future: "ne peut pas être dans le futur"
+
+  date:
+    formats:
+      day_month: "%-d %B"
+
   gb:
     hour_meter:
       record: "Relever les heures"
       record_for: "Relever les heures : %{equipment}"
       read_on: "Relevé du %{date}"
       no_reading: "Aucun relevé pour l'instant"
+      next_due: "%{task} à %{due} : reste %{left}"
+      next_overdue: "%{task} à %{due} : dépassée de %{left}"
+      progress: "Intervalle écoulé avant : %{task}"
+    status_pill:
+      overdue_days:
+        one: "En retard · 1 j"
+        other: "En retard · %{count} j"
+      overdue_hours: "En retard · %{hours}"
+      today: "Aujourd'hui"
+      in_days:
+        one: "Demain"
+        other: "Dans %{count} j"
+      in_hours: "Dans %{hours}"
+      at_hours: "À %{hours}"
+      no_due: "Sans échéance"
+      done: "Fait"
+      cancelled: "Annulée"
+    task_row:
+      corrective: "Correctif"
 
   home:
     show:
-      title: "Ma flotte"
+      title: "Tableau de bord"
+      hours: "Heures moteur"
+      fleet: "Ma flotte"
+      no_tasks: "Aucun entretien planifié. Ajoutez un plan depuis la fiche d'un équipement : « Vidange huile moteur », tous les 12 mois ou 200 h."
+      no_tasks_filtered: "Aucune tâche ouverte pour ce filtre."
       signed_in_as: "Connecté en tant que %{email}."
       empty: "Aucun bateau pour l'instant. Commencez par décrire le vôtre."
       new_boat: "Ajouter un bateau"
@@ -122,8 +209,50 @@ fr:
         one: "1 équipement"
         other: "%{count} équipements"
 
+  maintenance_tasks:
+    baseline: "%{date} à %{hours}"
+    groups:
+      overdue: "En retard"
+      due_soon: "Sous %{count} jours"
+      upcoming: "À venir"
+      more: "Voir les %{count} tâches à venir"
+      empty:
+        overdue: "Rien en retard."
+        due_soon: "Rien dans les %{count} prochains jours."
+        upcoming: "Rien d'autre de prévu."
+    filters:
+      label: "Filtrer l'échéancier"
+      boat: "Bateau"
+      all_boats: "Tous les bateaux"
+      category: "Système"
+      all_categories: "Tous les systèmes"
+      submit: "Filtrer"
+
+  maintenance_plans:
+    frequency:
+      every: "tous les %{interval}"
+      or: " ou "
+      months:
+        one: "mois"
+        other: "%{count} mois"
+      season:
+        wintering: "à l'hivernage"
+        recommissioning: "à la remise en service"
+
+  plan_parts:
+    units:
+      piece:
+        one: "%{quantity} pièce"
+        other: "%{quantity} pièces"
+      liter:
+        one: "%{quantity}\u00A0L"
+        other: "%{quantity}\u00A0L"
+
   boats:
     show:
+      schedule: "Entretien"
+      no_tasks: "Aucun entretien planifié. Ajoutez un plan depuis la fiche d'un équipement."
+      open_schedule: "Voir l'échéancier"
       hours: "Heures moteur"
       equipment: "Équipements"
       no_equipment: "Aucun équipement. Ajoutez par exemple un système « Propulsion », puis vos moteurs dedans."
@@ -135,11 +264,15 @@ fr:
       title: "Modifier le bateau"
       danger_zone: "Supprimer le bateau"
       destroy: "Supprimer ce bateau"
-      destroy_hint: "Supprime aussi ses équipements et leurs relevés d'heures. Cette action est définitive."
+      destroy_hint: "Supprime aussi ses équipements, leurs relevés d'heures et leurs plans d'entretien. Cette action est définitive."
       destroy_confirm: "Supprimer %{name} et tout son historique ?"
     form:
       submit_new: "Créer le bateau"
       submit_edit: "Enregistrer"
+      seasons: "Saisons"
+      seasons_hint: "Dates des tâches d'hivernage et de remise en service, chaque année."
+      day: "Jour"
+      month: "Mois"
     create:
       success: "%{name} est à flot."
     update:
@@ -154,6 +287,10 @@ fr:
         destroy_reading: "Supprimer le relevé du %{date}"
         destroy_reading_confirm: "Supprimer ce relevé ?"
         add_child: "Ajouter un sous-équipement"
+        plans: "Plans d'entretien"
+        no_plans: "Aucun plan. Ajoutez par exemple « Vidange huile moteur », tous les 12 mois ou 200 h."
+        add_plan: "Ajouter un plan"
+        inactive: " · inactif"
         children: "Sous-équipements"
         edit: "Modifier"
         path: "Emplacement"
@@ -179,6 +316,81 @@ fr:
         success: "Équipement enregistré."
       destroy:
         success: "%{name} supprimé."
+
+    maintenance_plans:
+      new:
+        title: "Nouveau plan d'entretien"
+      edit:
+        title: "Modifier le plan"
+        destroy: "Supprimer ce plan"
+        destroy_hint: "Supprime aussi sa tâche ouverte et ses pièces prévues."
+        destroy_confirm: "Supprimer le plan « %{title} » ?"
+      form:
+        title_placeholder: "Vidange huile moteur"
+        trigger: "Fréquence"
+        trigger_hint: "Tous les N mois, ou bien une saison."
+        trigger_hint_hours: "Tous les N mois, toutes les N heures, ou les deux : le premier atteint fixe l'échéance. Ou bien une saison."
+        no_season: "Aucune"
+        season_hint: "Hivernage au %{wintering}, remise en service au %{recommissioning} : dates réglables dans la fiche du bateau."
+        last_done: "Dernière intervention connue"
+        last_done_hint: "Sans elle, la première échéance est comptée depuis %{from}."
+        last_done_hint_hours: "Sans elle, la première échéance est comptée depuis %{from} et 0 h."
+        from_installation: "l'installation (%{date})"
+        from_today: "aujourd'hui"
+        instructions_placeholder: "Huile 15W40, filtre serré à la main…"
+        active_hint: "Décoché, le plan n'a plus de tâche ouverte."
+        submit_new: "Créer le plan"
+        submit_edit: "Enregistrer"
+      create:
+        success: "Plan « %{title} » créé."
+      update:
+        success: "Plan enregistré."
+      destroy:
+        success: "Plan « %{title} » supprimé."
+      show:
+        details: "Plan"
+        frequency: "Fréquence"
+        state: "État"
+        inactive: "Inactif"
+        edit: "Modifier le plan"
+        next: "Prochaine échéance"
+        parts: "Pièces prévues"
+        no_parts: "Aucune pièce prévue."
+        part_placeholder: "Filtre à huile"
+        add_part: "Ajouter la pièce"
+        destroy_part: "Retirer %{name}"
+
+    plan_parts:
+      create:
+        success: "Pièce ajoutée : %{name}."
+      destroy:
+        success: "Pièce retirée : %{name}."
+
+    maintenance_tasks:
+      index:
+        title: "Échéancier · %{boat}"
+        title_short: "Échéancier"
+        empty: "Aucune tâche ouverte. Ajoutez un plan d'entretien depuis la fiche d'un équipement."
+        empty_filtered: "Aucune tâche ouverte pour ce système."
+      show:
+        due: "Échéance"
+        status: "Statut"
+        meter: "Compteur"
+        counted_from: "Comptée depuis"
+        frequency: "Fréquence"
+        parts: "Pièces prévues"
+        complete: "Marquer comme fait"
+        schedule: "Voir l'échéancier"
+      completions:
+        new:
+          title: "Marquer comme fait"
+          hours_hint: "Heures lues au compteur le jour de l'intervention."
+          next_hint: "La prochaine échéance sera comptée depuis cette date et ces heures."
+          submit: "Enregistrer"
+        create:
+          success: "%{title} : fait."
+          success_with_next: "%{title} : fait. Prochaine échéance : %{due}."
+          or: " ou "
 
     hour_meter_readings:
       new:

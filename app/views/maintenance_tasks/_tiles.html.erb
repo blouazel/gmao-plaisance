@@ -1,0 +1,7 @@
+<%# Trois tuiles : en retard, sous N jours, à venir. Chacune renvoie à sa liste, sur cette page ou sur path. %>
+<% path = local_assigns[:path].to_s %>
+<div class="stat-tiles">
+  <%= render Gb::StatTileComponent.new(count: schedule.count(:overdue), label: t("maintenance_tasks.groups.overdue"), tone: :danger, href: "#{path}#overdue") %>
+  <%= render Gb::StatTileComponent.new(count: schedule.count(:due_soon), label: t("maintenance_tasks.groups.due_soon", count: Current.user.due_soon_days), tone: :warning, href: "#{path}#due_soon") %>
+  <%= render Gb::StatTileComponent.new(count: schedule.count(:upcoming), label: t("maintenance_tasks.groups.upcoming"), tone: :neutral, href: "#{path}#upcoming") %>
+</div>

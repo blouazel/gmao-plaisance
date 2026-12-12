@@ -1,0 +1,40 @@
+require "application_system_test_case"
+
+class MaintenanceTest < ApplicationSystemTestCase
+  setup do
+    visit new_session_path
+    fill_in "Adresse e-mail", with: users(:one).email_address
+    fill_in "Mot de passe", with: "password"
+    click_on "Se connecter"
+    assert_selector "h1", text: "Tableau de bord"
+  end
+
+  test "planning an oil change, seeing it due, marking it done" do
+    within(".boat-list") { click_on "Alizé" }
+    within(".tree", match: :first) { all(".tree__item", text: "Moteur").last.click } # port, then starboard
+    assert_selector "h1", text: "Moteur tribord"
+
+    click_on "Ajouter un plan"
+    fill_in "Opération", with: "Vidange tribord"
+    fill_in "Tous les (mois)", with: "12"
+    fill_in "Toutes les (heures)", with: "200"
+    fill_in "Heures à la dernière intervention", with: "900"
+    click_on "Créer le plan"
+    assert_text "Plan « Vidange tribord » créé."
+    assert_selector ".gb-task .gb-pill--danger", text: "En retard"
+
+    fill_in "Pièce", with: "Filtre à huile"
+    fill_in "Quantité", with: "1"
+    click_on "Ajouter la pièce"
+    assert_text "Pièce ajoutée : Filtre à huile."
+
+    visit root_path
+    within("#overdue") { click_on "Vidange tribord" }
+    click_on "Marquer comme fait"
+    fill_in "Heures relevées", with: "1185"
+    click_on "Enregistrer"
+
+    assert_text "Vidange tribord : fait. Prochaine échéance :"
+    within("#upcoming") { assert_text "Vidange tribord" }
+  end
+end

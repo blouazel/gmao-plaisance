@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_170300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,6 +27,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_160000) do
     t.boolean "reminders_enabled", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "wintering_on", default: "2000-10-15", null: false
+    t.date "recommissioning_on", default: "2000-04-01", null: false
     t.index ["user_id"], name: "index_boats_on_user_id"
     t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "boats_kind_known"
     t.check_constraint "length_m > 0::numeric", name: "boats_length_m_positive"
@@ -65,6 +67,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_160000) do
     t.check_constraint "hours >= 0", name: "hour_meter_readings_hours_positive"
   end
 
+  create_table "maintenance_plans", force: :cascade do |t|
+    t.bigint "equipment_id", null: false
+    t.string "title", null: false
+    t.text "instructions"
+    t.integer "interval_months"
+    t.integer "interval_hours"
+    t.integer "season"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["equipment_id", "id"], name: "index_maintenance_plans_on_equipment_id_and_id", unique: true
+    t.check_constraint "interval_hours > 0", name: "maintenance_plans_interval_hours_positive"
+    t.check_constraint "interval_months > 0", name: "maintenance_plans_interval_months_positive"
+    t.check_constraint "season = ANY (ARRAY[0, 1])", name: "maintenance_plans_season_known"
+    t.check_constraint "season IS NULL AND (interval_months IS NOT NULL OR interval_hours IS NOT NULL) OR season IS NOT NULL AND interval_months IS NULL AND interval_hours IS NULL", name: "maintenance_plans_one_trigger"
+  end
+
+  create_table "maintenance_tasks", force: :cascade do |t|
+    t.bigint "boat_id", null: false
+    t.bigint "equipment_id", null: false
+    t.bigint "maintenance_plan_id"
+    t.integer "kind", default: 0, null: false
+    t.string "title", null: false
+    t.date "baseline_on"
+    t.integer "baseline_hours"
+    t.date "due_on"
+    t.integer "due_hours"
+    t.integer "state", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["boat_id", "state"], name: "index_maintenance_tasks_on_boat_id_and_state"
+    t.index ["equipment_id"], name: "index_maintenance_tasks_on_equipment_id"
+    t.index ["maintenance_plan_id"], name: "index_maintenance_tasks_on_maintenance_plan_id"
+    t.index ["maintenance_plan_id"], name: "index_maintenance_tasks_one_open_per_plan", unique: true, where: "(state = 0)"
+    t.check_constraint "(kind = 0) = (maintenance_plan_id IS NOT NULL)", name: "maintenance_tasks_preventive_has_plan"
+    t.check_constraint "due_hours >= 0 AND baseline_hours >= 0", name: "maintenance_tasks_hours_positive"
+    t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "maintenance_tasks_kind_known"
+    t.check_constraint "state = ANY (ARRAY[0, 1, 2])", name: "maintenance_tasks_state_known"
+  end
+
+  create_table "plan_parts", force: :cascade do |t|
+    t.bigint "maintenance_plan_id", null: false
+    t.string "name", null: false
+    t.decimal "quantity", precision: 10, scale: 2, null: false
+    t.integer "unit", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["maintenance_plan_id"], name: "index_plan_parts_on_maintenance_plan_id"
+    t.check_constraint "quantity > 0::numeric", name: "plan_parts_quantity_positive"
+    t.check_constraint "unit = ANY (ARRAY[0, 1])", name: "plan_parts_unit_known"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -91,5 +145,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_160000) do
   add_foreign_key "equipment", "boats"
   add_foreign_key "equipment", "equipment", column: ["boat_id", "parent_id"], primary_key: ["boat_id", "id"], name: "fk_equipment_parent_same_boat"
   add_foreign_key "hour_meter_readings", "equipment"
+  add_foreign_key "maintenance_plans", "equipment"
+  add_foreign_key "maintenance_tasks", "boats"
+  add_foreign_key "maintenance_tasks", "equipment", column: ["boat_id", "equipment_id"], primary_key: ["boat_id", "id"], name: "fk_maintenance_tasks_equipment_same_boat", on_delete: :cascade
+  add_foreign_key "maintenance_tasks", "maintenance_plans", column: ["equipment_id", "maintenance_plan_id"], primary_key: ["equipment_id", "id"], name: "fk_maintenance_tasks_plan_same_equipment", on_delete: :cascade
+  add_foreign_key "plan_parts", "maintenance_plans"
   add_foreign_key "sessions", "users"
 end
