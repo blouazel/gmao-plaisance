@@ -1,0 +1,22 @@
+<% content_for :title, t(".title") %>
+
+<section class="auth">
+  <h1><%= t(".title") %></h1>
+
+  <%= form_with url: session_path, class: "form" do |form| %>
+    <div class="field">
+      <%= form.label :email_address, t("activerecord.attributes.user.email_address") %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
+    </div>
+    <div class="field">
+      <%= form.label :password, t("activerecord.attributes.user.password") %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %>
+    </div>
+    <%= form.submit t(".submit"), class: "button button--primary" %>
+  <% end %>
+
+  <p class="auth__links">
+    <%= link_to t(".forgot_password"), new_password_path %>
+    <%= link_to t(".sign_up"), new_registration_path %>
+  </p>
+</section>

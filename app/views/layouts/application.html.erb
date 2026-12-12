@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+  <head>
+    <title><%= content_for(:title) || t("app.name") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="<%= t("app.name") %>">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="color-scheme" content="light dark">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%# Applique le thème avant le premier rendu pour éviter un flash clair en mode sombre. %>
+    <%= javascript_tag nonce: true do %>
+      (function () {
+        var stored = localStorage.getItem("theme");
+        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = stored || (prefersDark ? "dark" : "light");
+      })();
+    <% end %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <%= link_to t("app.name"), root_path, class: "app-header__brand" %>
+      <nav class="app-header__nav">
+        <button type="button" class="button button--ghost" data-controller="theme" data-action="theme#toggle"
+                aria-label="<%= t("app.toggle_theme") %>"><%= t("app.toggle_theme") %></button>
+        <% if authenticated? %>
+          <%= button_to t("app.sign_out"), session_path, method: :delete, class: "button button--ghost" %>
+        <% end %>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <% flash.each do |type, message| %>
+        <%= tag.p message, class: "flash flash--#{type}", role: (type == "alert" ? "alert" : "status") %>
+      <% end %>
+
+      <%= yield %>
+    </main>
+  </body>
+</html>

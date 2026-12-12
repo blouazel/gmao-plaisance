@@ -1,0 +1,7 @@
+<% content_for :title, t("app.name") %>
+
+<section>
+  <h1><%= t(".title") %></h1>
+  <p><%= t(".signed_in_as", email: Current.user.email_address) %></p>
+  <p><%= t(".empty") %></p>
+</section>

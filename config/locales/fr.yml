@@ -1,0 +1,68 @@
+fr:
+  app:
+    name: "GMAO Plaisance"
+    sign_out: "Se déconnecter"
+    toggle_theme: "Thème clair / sombre"
+
+  activerecord:
+    models:
+      user:
+        one: "Utilisateur"
+        other: "Utilisateurs"
+    attributes:
+      user:
+        email_address: "Adresse e-mail"
+        password: "Mot de passe"
+        password_confirmation: "Confirmation du mot de passe"
+        time_zone: "Fuseau horaire"
+        reminder_days: "Jours de rappel"
+        hours_threshold_pct: "Seuil d'heures moteur (%)"
+
+  home:
+    show:
+      title: "Ma flotte"
+      signed_in_as: "Connecté en tant que %{email}."
+      empty: "Aucun bateau pour l'instant."
+
+  sessions:
+    new:
+      title: "Connexion"
+      submit: "Se connecter"
+      forgot_password: "Mot de passe oublié ?"
+      sign_up: "Créer un compte"
+    create:
+      invalid: "Adresse e-mail ou mot de passe incorrect."
+      rate_limited: "Trop de tentatives. Réessaie dans quelques minutes."
+
+  registrations:
+    new:
+      title: "Créer un compte"
+      submit: "Créer mon compte"
+      password_hint: "8 caractères minimum."
+      sign_in: "J'ai déjà un compte"
+    create:
+      success: "Bienvenue à bord !"
+      rate_limited: "Trop de tentatives. Réessaie dans quelques minutes."
+
+  passwords:
+    invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
+    new:
+      title: "Mot de passe oublié"
+      submit: "Recevoir le lien de réinitialisation"
+      back: "Retour à la connexion"
+    create:
+      sent: "Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d'être envoyé."
+      rate_limited: "Trop de tentatives. Réessaie dans quelques minutes."
+    edit:
+      title: "Nouveau mot de passe"
+      password: "Nouveau mot de passe"
+      submit: "Enregistrer"
+    update:
+      success: "Ton mot de passe a été modifié. Tu peux te reconnecter."
+
+  passwords_mailer:
+    reset:
+      subject: "Réinitialisation de ton mot de passe"
+      intro: "Tu peux choisir un nouveau mot de passe depuis"
+      link: "cette page"
+      expires: "Ce lien expire dans %{duration}."

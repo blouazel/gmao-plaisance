@@ -1,0 +1,54 @@
+/*
+ * Styles provisoires en attendant l'intégration du design system (design/).
+ * Les couleurs seront remplacées par les tokens de tokens.json.
+ */
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #5f6368;
+  --border: #d0d4d9;
+  --accent: #0b5cad;
+  --accent-fg: #ffffff;
+  --alert: #b3261e;
+  --notice: #1e6b34;
+  font-family: system-ui, sans-serif;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #11161c;
+  --fg: #e8eaed;
+  --muted: #a3aab3;
+  --border: #39424d;
+  --accent: #7cb7f5;
+  --accent-fg: #0b1520;
+  --alert: #f2b8b5;
+  --notice: #9fd8a8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
+a { color: var(--accent); }
+
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); }
+.app-header__brand { font-weight: 700; text-decoration: none; color: var(--fg); }
+.app-header__nav { display: flex; gap: 0.5rem; }
+.app-main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+
+.button { min-height: 44px; padding: 0 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+.button--primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); width: 100%; }
+.button--ghost { border-color: transparent; }
+
+.form { display: grid; gap: 1rem; }
+.field { display: grid; gap: 0.25rem; }
+.field input { min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--bg); color: var(--fg); font: inherit; }
+.field__hint { color: var(--muted); }
+.form__errors { color: var(--alert); border: 1px solid var(--alert); border-radius: 0.5rem; padding: 0 1rem; }
+
+.auth__links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.auth__links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.flash { padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid currentColor; }
+.flash--alert { color: var(--alert); }
+.flash--notice { color: var(--notice); }

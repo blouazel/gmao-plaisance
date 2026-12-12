@@ -1,0 +1,36 @@
+<% content_for :title, t(".title") %>
+
+<section class="auth">
+  <h1><%= t(".title") %></h1>
+
+  <%= form_with model: @user, url: registration_path, class: "form" do |form| %>
+    <% if @user.errors.any? %>
+      <div class="form__errors" role="alert">
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= form.label :email_address %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
+    </div>
+    <div class="field">
+      <%= form.label :password %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72 %>
+      <small class="field__hint"><%= t(".password_hint") %></small>
+    </div>
+    <div class="field">
+      <%= form.label :password_confirmation %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72 %>
+    </div>
+    <%= form.submit t(".submit"), class: "button button--primary" %>
+  <% end %>
+
+  <p class="auth__links">
+    <%= link_to t(".sign_in"), new_session_path %>
+  </p>
+</section>
