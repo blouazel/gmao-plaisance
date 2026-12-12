@@ -1,0 +1,76 @@
+class Equipment < ApplicationRecord
+  belongs_to :boat
+  belongs_to :parent, class_name: "Equipment", optional: true, inverse_of: :children
+  has_many :children, -> { order(:position, :name) }, class_name: "Equipment", foreign_key: :parent_id,
+    dependent: :destroy, inverse_of: :parent
+  has_many :hour_meter_readings, -> { chronological.reverse_order }, dependent: :destroy
+
+  enum :side, { center: 0, port: 1, starboard: 2 }, validate: { allow_nil: true }
+
+  scope :roots, -> { where(parent_id: nil) }
+
+  normalizes :name, :brand, :model_ref, :serial_number, with: ->(value) { value.squish.presence }
+
+  validates :name, presence: true, length: { maximum: 100 }
+  validate :parent_in_same_boat
+  validate :parent_not_a_descendant
+
+  # "Moteur" on the port side reads "Moteur bâbord".
+  def display_name
+    port? || starboard? ? "#{name} #{self.class.human_attribute_name("side.#{side}").downcase}" : name
+  end
+
+  def make_and_model
+    [ brand, model_ref ].compact.join(" ").presence
+  end
+
+  def latest_reading
+    hour_meter_readings.first
+  end
+
+  def current_hours
+    hour_meter_readings.pick(:hours)
+  end
+
+  def ancestors
+    node, list = parent, []
+    while node
+      list.unshift(node)
+      node = node.parent
+    end
+    list
+  end
+
+  def depth = ancestors.size
+
+  # Equipment of the same boat this one can be moved under: neither itself nor one of its descendants.
+  def possible_parents
+    candidates = Equipment.where(boat_id: boat_id).order(:position, :name).to_a
+    return candidates if new_record?
+
+    excluded = descendant_ids_in(candidates) << id
+    candidates.reject { |item| excluded.include?(item.id) }
+  end
+
+  private
+    def parent_in_same_boat
+      errors.add(:parent, :invalid) if parent && parent.boat_id != boat_id
+    end
+
+    def parent_not_a_descendant
+      return if new_record? || parent.nil?
+
+      errors.add(:parent, :descendant) if parent.id == id || parent.ancestors.any? { |node| node.id == id }
+    end
+
+    def descendant_ids_in(candidates)
+      by_parent = candidates.group_by(&:parent_id)
+      queue, ids = [ id ], []
+      while (current = queue.shift)
+        children_ids = Array(by_parent[current]).map(&:id)
+        ids.concat(children_ids)
+        queue.concat(children_ids)
+      end
+      ids
+    end
+end

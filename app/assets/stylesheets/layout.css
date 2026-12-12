@@ -59,7 +59,8 @@ p { margin: 0 0 var(--space-4); }
 .form .gb-btn { width: 100%; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .field label { font: var(--text-label); }
-.field input {
+.field input,
+.field select {
   width: 100%;
   min-height: var(--touch-min);
   padding: 0 var(--space-3);
@@ -70,6 +71,29 @@ p { margin: 0 0 var(--space-4); }
   font: 400 15px/22px var(--font-sans);
 }
 .field__hint { font: var(--text-body-sm); color: var(--ink-muted); }
+.field select { appearance: auto; }
+.field .input--data { font: var(--text-data); }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+
+/* Case à cocher : la case et son libellé forment une cible de 44 px. */
+.field--check { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-3); }
+.field--check input { width: 22px; height: 22px; min-height: 0; margin: 11px 0; accent-color: var(--primary); }
+.field--check label { display: flex; align-items: center; min-height: var(--touch-min); }
+.field--check .field__hint { grid-column: 2; }
+
+/* Choix exclusif (type de bateau) en boutons segmentés. */
+.segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.segmented legend { grid-column: 1 / -1; padding: 0; margin-bottom: var(--space-1); font: var(--text-label); }
+.segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmented label {
+  display: flex; align-items: center; justify-content: center;
+  min-height: var(--touch-min); padding: 0 var(--space-3);
+  background: var(--surface-raised); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  font: var(--text-label); cursor: pointer;
+}
+.segmented input:checked + label { border: 2px solid var(--primary); color: var(--primary); font-weight: 600; }
+.segmented input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .form-errors {
   padding: var(--space-3) var(--space-4);
@@ -93,6 +117,63 @@ p { margin: 0 0 var(--space-4); }
 .flash--alert { background: var(--danger-soft); color: var(--danger); }
 
 .muted { color: var(--ink-muted); }
+.small { font: var(--text-body-sm); }
+.data { font: var(--text-data); }
+
+.page-head { margin-bottom: var(--space-6); }
+.page-head h1 { margin-bottom: var(--space-1); }
+.page-head p { margin: 0; }
+.breadcrumb { font: var(--text-body-sm); color: var(--ink-muted); }
+.breadcrumb a { display: inline-flex; align-items: center; min-height: var(--touch-min); }
+
+.section { margin-bottom: var(--space-6); }
+.stack { display: grid; gap: var(--space-3); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+.actions .gb-btn { flex: 1 1 auto; }
+.card--flush { padding: 0; overflow: hidden; }
+.danger-zone .gb-btn { width: 100%; }
+.danger-zone form { margin: 0; }
+
+/* Liste des bateaux */
+.boat-list { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.boat-card {
+  display: grid; gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--surface-raised); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.boat-card:hover { border-color: var(--line-strong); }
+.boat-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.boat-card__name { font: var(--text-title-md); }
+.boat-card__meta { font: var(--text-body-sm); color: var(--ink-muted); }
+.boat-card__hours { display: flex; justify-content: space-between; gap: var(--space-3); font: var(--text-body-sm); }
+
+/* Arbre d'équipements */
+.tree { margin: 0; padding: 0; list-style: none; }
+.tree .tree { padding-left: var(--space-5); border-left: 2px solid var(--line); margin-left: var(--space-4); }
+.tree li + li, .tree .tree { border-top: 1px solid var(--line); }
+.tree__item {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3);
+  min-height: var(--touch-min); padding: var(--space-3) var(--space-4);
+  color: var(--ink); text-decoration: none;
+}
+.tree__item:hover .tree__name { text-decoration: underline; }
+.tree__item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tree__name { font: 500 15px/22px var(--font-sans); }
+.tree__meta { font: var(--text-body-sm); color: var(--ink-muted); }
+
+/* Fiche et relevés */
+.details { display: grid; gap: var(--space-2); margin: 0; }
+.details div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.details dt { color: var(--ink-muted); }
+.details dd { margin: 0; text-align: right; }
+.readings { margin: 0; padding: 0; list-style: none; }
+.readings__row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); }
+.readings__row + .readings__row { border-top: 1px solid var(--line); }
+.readings__hours { flex: 1; text-align: right; }
+.readings__row form { margin: 0; }
+.gb-hours__eq { margin: 0; }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

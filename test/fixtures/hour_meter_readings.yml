@@ -1,0 +1,19 @@
+port_spring:
+  equipment: port_engine
+  read_on: 2026-04-01
+  hours: 1200
+
+port_autumn:
+  equipment: port_engine
+  read_on: 2026-10-15
+  hours: 1248
+
+starboard_autumn:
+  equipment: starboard_engine
+  read_on: 2026-10-15
+  hours: 1180
+
+mistral_reading:
+  equipment: mistral_engine
+  read_on: 2026-09-01
+  hours: 300

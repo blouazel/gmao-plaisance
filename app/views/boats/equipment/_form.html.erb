@@ -1,0 +1,49 @@
+<%= form_with model: [ boat, equipment ], class: "form" do |form| %>
+  <%= render "shared/form_errors", record: equipment %>
+
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, maxlength: 100, autofocus: equipment.new_record?, placeholder: "Moteur" %>
+  </div>
+  <div class="field">
+    <%= form.label :parent_id %>
+    <%= form.select :parent_id, equipment_parent_options(equipment), include_blank: t(".no_parent") %>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :brand %>
+      <%= form.text_field :brand, placeholder: "Yanmar" %>
+    </div>
+    <div class="field">
+      <%= form.label :model_ref %>
+      <%= form.text_field :model_ref, placeholder: "3YM30" %>
+    </div>
+  </div>
+  <div class="field">
+    <%= form.label :serial_number %>
+    <%= form.text_field :serial_number %>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :installed_on %>
+      <%= form.date_field :installed_on %>
+    </div>
+    <div class="field">
+      <%= form.label :warranty_until %>
+      <%= form.date_field :warranty_until %>
+    </div>
+  </div>
+  <div class="field field--check">
+    <%= form.check_box :tracks_hours, aria: { describedby: "tracks-hours-hint" } %>
+    <%= form.label :tracks_hours %>
+    <small class="field__hint" id="tracks-hours-hint"><%= t(".tracks_hours_hint") %></small>
+  </div>
+  <div class="field">
+    <%= form.label :side %>
+    <%= form.select :side, Equipment.sides.keys.map { |side| [ Equipment.human_attribute_name("side.#{side}"), side ] },
+          { include_blank: t(".no_side") }, aria: { describedby: "side-hint" } %>
+    <small class="field__hint" id="side-hint"><%= t(".side_hint") %></small>
+  </div>
+
+  <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(equipment.new_record? ? ".submit_new" : ".submit_edit")) %>
+<% end %>

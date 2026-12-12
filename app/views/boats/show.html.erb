@@ -1,0 +1,36 @@
+<% content_for :title, @boat.name %>
+
+<div class="page-head">
+  <h1><%= @boat.name %></h1>
+  <p class="muted"><%= boat_summary(@boat) %></p>
+</div>
+
+<% if (meters = @boat.hour_meters).any? %>
+  <section class="section" aria-labelledby="hours-title">
+    <h2 id="hours-title"><%= t(".hours") %></h2>
+    <div class="stack">
+      <% meters.each do |meter| %>
+        <%= render Gb::HourMeterComponent.new(equipment: meter) %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<section class="section" aria-labelledby="equipment-title">
+  <h2 id="equipment-title"><%= t(".equipment") %></h2>
+  <% if @boat.equipment.any? %>
+    <div class="card card--flush">
+      <%= render "boats/equipment/tree", boat: @boat, by_parent: @boat.equipment.group_by(&:parent_id), parent_id: nil %>
+    </div>
+  <% else %>
+    <p class="muted"><%= t(".no_equipment") %></p>
+  <% end %>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_path(@boat)).with_content(t(".add_equipment")) %>
+  </div>
+</section>
+
+<p class="links">
+  <%= link_to t("app.back"), root_path %>
+  <%= link_to t(".edit"), edit_boat_path(@boat) %>
+</p>

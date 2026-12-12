@@ -1,0 +1,69 @@
+require "test_helper"
+
+class EquipmentTest < ActiveSupport::TestCase
+  test "display name adds the side for port and starboard engines" do
+    assert_equal "Moteur bâbord", equipment(:port_engine).display_name
+    assert_equal "Moteur tribord", equipment(:starboard_engine).display_name
+    assert_equal "Propulsion", equipment(:propulsion).display_name
+    assert_equal "Moteur", Equipment.new(name: "Moteur", side: :center).display_name
+  end
+
+  test "make and model" do
+    assert_equal "Yanmar 3YM30", equipment(:port_engine).make_and_model
+    assert_nil equipment(:propulsion).make_and_model
+  end
+
+  test "tree navigation" do
+    assert_equal [ equipment(:propulsion), equipment(:port_engine) ], equipment(:impeller).ancestors
+    assert_equal 2, equipment(:impeller).depth
+    assert_equal [ equipment(:port_engine), equipment(:starboard_engine) ].sort_by(&:id), equipment(:propulsion).children.sort_by(&:id)
+    assert_equal [ equipment(:propulsion), equipment(:rigging) ], boats(:alize).root_equipment
+  end
+
+  test "rejects an unknown side" do
+    item = boats(:alize).equipment.new(name: "Moteur", side: "aft")
+
+    assert_not item.valid?
+    assert item.errors.of_kind?(:side, :inclusion)
+  end
+
+  test "parent must belong to the same boat" do
+    item = boats(:alize).equipment.new(name: "Turbine", parent: equipment(:mistral_engine))
+
+    assert_not item.valid?
+    assert item.errors.of_kind?(:parent, :invalid)
+  end
+
+  test "the database refuses a parent from another boat" do
+    assert_raises(ActiveRecord::InvalidForeignKey) do
+      equipment(:impeller).update_column(:parent_id, equipment(:mistral_engine).id)
+    end
+  end
+
+  test "cannot be moved under itself or one of its descendants" do
+    propulsion = equipment(:propulsion)
+
+    propulsion.parent = equipment(:impeller)
+    assert_not propulsion.valid?
+    assert propulsion.errors.of_kind?(:parent, :descendant)
+
+    propulsion.parent = propulsion
+    assert_not propulsion.valid?
+  end
+
+  test "possible parents exclude the item and its descendants" do
+    assert_equal [ equipment(:rigging) ], equipment(:propulsion).possible_parents
+    assert_includes boats(:alize).equipment.new.possible_parents, equipment(:impeller)
+  end
+
+  test "current hours is the latest reading" do
+    assert_equal 1248, equipment(:port_engine).current_hours
+    assert_nil equipment(:outboard).current_hours
+  end
+
+  test "destroying an item destroys its children and their readings" do
+    assert_difference -> { Equipment.count } => -4, -> { HourMeterReading.count } => -3 do
+      equipment(:propulsion).destroy!
+    end
+  end
+end

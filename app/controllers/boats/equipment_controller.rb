@@ -1,0 +1,55 @@
+class Boats::EquipmentController < ApplicationController
+  include BoatScoped
+
+  before_action :set_equipment, only: %i[ show edit update destroy ]
+
+  def show
+  end
+
+  def new
+    @equipment = @boat.equipment.new(parent: parent_from_params)
+  end
+
+  def create
+    @equipment = @boat.equipment.new(equipment_params)
+
+    if @equipment.save
+      redirect_to @boat, notice: t(".success", name: @equipment.display_name)
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @equipment.update(equipment_params)
+      redirect_to boat_equipment_path(@boat, @equipment), notice: t(".success")
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @equipment.destroy!
+    redirect_to @boat, notice: t(".success", name: @equipment.display_name), status: :see_other
+  end
+
+  private
+    def set_equipment
+      @equipment = @boat.equipment.find(params[:id])
+    end
+
+    def parent_from_params
+      @boat.equipment.find_by(id: params[:parent_id]) if params[:parent_id]
+    end
+
+    # parent_id is checked against this boat's equipment: an id from another boat is ignored.
+    def equipment_params
+      attributes = params.expect(equipment: [ :name, :parent_id, :brand, :model_ref, :serial_number,
+        :installed_on, :warranty_until, :tracks_hours, :side ])
+      attributes[:parent_id] = @boat.equipment.find(attributes[:parent_id]).id if attributes[:parent_id].present?
+      attributes
+    end
+end

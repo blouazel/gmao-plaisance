@@ -1,0 +1,9 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+
+<div class="card">
+  <%= render "form", boat: @boat %>
+</div>
+
+<p class="links"><%= link_to t("app.cancel"), root_path %></p>

@@ -1,0 +1,15 @@
+<ul class="tree" role="list">
+  <% by_parent.fetch(parent_id, []).each do |item| %>
+    <li>
+      <%= link_to boat_equipment_path(boat, item), class: "tree__item" do %>
+        <span class="tree__name"><%= item.display_name %></span>
+        <% if (details = item.make_and_model) %>
+          <span class="tree__meta"><%= details %></span>
+        <% end %>
+      <% end %>
+      <% if by_parent.key?(item.id) %>
+        <%= render "boats/equipment/tree", boat: boat, by_parent: by_parent, parent_id: item.id %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

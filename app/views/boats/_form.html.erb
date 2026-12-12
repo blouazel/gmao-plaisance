@@ -1,0 +1,44 @@
+<%= form_with model: boat, class: "form" do |form| %>
+  <%= render "shared/form_errors", record: boat %>
+
+  <fieldset class="field segmented">
+    <legend><%= Boat.human_attribute_name(:kind) %></legend>
+    <% Boat.kinds.each_key do |kind| %>
+      <%= form.radio_button :kind, kind %>
+      <%= form.label :kind, Boat.human_attribute_name("kind.#{kind}"), value: kind %>
+    <% end %>
+  </fieldset>
+
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, maxlength: 100, autofocus: boat.new_record? %>
+  </div>
+  <div class="field">
+    <%= form.label :builder %>
+    <%= form.text_field :builder, placeholder: "Bénéteau" %>
+  </div>
+  <div class="field">
+    <%= form.label :model_label %>
+    <%= form.text_field :model_label, placeholder: "Oceanis 34" %>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :year %>
+      <%= form.number_field :year, min: 1850, max: 2200, inputmode: "numeric" %>
+    </div>
+    <div class="field">
+      <%= form.label :length_m %>
+      <%= form.number_field :length_m, min: 0.01, step: 0.01, inputmode: "decimal" %>
+    </div>
+  </div>
+  <div class="field">
+    <%= form.label :registration %>
+    <%= form.text_field :registration %>
+  </div>
+  <div class="field">
+    <%= form.label :home_port %>
+    <%= form.text_field :home_port %>
+  </div>
+
+  <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(boat.new_record? ? ".submit_new" : ".submit_edit")) %>
+<% end %>
