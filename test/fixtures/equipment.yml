@@ -1,12 +1,14 @@
 propulsion:
   boat: alize
   name: Propulsion
+  category: propulsion
   position: 0
 
 port_engine:
   boat: alize
   parent: propulsion
   name: Moteur
+  category: propulsion
   brand: Yanmar
   model_ref: 3YM30
   side: port
@@ -16,6 +18,7 @@ starboard_engine:
   boat: alize
   parent: propulsion
   name: Moteur
+  category: propulsion
   brand: Yanmar
   model_ref: 3YM30
   side: starboard
@@ -25,10 +28,12 @@ impeller:
   boat: alize
   parent: port_engine
   name: Turbine
+  category: propulsion
 
 rigging:
   boat: alize
   name: Gréement
+  category: standing_rigging
   position: 1
 
 outboard:

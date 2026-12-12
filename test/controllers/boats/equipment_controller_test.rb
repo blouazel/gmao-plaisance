@@ -17,7 +17,7 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     assert_difference -> { @boat.equipment.count } do
       post boat_equipment_index_path(@boat), params: { equipment: {
         name: "Moteur", parent_id: equipment(:propulsion).id, brand: "Volvo Penta", model_ref: "D2-40",
-        tracks_hours: "1", side: "center", installed_on: "2020-05-01"
+        tracks_hours: "1", side: "center", installed_on: "2020-05-01", category: "propulsion"
       } }
     end
 
@@ -26,6 +26,14 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     assert_equal equipment(:propulsion), engine.parent
     assert engine.tracks_hours?
     assert engine.center?
+    assert engine.category_propulsion?
+  end
+
+  test "the form offers the 13 categories" do
+    get new_boat_equipment_path(@boat)
+
+    assert_select "select[name='equipment[category]'] option", 14 # blank + 13
+    assert_select "select[name='equipment[category]'] option[value=standing_rigging]", "Gréement dormant"
   end
 
   test "create with errors" do
@@ -45,6 +53,7 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Moteur bâbord"
+    assert_select ".details dd", "Propulsion"
     assert_select ".readings__row", 2
     assert_select ".tree__name", "Turbine"
   end
