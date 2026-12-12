@@ -11,6 +11,8 @@
 #   Internet. Port 443 belongs to CoachOpti (its public Funnel): never touch it here.
 set -eu
 cd "$(dirname "$0")/.."
+# ufw lives in /usr/sbin, missing from the PATH of a plain ssh session.
+PATH="$PATH:/usr/sbin:/sbin"
 ENV_FILE="$HOME/.config/gmao-plaisance/env"
 PORT=3001
 TAILNET_PORT=8443
