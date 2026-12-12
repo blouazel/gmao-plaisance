@@ -1,4 +1,8 @@
 # Gabarit voilier : arborescence type proposée à la création d'un bateau.
+# Uniquement des équipements (ce qui est installé à bord et s'entretient).
+# Les pièces de rechange et consommables (courroie, anodes, filtres, turbine,
+# huile…) n'y vont pas : ce sont les pièces prévues des plans d'entretien,
+# puis les articles du stock.
 # Chaque élément a une clé stable (rejouer le chargement met à jour l'élément
 # de même clé). Options :
 #   per_engine: true    copié une fois par moteur (bâbord et tribord s'il y en a deux)
@@ -22,27 +26,16 @@ equipment:
             name: Circuit de refroidissement
             children:
               - { key: seawater_strainer, name: Vanne d'eau de mer et crépine }
-              - { key: raw_water_pump, name: Pompe à eau de mer (turbine) }
+              - { key: raw_water_pump, name: Pompe à eau de mer }
               - { key: heat_exchanger, name: Échangeur de température }
-              - { key: thermostat, name: Thermostat }
               - { key: exhaust_elbow, name: Coude d'échappement (mélangeur) }
           - key: engine_fuel
             name: Alimentation gasoil
             children:
               - { key: fuel_prefilter, name: Préfiltre décanteur }
-              - { key: fuel_filter, name: Filtre à gasoil }
               - { key: fuel_lift_pump, name: Pompe d'alimentation }
-              - { key: injectors, name: Injecteurs }
-          - { key: engine_oil, name: Huile et filtre à huile }
-          - { key: air_filter, name: Filtre à air }
-          - key: engine_charging
-            name: Alternateur et courroie
-            children:
-              - { key: alternator, name: Alternateur }
-              - { key: alternator_belt, name: Courroie }
+          - { key: alternator, name: Alternateur }
           - { key: starter, name: Démarreur }
-          - { key: engine_mounts, name: Supports moteur (silentblocs) }
-          - { key: engine_anodes, name: Anodes du moteur }
           - { key: engine_controls, name: Commandes (manette et câbles) }
       - key: gearbox
         name: Inverseur
@@ -51,17 +44,12 @@ equipment:
         name: Embase saildrive
         per_engine: true
         preselected: false
-        children:
-          - { key: saildrive_seal, name: Membrane d'étanchéité }
-          - { key: saildrive_anode, name: Anode d'embase }
       - key: shaft_line
         name: Ligne d'arbre
         per_engine: true
         children:
           - { key: stern_gland, name: Presse-étoupe }
           - { key: shaft_coupling, name: Arbre et accouplement }
-          - { key: cutless_bearing, name: Bague hydrolube }
-          - { key: shaft_anode, name: Anode d'arbre }
       - { key: propeller, name: Hélice, per_engine: true }
       - key: fuel_tank
         name: Réservoir gasoil
@@ -112,8 +100,7 @@ equipment:
     name: Coque et pont
     category: hull_and_deck
     children:
-      - { key: antifouling, name: Carène et antifouling }
-      - { key: hull_anodes, name: Anodes de coque }
+      - { key: antifouling, name: Carène }
       - { key: seacocks, name: Vannes et passe-coques }
       - { key: hatches, name: Hublots et panneaux de pont }
       - { key: stanchions, name: Chandeliers et filières }

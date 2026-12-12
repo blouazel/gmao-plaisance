@@ -34,7 +34,7 @@ class Boat::OutfittingTest < ActiveSupport::TestCase
     assert_equal [
       [ "", "Propulsion", "propulsion", nil ],
       [ "", "Voiles", "sails", nil ],
-      [ "Moteur", "Pompe à eau de mer (turbine)", "propulsion", nil ],
+      [ "Moteur", "Pompe à eau de mer", "propulsion", nil ],
       [ "Propulsion", "Moteur", "propulsion", nil ],
       [ "Voiles", "Spinnaker", "sails", nil ]
     ], tree.map { |parent, *rest| [ parent.to_s, *rest ] }.sort
@@ -56,8 +56,8 @@ class Boat::OutfittingTest < ActiveSupport::TestCase
       equipment_model_ids: ids(:sailboat_propulsion, :sailboat_engine, :sailboat_raw_water_pump, :sailboat_propeller))
 
     assert_equal [
-      [ "Moteur bâbord", "Pompe à eau de mer (turbine)", "propulsion", nil ],
-      [ "Moteur tribord", "Pompe à eau de mer (turbine)", "propulsion", nil ],
+      [ "Moteur bâbord", "Pompe à eau de mer", "propulsion", nil ],
+      [ "Moteur tribord", "Pompe à eau de mer", "propulsion", nil ],
       [ "Propulsion", "Hélice bâbord", "propulsion", "port" ],
       [ "Propulsion", "Hélice tribord", "propulsion", "starboard" ],
       [ "Propulsion", "Moteur bâbord", "propulsion", "port" ],
@@ -76,7 +76,7 @@ class Boat::OutfittingTest < ActiveSupport::TestCase
   test "without a list of items, copies the usual ones" do
     outfit(boat_model_id: catalog_boat_models(:sailboat).id)
 
-    assert_equal [ "Grand-voile", "Hélice", "Moteur", "Pompe à eau de mer (turbine)", "Propulsion", "Voiles" ], @boat.equipment.map(&:name).sort
+    assert_equal [ "Grand-voile", "Hélice", "Moteur", "Pompe à eau de mer", "Propulsion", "Voiles" ], @boat.equipment.map(&:name).sort
   end
 
   test "an unknown engine count falls back to one" do
