@@ -507,7 +507,9 @@ fr:
         task_hint: "Choisissez la tâche que cette intervention clôt : la suivante sera comptée depuis cette date et ces heures."
         title_placeholder: "Remplacement de la turbine"
         hours_hint: "Heures lues au compteur le jour de l'intervention, pour un équipement qui en a un. Elles sont ajoutées aux relevés."
-        fixed_hint: "La date, les heures et l'équipement ne se modifient plus une fois l'intervention enregistrée."
+        hours_hint_edit: "Corrigées ici, elles corrigent aussi le relevé du compteur et, si l'intervention a clos une tâche, l'échéance suivante."
+        title_hint: "Proposée depuis la tâche choisie, modifiable."
+        equipment_of_task: "Équipement : %{equipment} (celui de la tâche)."
         planned_parts: "Pièces prévues"
         provider_placeholder: "Chantier naval du port"
         cost_hint: "En euros, hors pièces."
@@ -521,6 +523,7 @@ fr:
         success_with_next: "%{title} : fait. Prochaine échéance : %{due}."
       update:
         success: "Intervention enregistrée."
+        success_rescheduled: "Intervention enregistrée. Prochaine échéance recalculée : %{due}."
       destroy:
         success: "Intervention supprimée : %{title}."
       attachments:

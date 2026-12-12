@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -91,7 +91,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180100) do
     t.integer "hours", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "intervention_id"
     t.index ["equipment_id", "read_on", "hours"], name: "index_hour_meter_readings_chronology"
+    t.index ["intervention_id"], name: "index_hour_meter_readings_on_intervention_id", unique: true
     t.check_constraint "hours >= 0", name: "hour_meter_readings_hours_positive"
   end
 
@@ -199,6 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180100) do
   add_foreign_key "equipment", "boats"
   add_foreign_key "equipment", "equipment", column: ["boat_id", "parent_id"], primary_key: ["boat_id", "id"], name: "fk_equipment_parent_same_boat"
   add_foreign_key "hour_meter_readings", "equipment"
+  add_foreign_key "hour_meter_readings", "interventions", on_delete: :cascade
   add_foreign_key "interventions", "boats"
   add_foreign_key "interventions", "equipment", column: ["boat_id", "equipment_id"], primary_key: ["boat_id", "id"], name: "fk_interventions_equipment_same_boat", on_delete: :cascade
   add_foreign_key "interventions", "maintenance_tasks", on_delete: :nullify

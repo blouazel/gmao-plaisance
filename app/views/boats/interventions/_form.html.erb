@@ -4,53 +4,51 @@
 <%= form_with model: [ boat, intervention ], class: "form" do |form| %>
   <%= render "shared/form_errors", record: intervention %>
 
-  <% if creating %>
-    <div data-controller="conditional" class="form">
-      <% if (open_tasks = open_task_options(boat, task&.id)).present? %>
-        <div class="field">
-          <%= form.label :maintenance_task_id %>
-          <%= form.select :maintenance_task_id, open_tasks, { include_blank: t(".no_task") },
-                data: { conditional_target: "source", action: "conditional#update" }, aria: { describedby: "task-hint" } %>
-          <small class="field__hint" id="task-hint"><%= t(".task_hint") %></small>
-        </div>
-      <% end %>
-
-      <div class="form" data-conditional-target="part" data-conditional-when="blank">
-        <div class="field">
-          <%= form.label :equipment_id %>
-          <%= form.select :equipment_id, equipment_tree_options(boat.equipment), { include_blank: true }, required: true %>
-        </div>
-        <div class="field">
-          <%= form.label :title %>
-          <%= form.text_field :title, required: true, maxlength: 100, placeholder: t(".title_placeholder") %>
-        </div>
-      </div>
-    </div>
-
-    <div class="field-row">
+  <div data-controller="conditional prefill" class="form">
+    <% if creating && (open_tasks = open_task_options(boat, task&.id)).present? %>
       <div class="field">
-        <%= form.label :performed_on %>
-        <%= form.date_field :performed_on, required: true, max: Current.user.today %>
+        <%= form.label :maintenance_task_id %>
+        <%= form.select :maintenance_task_id, open_tasks, { include_blank: t(".no_task") },
+              data: { conditional_target: "source", action: "conditional#update prefill#fill" }, aria: { describedby: "task-hint" } %>
+        <small class="field__hint" id="task-hint"><%= t(".task_hint") %></small>
       </div>
-      <% if boat.hour_meters.any? %>
-        <div class="field">
-          <%= form.label :hours %>
-          <%= form.number_field :hours, min: 0, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "hours-hint" },
-                required: task&.maintenance_plan&.interval_hours.present? %>
-        </div>
+    <% end %>
+
+    <% if task %>
+      <%= tag.p t(".equipment_of_task", equipment: task.equipment.display_name), class: "field__hint",
+            data: ({ conditional_target: "part", conditional_when: "present" } if creating) %>
+    <% end %>
+    <% unless intervention.closes_task? %>
+      <div class="field" data-conditional-target="part" data-conditional-when="blank">
+        <%= form.label :equipment_id %>
+        <%= form.select :equipment_id, equipment_tree_options(boat.equipment), { include_blank: true }, required: true %>
+      </div>
+    <% end %>
+    <div class="field">
+      <%= form.label :title %>
+      <%= form.text_field :title, required: true, maxlength: 100, placeholder: t(".title_placeholder"),
+            data: { prefill_target: "field" }, aria: { describedby: ("title-hint" if creating) } %>
+      <% if creating %>
+        <small class="field__hint" id="title-hint"><%= t(".title_hint") %></small>
       <% end %>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :performed_on %>
+      <%= form.date_field :performed_on, required: true, max: Current.user.today %>
     </div>
     <% if boat.hour_meters.any? %>
-      <small class="field__hint" id="hours-hint"><%= t(".hours_hint") %></small>
-    <% end %>
-  <% else %>
-    <% unless intervention.closes_task? %>
       <div class="field">
-        <%= form.label :title %>
-        <%= form.text_field :title, required: true, maxlength: 100 %>
+        <%= form.label :hours %>
+        <%= form.number_field :hours, min: 0, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "hours-hint" },
+              required: task&.maintenance_plan&.interval_hours.present? %>
       </div>
     <% end %>
-    <p class="field__hint"><%= t(".fixed_hint") %></p>
+  </div>
+  <% if boat.hour_meters.any? %>
+    <small class="field__hint" id="hours-hint"><%= t(creating ? ".hours_hint" : ".hours_hint_edit") %></small>
   <% end %>
 
   <% if task&.maintenance_plan&.plan_parts&.any? %>

@@ -3,6 +3,8 @@
 # nor higher than a reading dated later.
 class HourMeterReading < ApplicationRecord
   belongs_to :equipment
+  # Set when the reading comes from an intervention's hours.
+  belongs_to :intervention, optional: true
 
   scope :chronological, -> { order(:read_on, :hours, :id) }
 

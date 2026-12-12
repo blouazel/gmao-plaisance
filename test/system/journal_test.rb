@@ -15,7 +15,8 @@ class JournalTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Enregistrer une intervention"
 
     select "Vidange huile moteur", from: "Tâche close par cette intervention"
-    assert_no_field "Opération"
+    assert_no_select "Équipement" # the task's
+    assert_field "Opération", with: "Vidange huile moteur"
     fill_in "Heures relevées", with: "1260"
     choose "Un professionnel", allow_label_click: true
     fill_in "Nom du professionnel", with: "Chantier du port"

@@ -30,7 +30,7 @@
 <% end %>
 
 <% unless @intervention.closes_task? %>
-  <section class="section danger-zone" aria-labelledby="danger-zone">
+  <section class="section section-gap danger-zone" aria-labelledby="danger-zone">
     <h2 id="danger-zone" class="visually-hidden"><%= t(".destroy") %></h2>
     <%= button_to t(".destroy"), boat_intervention_path(@boat, @intervention), method: :delete, class: "gb-btn gb-btn--secondary",
           form: { data: { turbo_confirm: t(".destroy_confirm", title: @intervention.title) } } %>

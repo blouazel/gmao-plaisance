@@ -20,7 +20,8 @@ class Boats::InterventionsController < ApplicationController
   def new
     task = @boat.maintenance_tasks.open.find(params[:maintenance_task_id]) if params[:maintenance_task_id].present?
     equipment = task&.equipment || @boat.equipment.find_by(id: params[:equipment_id])
-    @intervention = @boat.interventions.new(maintenance_task: task, equipment: equipment, performed_on: Current.user.today)
+    @intervention = @boat.interventions.new(maintenance_task: task, equipment: equipment, title: task&.title,
+      performed_on: Current.user.today)
     @intervention.hours = equipment.current_hours if equipment&.tracks_hours?
   end
 
@@ -46,13 +47,13 @@ class Boats::InterventionsController < ApplicationController
 
   def update
     if @intervention.update(update_params)
-      redirect_to boat_intervention_path(@boat, @intervention), notice: t(".success")
+      redirect_to boat_intervention_path(@boat, @intervention), notice: updated_notice
     else
       render :edit, status: :unprocessable_entity
     end
   end
 
-  # Only a free intervention: one that closed a task is what the next task is counted from.
+  # Only a free intervention: one that closed a task stays with it in the log.
   def destroy
     return head :unprocessable_entity if @intervention.closes_task?
 
@@ -70,22 +71,29 @@ class Boats::InterventionsController < ApplicationController
       @boat.maintenance_tasks.find(id) if id.present?
     end
 
-    # equipment_id is checked against this boat's equipment: an id from another boat is a 404.
     def intervention_params
-      attributes = params.expect(intervention: [ :equipment_id, :title, :performed_on, :hours, *editable_attributes ])
-      attributes[:equipment_id] = @boat.equipment.find(attributes[:equipment_id]).id if attributes[:equipment_id].present?
-      keep_attachments(Intervention.new, attributes, many: %i[ photos invoices ])
+      keep_attachments(Intervention.new, permitted_params, many: %i[ photos invoices ])
     end
 
-    # Date, hours and equipment are fixed once saved; a task's title is the task's.
+    # The equipment of an intervention that closed a task is the task's.
     def update_params
-      attributes = params.expect(intervention: [ :title, *editable_attributes ])
-      attributes.delete(:title) if @intervention.closes_task?
+      attributes = permitted_params
+      attributes.delete(:equipment_id) if @intervention.closes_task?
       keep_attachments(@intervention, attributes, many: %i[ photos invoices ])
     end
 
-    def editable_attributes
-      [ :performed_by, :provider_name, :labor_cost, :notes, photos: [], invoices: [] ]
+    # equipment_id is checked against this boat's equipment: an id from another boat is a 404.
+    def permitted_params
+      attributes = params.expect(intervention: [ :equipment_id, :title, :performed_on, :hours, :performed_by, :provider_name,
+        :labor_cost, :notes, photos: [], invoices: [] ])
+      attributes[:equipment_id] = @boat.equipment.find(attributes[:equipment_id]).id if attributes[:equipment_id].present?
+      attributes
+    end
+
+    def updated_notice
+      return t(".success") unless (next_task = @intervention.rescheduled_task)
+
+      t(".success_rescheduled", due: helpers.task_due(next_task))
     end
 
     def created_notice(completion)

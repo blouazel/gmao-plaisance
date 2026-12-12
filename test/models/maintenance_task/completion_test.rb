@@ -36,12 +36,16 @@ class MaintenanceTask::CompletionTest < ActiveSupport::TestCase
     assert_equal :upcoming, next_task.due_status
   end
 
-  test "the task sets the equipment and the title" do
+  test "the task sets the equipment, and the title unless another one is typed" do
     completion = complete(maintenance_tasks(:rigging_check), performed_on: Date.new(2026, 12, 10),
-      equipment_id: equipment(:port_engine).id, title: "Autre chose")
+      equipment_id: equipment(:port_engine).id, title: "Contrôle et réglage du gréement")
 
     assert_equal equipment(:rigging), completion.intervention.equipment
-    assert_equal "Contrôle gréement dormant", completion.intervention.title
+    assert_equal "Contrôle et réglage du gréement", completion.intervention.title
+    assert_equal "Contrôle gréement dormant", completion.next_task.title # the plan's
+
+    completion = complete(maintenance_tasks(:wintering), performed_on: Date.new(2026, 10, 20), title: " ")
+    assert_equal "Hivernage moteur", completion.intervention.title
   end
 
   test "an early operation also counts from its own date" do

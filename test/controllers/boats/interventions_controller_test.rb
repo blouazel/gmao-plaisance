@@ -47,6 +47,8 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Enregistrer une intervention"
     assert_select "select[name='intervention[maintenance_task_id]'] option[selected][value='#{@task.id}']"
     assert_select "input[name='intervention[hours]'][value='1248'][required]"
+    assert_select "input[name='intervention[title]'][value='Vidange huile moteur']"
+    assert_select "option[value='#{@task.id}'][data-title='Vidange huile moteur']"
     assert_select ".parts__row", 2
   end
 
@@ -72,7 +74,7 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     assert_difference -> { Intervention.count } do
       assert_no_difference -> { MaintenanceTask.open.count } do
         post boat_interventions_path(@boat), params: { intervention: {
-          maintenance_task_id: @task.id, equipment_id: equipment(:rigging).id, title: "ignoré",
+          maintenance_task_id: @task.id, equipment_id: equipment(:rigging).id, title: "Vidange et filtre à gazole",
           performed_on: "2026-12-10", hours: "1250", performed_by: "owner"
         } }
       end
@@ -81,8 +83,8 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     intervention = Intervention.last
     assert_redirected_to boat_intervention_path(@boat, intervention)
     assert @task.reload.done?
-    assert_equal [ equipment(:port_engine), "Vidange huile moteur" ], [ intervention.equipment, intervention.title ]
-    assert_equal "Vidange huile moteur : fait. Prochaine échéance : 10 décembre 2027 ou 1 450 h.", flash[:notice]
+    assert_equal [ equipment(:port_engine), "Vidange et filtre à gazole" ], [ intervention.equipment, intervention.title ]
+    assert_equal "Vidange et filtre à gazole : fait. Prochaine échéance : 10 décembre 2027 ou 1 450 h.", flash[:notice]
 
     follow_redirect!
     assert_select ".details a", "10 décembre 2027 ou 1 450 h"
@@ -151,22 +153,51 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".details dt", { text: "Prochaine échéance", count: 0 }
   end
 
-  test "update: date and hours are fixed, new files are added to the existing ones" do
+  test "update: everything can be corrected, new files are added to the existing ones" do
     intervention = interventions(:impeller_replacement)
     intervention.photos.attach(fixture_file_upload("photo.jpg", "image/jpeg"))
 
     patch boat_intervention_path(@boat, intervention), params: { intervention: {
-      title: "Turbine neuve", performed_on: "2026-01-01", hours: "5", labor_cost: "190", performed_by: "owner",
-      provider_name: "Chantier du port", photos: [ fixture_file_upload("photo.jpg", "image/jpeg") ]
+      title: "Turbine neuve", performed_on: "2026-06-12", equipment_id: equipment(:starboard_engine).id, hours: "1100",
+      labor_cost: "190", performed_by: "owner", provider_name: "Chantier du port", photos: [ fixture_file_upload("photo.jpg", "image/jpeg") ]
     } }
 
     assert_redirected_to boat_intervention_path(@boat, intervention)
+    assert_equal "Intervention enregistrée.", flash[:notice]
     intervention.reload
-    assert_equal [ "Turbine neuve", Date.new(2026, 6, 14), nil, 19000 ],
-      [ intervention.title, intervention.performed_on, intervention.hours, intervention.labor_cost_cents ]
+    assert_equal [ "Turbine neuve", Date.new(2026, 6, 12), equipment(:starboard_engine), 1100, 19000 ],
+      [ intervention.title, intervention.performed_on, intervention.equipment, intervention.hours, intervention.labor_cost_cents ]
     assert intervention.owner?
     assert_nil intervention.provider_name
     assert_equal 2, intervention.photos.count
+    assert_equal [ Date.new(2026, 6, 12), 1100 ], [ intervention.hour_meter_reading.read_on, intervention.hour_meter_reading.hours ]
+  end
+
+  test "update the date and hours of an intervention that closed a task: the next due date follows" do
+    post boat_interventions_path(@boat), params: { intervention: { maintenance_task_id: @task.id, performed_on: "2026-12-10", hours: "1250" } }
+    intervention = Intervention.last
+
+    get edit_boat_intervention_path(@boat, intervention)
+    assert_select "select[name='intervention[equipment_id]']", 0
+    assert_select ".field__hint", "Équipement : Moteur bâbord (celui de la tâche)."
+
+    patch boat_intervention_path(@boat, intervention), params: { intervention: {
+      performed_on: "2026-12-08", hours: "1255", equipment_id: equipment(:starboard_engine).id, title: "Vidange complète"
+    } }
+
+    assert_equal "Intervention enregistrée. Prochaine échéance recalculée : 8 décembre 2027 ou 1\u00A0455\u00A0h.", flash[:notice]
+    assert_equal [ equipment(:port_engine), "Vidange complète" ], [ intervention.reload.equipment, intervention.title ]
+    next_task = maintenance_plans(:oil_change).open_task
+    assert_equal [ Date.new(2026, 12, 8), 1255, Date.new(2027, 12, 8), 1455 ],
+      [ next_task.baseline_on, next_task.baseline_hours, next_task.due_on, next_task.due_hours ]
+  end
+
+  test "update with errors" do
+    patch boat_intervention_path(@boat, interventions(:oil_change_last_year)), params: { intervention: { hours: "", performed_on: "2027-01-01" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".form-errors", /Heures relevées/
+    assert_select ".form-errors", /futur/
   end
 
   test "update: an empty file field keeps the files" do
@@ -177,14 +208,6 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 1, intervention.reload.invoices.count
     assert_nil intervention.notes
-  end
-
-  test "update keeps the title of a task" do
-    intervention = interventions(:oil_change_last_year)
-
-    patch boat_intervention_path(@boat, intervention), params: { intervention: { title: "Autre", notes: "RAS" } }
-
-    assert_equal [ "Vidange huile moteur", "RAS" ], [ intervention.reload.title, intervention.notes ]
   end
 
   test "destroy a free intervention only" do

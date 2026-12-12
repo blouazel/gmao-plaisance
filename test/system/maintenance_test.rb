@@ -31,7 +31,7 @@ class MaintenanceTest < ApplicationSystemTestCase
     visit root_path
     within("#overdue") { click_on "Vidange tribord" }
     click_on "Marquer comme fait"
-    assert_no_field "Opération" # the task gives the title and the equipment
+    assert_field "Opération", with: "Vidange tribord" # proposed from the task, can be changed
     assert_text "Filtre à huile"
     fill_in "Heures relevées", with: "1185"
     click_on "Enregistrer l'intervention"

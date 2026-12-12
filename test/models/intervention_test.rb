@@ -141,4 +141,54 @@ class InterventionTest < ActiveSupport::TestCase
 
     assert_nil interventions(:oil_change_last_year).reload.maintenance_task
   end
+
+  test "the reading follows the corrected hours, date and equipment, and goes with them" do
+    intervention = free_intervention(equipment: equipment(:port_engine), hours: 1300, title: "Changement de la courroie")
+    intervention.save!
+    reading = intervention.hour_meter_reading
+
+    intervention.update!(hours: 1310, performed_on: Date.new(2026, 12, 2))
+    assert_equal [ 1310, Date.new(2026, 12, 2) ], [ reading.reload.hours, reading.read_on ]
+
+    intervention.update!(equipment: equipment(:starboard_engine))
+    assert_equal equipment(:starboard_engine), reading.reload.equipment
+
+    assert_difference -> { HourMeterReading.count }, -1 do
+      intervention.update!(equipment: equipment(:rigging)) # no hour meter: the hours go
+    end
+    assert_nil intervention.hours
+  end
+
+  test "a corrected reading still follows the meter's sequence" do
+    intervention = free_intervention(equipment: equipment(:port_engine), hours: 1300)
+    intervention.save!
+
+    assert_not intervention.update(hours: 1240)
+    assert intervention.errors.of_kind?(:hours, :below_previous)
+  end
+
+  test "the reading taken apart that day becomes the intervention's, and goes with it" do
+    intervention = free_intervention(equipment: equipment(:port_engine), hours: 1248, performed_on: Date.new(2026, 10, 15))
+    intervention.save!
+    assert_equal hour_meter_readings(:port_autumn), intervention.hour_meter_reading
+
+    assert_difference -> { HourMeterReading.count }, -1 do
+      intervention.destroy!
+    end
+  end
+
+  test "correcting an intervention reschedules the next task counted from it, not an older one" do
+    completion = MaintenanceTask::Completion.new(maintenance_tasks(:oil_change), performed_on: Date.new(2026, 12, 5), hours: 1251)
+    completion.call
+    intervention = completion.intervention
+
+    intervention.update!(performed_on: Date.new(2026, 12, 1), hours: 1250)
+    assert_equal [ Date.new(2027, 12, 1), 1450 ], [ completion.next_task.reload.due_on, completion.next_task.due_hours ]
+    assert_equal completion.next_task, intervention.rescheduled_task
+
+    older = interventions(:oil_change_last_year)
+    older.update!(performed_on: Date.new(2025, 11, 21))
+    assert_nil older.rescheduled_task
+    assert_equal Date.new(2027, 12, 1), completion.next_task.reload.due_on
+  end
 end
