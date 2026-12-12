@@ -34,6 +34,7 @@ bundle config set --local deployment true
 bundle config set --local without "development test"
 bundle install --quiet
 bin/rails db:prepare
+bin/rails catalog:load
 bin/rails assets:precompile > /dev/null
 sudo systemctl restart gmao-plaisance-web
 echo "Déployé sur le Pi : $(git log --oneline -1)"'

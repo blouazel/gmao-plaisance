@@ -315,6 +315,20 @@ fr:
       edit: "Modifier le bateau"
     new:
       title: "Nouveau bateau"
+    outfitting:
+      title: "Équipements de départ"
+      hint: "Cochez ce qui est à bord : l'arborescence est créée avec le bateau. Tout reste modifiable ensuite."
+      template: "Gabarit d'équipements"
+      none: "Aucun"
+      engine_count: "Nombre de moteurs"
+      engines:
+        one: "1 moteur"
+        other: "%{count} moteurs"
+      engine_count_hint: "Avec deux moteurs, les éléments marqués « par moteur » sont créés à bâbord et à tribord."
+      check_all: "Tout cocher"
+      uncheck_all: "Tout décocher"
+      per_engine: "par moteur"
+      show_items: "Afficher le détail : %{name}"
     edit:
       title: "Modifier le bateau"
       danger_zone: "Supprimer le bateau"

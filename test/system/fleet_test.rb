@@ -11,9 +11,10 @@ class FleetTest < ApplicationSystemTestCase
 
   test "creating a sailboat with two engines and recording their hours" do
     click_on "Ajouter un bateau"
-    choose "Voilier", allow_label_click: true
+    choose "boat_kind_sailboat", allow_label_click: true
     fill_in "Nom", with: "Kraken"
     fill_in "Constructeur", with: "Lagoon"
+    choose "Aucun", allow_label_click: true
     click_on "Créer le bateau"
     assert_text "Kraken est à flot."
 
@@ -52,5 +53,37 @@ class FleetTest < ApplicationSystemTestCase
     fill_in "Heures", with: "400"
     click_on "Enregistrer le relevé"
     assert_text "Heures inférieures au relevé précédent (412 h"
+  end
+
+  test "creating a motorboat from its template, two engines, without some items" do
+    click_on "Ajouter un bateau"
+    choose "boat_kind_motorboat", allow_label_click: true
+    fill_in "Nom", with: "Goélette"
+
+    # The template follows the kind; systems open folded.
+    assert_checked_field "Bateau à moteur", visible: :all, id: /outfitting_boat_model_id/
+    within(".outfit:not([hidden])") do
+      assert_selector "label", text: "Propulsion"
+      assert_no_selector "label", text: "Moteur"
+    end
+    choose "2 moteurs", allow_label_click: true
+    click_on "Afficher le détail : Propulsion"
+    within(".outfit:not([hidden])") do
+      assert_selector "button", text: "1/1"
+      uncheck "Moteur", allow_label_click: true
+      assert_selector "button", text: "0/1"
+      check "Moteur", allow_label_click: true
+      assert_selector "button", text: "1/1"
+      uncheck "Propulsion", allow_label_click: true
+      assert_no_checked_field "Moteur", visible: :all
+      check "Moteur", allow_label_click: true
+      assert_checked_field "Propulsion", visible: :all
+    end
+    click_on "Créer le bateau"
+    assert_text "Goélette est à flot."
+
+    assert_selector ".gb-hours", count: 2
+    assert_selector ".tree__name", text: "Moteur bâbord"
+    assert_selector ".tree__name", text: "Moteur tribord"
   end
 end

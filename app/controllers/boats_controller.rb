@@ -9,12 +9,14 @@ class BoatsController < ApplicationController
 
   def new
     @boat = Current.user.boats.new(kind: :sailboat)
+    @outfitting = Boat::Outfitting.default_for(@boat)
   end
 
   def create
     @boat = Current.user.boats.new(boat_params)
+    @outfitting = Boat::Outfitting.new(@boat, outfitting_params)
 
-    if @boat.save
+    if @outfitting.save
       redirect_to @boat, notice: t(".success", name: @boat.name)
     else
       render :new, status: :unprocessable_entity
@@ -46,5 +48,9 @@ class BoatsController < ApplicationController
       attributes = params.expect(boat: [ :kind, :name, :builder, :model_label, :year, :length_m, :registration, :home_port,
         :wintering_on, :recommissioning_on, :photo, :remove_photo ])
       keep_attachments(@boat, attributes, one: :photo)
+    end
+
+    def outfitting_params
+      params.fetch(:outfitting, {}).permit(:boat_model_id, :engine_count, equipment_model_ids: [])
     end
 end

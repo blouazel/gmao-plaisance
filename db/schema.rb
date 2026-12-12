@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,10 +57,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_190000) do
     t.datetime "updated_at", null: false
     t.date "wintering_on", default: "2000-10-15", null: false
     t.date "recommissioning_on", default: "2000-04-01", null: false
+    t.bigint "catalog_boat_model_id"
+    t.index ["catalog_boat_model_id"], name: "index_boats_on_catalog_boat_model_id"
     t.index ["user_id"], name: "index_boats_on_user_id"
     t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "boats_kind_known"
     t.check_constraint "length_m > 0::numeric", name: "boats_length_m_positive"
     t.check_constraint "year >= 1850 AND year <= 2200", name: "boats_year_range"
+  end
+
+  create_table "catalog_boat_models", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.integer "kind", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_catalog_boat_models_on_slug", unique: true
+    t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "catalog_boat_models_kind_known"
+  end
+
+  create_table "catalog_equipment_models", force: :cascade do |t|
+    t.bigint "boat_model_id", null: false
+    t.bigint "parent_id"
+    t.string "key", null: false
+    t.string "name", null: false
+    t.integer "category"
+    t.boolean "tracks_hours", default: false, null: false
+    t.boolean "per_engine", default: false, null: false
+    t.boolean "preselected", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["boat_model_id", "key"], name: "index_catalog_equipment_models_on_boat_model_id_and_key", unique: true
+    t.index ["boat_model_id"], name: "index_catalog_equipment_models_on_boat_model_id"
+    t.index ["parent_id"], name: "index_catalog_equipment_models_on_parent_id"
+    t.check_constraint "category >= 0 AND category <= 12", name: "catalog_equipment_models_category_known"
   end
 
   create_table "equipment", force: :cascade do |t|
@@ -78,8 +109,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_190000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "category"
+    t.bigint "catalog_equipment_model_id"
     t.index ["boat_id", "id"], name: "index_equipment_on_boat_id_and_id", unique: true
     t.index ["boat_id", "parent_id", "position"], name: "index_equipment_on_boat_id_and_parent_id_and_position"
+    t.index ["catalog_equipment_model_id"], name: "index_equipment_on_catalog_equipment_model_id"
     t.check_constraint "category >= 0 AND category <= 12", name: "equipment_category_known"
     t.check_constraint "parent_id <> id", name: "equipment_not_own_parent"
     t.check_constraint "side = ANY (ARRAY[0, 1, 2])", name: "equipment_side_known"
@@ -197,8 +230,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_190000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "boats", "catalog_boat_models", on_delete: :nullify
   add_foreign_key "boats", "users"
+  add_foreign_key "catalog_equipment_models", "catalog_boat_models", column: "boat_model_id", on_delete: :cascade
+  add_foreign_key "catalog_equipment_models", "catalog_equipment_models", column: "parent_id", on_delete: :cascade
   add_foreign_key "equipment", "boats"
+  add_foreign_key "equipment", "catalog_equipment_models", on_delete: :nullify
   add_foreign_key "equipment", "equipment", column: ["boat_id", "parent_id"], primary_key: ["boat_id", "id"], name: "fk_equipment_parent_same_boat"
   add_foreign_key "hour_meter_readings", "equipment"
   add_foreign_key "hour_meter_readings", "interventions", on_delete: :cascade

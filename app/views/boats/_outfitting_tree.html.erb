@@ -1,0 +1,29 @@
+<ul class="outfit-tree" role="list">
+  <% by_parent.fetch(parent_id, []).each do |item| %>
+    <% children = by_parent[item.id] %>
+    <% dom_id = "outfitting_item_#{item.id}" %>
+    <li data-checklist-target="node">
+      <div class="outfit-tree__row">
+        <%= check_box_tag "outfitting[equipment_model_ids][]", item.id, outfitting.selected?(item), id: dom_id,
+              data: { action: "checklist#toggle", preselected: item.preselected? } %>
+        <label for="<%= dom_id %>">
+          <span><%= item.name %></span>
+          <% if item.per_engine? %><span class="outfit-tree__meta"><%= t("boats.outfitting.per_engine") %></span><% end %>
+        </label>
+        <% if children && parent_id.nil? %>
+          <button type="button" class="outfit-tree__toggle" aria-expanded="true" aria-controls="<%= dom_id %>_children"
+                  data-action="checklist#expand" data-checklist-target="toggle">
+            <span class="data" data-checklist-target="count"></span>
+            <span class="visually-hidden"><%= t("boats.outfitting.show_items", name: item.name) %></span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        <% end %>
+      </div>
+      <% if children %>
+        <div id="<%= dom_id %>_children">
+          <%= render "boats/outfitting_tree", outfitting: outfitting, boat_model: boat_model, by_parent: by_parent, parent_id: item.id %>
+        </div>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

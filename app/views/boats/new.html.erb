@@ -3,7 +3,7 @@
 <h1><%= t(".title") %></h1>
 
 <div class="card">
-  <%= render "form", boat: @boat %>
+  <%= render "form", boat: @boat, outfitting: @outfitting %>
 </div>
 
 <p class="links"><%= link_to t("app.cancel"), root_path %></p>

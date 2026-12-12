@@ -1,0 +1,173 @@
+# Gabarit bateau à moteur. Mêmes conventions que sailboat.yml.
+slug: motorboat
+name: Bateau à moteur
+kind: motorboat
+position: 1
+equipment:
+  - key: propulsion
+    name: Propulsion
+    category: propulsion
+    children:
+      - key: engine
+        name: Moteur
+        per_engine: true
+        tracks_hours: true
+        children:
+          - key: engine_cooling
+            name: Circuit de refroidissement
+            children:
+              - { key: seawater_strainer, name: Vanne d'eau de mer et crépine }
+              - { key: raw_water_pump, name: Pompe à eau de mer (turbine) }
+              - { key: heat_exchanger, name: Échangeur de température }
+              - { key: aftercooler, name: Échangeur d'air de suralimentation, preselected: false }
+              - { key: thermostat, name: Thermostat }
+              - { key: exhaust_elbow, name: Coude d'échappement (mélangeur) }
+          - key: engine_fuel
+            name: Alimentation carburant
+            children:
+              - { key: fuel_prefilter, name: Préfiltre décanteur }
+              - { key: fuel_filter, name: Filtre à carburant }
+              - { key: fuel_lift_pump, name: Pompe d'alimentation }
+              - { key: injectors, name: Injecteurs }
+          - { key: engine_oil, name: Huile et filtre à huile }
+          - { key: air_filter, name: Filtre à air }
+          - key: engine_charging
+            name: Alternateur et courroies
+            children:
+              - { key: alternator, name: Alternateur }
+              - { key: alternator_belt, name: Courroies }
+          - { key: turbocharger, name: Turbocompresseur, preselected: false }
+          - { key: starter, name: Démarreur }
+          - { key: engine_mounts, name: Supports moteur (silentblocs) }
+          - { key: engine_anodes, name: Anodes du moteur }
+          - { key: engine_controls, name: Commandes (manette et câbles) }
+      - key: gearbox
+        name: Inverseur
+        per_engine: true
+      - key: sterndrive
+        name: Embase Z-drive
+        per_engine: true
+        preselected: false
+        children:
+          - { key: sterndrive_bellows, name: Soufflets }
+          - { key: sterndrive_oil, name: Huile d'embase }
+          - { key: sterndrive_anodes, name: Anodes d'embase }
+      - key: shaft_line
+        name: Ligne d'arbre
+        per_engine: true
+        children:
+          - { key: stern_gland, name: Presse-étoupe }
+          - { key: shaft_coupling, name: Arbre et accouplement }
+          - { key: cutless_bearing, name: Bague hydrolube }
+          - { key: shaft_anode, name: Anode d'arbre }
+      - { key: propeller, name: Hélice, per_engine: true }
+      - key: fuel_tank
+        name: Réservoir carburant
+        children:
+          - { key: fuel_tank_vent, name: Évent et nable }
+          - { key: fuel_gauge, name: Jauge }
+
+  - key: hull_and_deck
+    name: Coque et pont
+    category: hull_and_deck
+    children:
+      - { key: antifouling, name: Carène et antifouling }
+      - { key: hull_anodes, name: Anodes de coque }
+      - { key: seacocks, name: Vannes et passe-coques }
+      - { key: trim_tabs, name: Flaps }
+      - { key: hatches, name: Hublots et panneaux de pont }
+      - { key: rails, name: Balcons et mains courantes }
+      - { key: cleats, name: Taquets }
+      - { key: swim_platform, name: Plateforme de bain et échelle }
+      - { key: canopy, name: Taud et bimini }
+
+  - key: steering
+    name: Barre
+    category: steering
+    children:
+      - { key: helm, name: Barre à roue }
+      - { key: hydraulic_steering, name: Direction hydraulique }
+      - { key: rudder, name: Safran, preselected: false }
+      - { key: bow_thruster, name: Propulseur d'étrave, preselected: false }
+
+  - key: electrical
+    name: Électricité
+    category: electrical
+    children:
+      - { key: house_battery, name: Batterie de servitude }
+      - { key: engine_battery, name: Batterie moteur }
+      - { key: battery_switches, name: Coupe-batteries }
+      - { key: switch_panel, name: Tableau électrique }
+      - { key: shore_power, name: Prise et câble de quai }
+      - { key: battery_charger, name: Chargeur de quai }
+      - { key: generator, name: Groupe électrogène, tracks_hours: true, preselected: false }
+      - { key: inverter, name: Convertisseur, preselected: false }
+      - { key: navigation_lights, name: Feux de navigation }
+      - { key: interior_lighting, name: Éclairage intérieur }
+
+  - key: electronics
+    name: Électronique
+    category: electronics
+    children:
+      - { key: chartplotter, name: Traceur GPS }
+      - { key: vhf, name: VHF fixe }
+      - { key: depth_sounder, name: Sondeur }
+      - { key: engine_display, name: Afficheur moteur }
+      - { key: autopilot, name: Pilote automatique, preselected: false }
+      - { key: radar, name: Radar, preselected: false }
+      - { key: ais, name: AIS, preselected: false }
+
+  - key: plumbing
+    name: Plomberie
+    category: plumbing
+    children:
+      - { key: water_tank, name: Réservoir d'eau douce }
+      - { key: water_pump, name: Pompe à eau douce }
+      - { key: water_heater, name: Chauffe-eau }
+      - { key: marine_toilet, name: WC marin }
+      - { key: holding_tank, name: Réservoir à eaux noires }
+      - { key: electric_bilge_pump, name: Pompe de cale électrique }
+      - { key: manual_bilge_pump, name: Pompe de cale manuelle }
+      - { key: deck_shower, name: Douchette de pont }
+
+  - key: safety
+    name: Sécurité
+    category: safety
+    children:
+      - { key: liferaft, name: Radeau de survie, preselected: false }
+      - { key: lifejackets, name: Gilets de sauvetage }
+      - { key: flares, name: Feux à main et fusées }
+      - { key: fire_extinguishers, name: Extincteurs }
+      - { key: engine_room_extinguisher, name: Extincteur automatique du compartiment moteur, preselected: false }
+      - { key: fire_blanket, name: Couverture anti-feu }
+      - { key: lifebuoy, name: Bouée fer à cheval et feu }
+      - { key: first_aid_kit, name: Trousse de secours }
+      - { key: epirb, name: Balise de détresse, preselected: false }
+
+  - key: anchoring
+    name: Mouillage
+    category: anchoring
+    children:
+      - { key: windlass, name: Guindeau }
+      - { key: main_anchor, name: Ancre principale }
+      - { key: anchor_chain, name: Chaîne et câblot }
+      - { key: mooring_lines, name: Amarres et défenses }
+
+  - key: comfort
+    name: Confort
+    category: comfort
+    children:
+      - { key: stove, name: Réchaud }
+      - { key: gas_system, name: Bouteille de gaz et détendeur }
+      - { key: fridge, name: Réfrigérateur }
+      - { key: air_conditioning, name: Climatisation, preselected: false }
+      - { key: upholstery, name: Sellerie et coussins }
+
+  - key: tender
+    name: Annexe
+    category: tender
+    preselected: false
+    children:
+      - { key: dinghy, name: Annexe }
+      - { key: outboard, name: Moteur hors-bord }
+      - { key: dinghy_pump, name: Gonfleur }
