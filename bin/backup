@@ -14,6 +14,16 @@ set -eu
 umask 077
 cd "$(dirname "$0")/.."
 
+# Started by hand, the environment of the service is not loaded: read it here.
+ENV_FILE=${GMAO_PLAISANCE_ENV_FILE:-$HOME/.config/gmao-plaisance/env}
+if [ -z "${GMAO_PLAISANCE_DATABASE_PASSWORD:-}" ] && [ -r "$ENV_FILE" ]; then
+  set -a; . "$ENV_FILE"; set +a
+fi
+if [ -z "${GMAO_PLAISANCE_DATABASE_PASSWORD:-}" ]; then
+  echo "GMAO_PLAISANCE_DATABASE_PASSWORD introuvable (ni dans l'environnement, ni dans $ENV_FILE)." >&2
+  exit 1
+fi
+
 DIR=${BACKUP_DIR:-$HOME/backups/gmao-plaisance}
 STAMP=$(date +%Y-%m-%d-%H%M)
 FILE="$DIR/gmao-plaisance-$STAMP.dump"
