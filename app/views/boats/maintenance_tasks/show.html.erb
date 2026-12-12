@@ -1,0 +1,56 @@
+<% content_for :title, @task.title %>
+<% plan = @task.maintenance_plan %>
+<% deadline = @task.deadline %>
+
+<div class="page-head">
+  <h1><%= @task.title %></h1>
+  <nav class="breadcrumb" aria-label="<%= t("boats.equipment.show.path") %>">
+    <%= safe_join([ link_to(@boat.name, boat_path(@boat)), link_to(@task.equipment.display_name, boat_equipment_path(@boat, @task.equipment)) ], " › ") %>
+  </nav>
+</div>
+
+<section class="section" aria-labelledby="due-title">
+  <h2 id="due-title" class="visually-hidden"><%= t(".due") %></h2>
+  <dl class="card details">
+    <div><dt><%= t(".status") %></dt><dd><%= render Gb::StatusPillComponent.for_task(@task) %></dd></div>
+    <% if @task.due_on %>
+      <div><dt><%= MaintenanceTask.human_attribute_name(:due_on) %></dt><dd class="data"><%= l(@task.due_on, format: :long) %></dd></div>
+    <% end %>
+    <% if @task.due_hours %>
+      <div><dt><%= MaintenanceTask.human_attribute_name(:due_hours) %></dt><dd class="data"><%= format_hours(@task.due_hours) %></dd></div>
+      <div><dt><%= t(".meter") %></dt><dd class="data"><%= format_hours(@task.equipment.current_hours) || "—" %></dd></div>
+    <% end %>
+    <% if (baseline = task_baseline(@task)) %>
+      <div><dt><%= t(".counted_from") %></dt><dd><%= baseline %></dd></div>
+    <% end %>
+    <% if plan %>
+      <div><dt><%= t(".frequency") %></dt><dd><%= link_to plan_frequency(plan), boat_equipment_maintenance_plan_path(@boat, @task.equipment, plan) %></dd></div>
+    <% end %>
+  </dl>
+</section>
+
+<% if plan&.instructions %>
+  <section class="section" aria-labelledby="instructions-title">
+    <h2 id="instructions-title"><%= MaintenancePlan.human_attribute_name(:instructions) %></h2>
+    <div class="card prose"><%= simple_format(plan.instructions) %></div>
+  </section>
+<% end %>
+
+<% if plan&.plan_parts&.any? %>
+  <section class="section" aria-labelledby="parts-title">
+    <h2 id="parts-title"><%= t(".parts") %></h2>
+    <ul class="card card--flush parts" role="list">
+      <% plan.plan_parts.each do |part| %>
+        <li class="parts__row"><span><%= part.name %></span><span class="data"><%= plan_part_quantity(part) %></span></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if @task.open? %>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(href: new_boat_maintenance_task_completion_path(@boat, @task)).with_content(t(".complete")) %>
+  </div>
+<% end %>
+
+<p class="links"><%= link_to t(".schedule"), boat_maintenance_tasks_path(@boat) %></p>

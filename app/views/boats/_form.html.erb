@@ -40,5 +40,13 @@
     <%= form.text_field :home_port %>
   </div>
 
+  <fieldset class="fieldset">
+    <legend><%= t(".seasons") %></legend>
+    <p class="field__hint"><%= t(".seasons_hint") %></p>
+    <% %i[wintering_on recommissioning_on].each do |attribute| %>
+      <%= season_date_fields(form, attribute) %>
+    <% end %>
+  </fieldset>
+
   <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(boat.new_record? ? ".submit_new" : ".submit_edit")) %>
 <% end %>

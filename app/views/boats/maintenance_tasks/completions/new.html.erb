@@ -1,0 +1,30 @@
+<% content_for :title, t(".title") %>
+
+<div class="page-head">
+  <h1><%= t(".title") %></h1>
+  <p class="muted"><%= @task.title %> · <%= @task.equipment.display_name %></p>
+</div>
+
+<div class="card">
+  <%= form_with model: @completion, scope: :completion, url: boat_maintenance_task_completion_path(@boat, @task), class: "form" do |form| %>
+    <%= render "shared/form_errors", record: @completion %>
+
+    <div class="field">
+      <%= form.label :performed_on %>
+      <%= form.date_field :performed_on, required: true, max: Current.user.today, autofocus: true %>
+    </div>
+    <% if @task.equipment.tracks_hours? %>
+      <div class="field">
+        <%= form.label :hours %>
+        <%= form.number_field :hours, min: 0, step: 1, inputmode: "numeric", class: "input--data",
+              required: @completion.plan&.interval_hours.present?, aria: { describedby: "hours-hint" } %>
+        <small class="field__hint" id="hours-hint"><%= t(".hours_hint") %></small>
+      </div>
+    <% end %>
+    <p class="muted small"><%= t(".next_hint") %></p>
+
+    <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".submit")) %>
+  <% end %>
+</div>
+
+<p class="links"><%= link_to t("app.cancel"), boat_maintenance_task_path(@boat, @task) %></p>

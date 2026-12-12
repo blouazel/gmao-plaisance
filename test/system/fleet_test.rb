@@ -6,7 +6,7 @@ class FleetTest < ApplicationSystemTestCase
     fill_in "Adresse e-mail", with: users(:two).email_address
     fill_in "Mot de passe", with: "password"
     click_on "Se connecter"
-    assert_selector "h1", text: "Ma flotte"
+    assert_selector "h1", text: "Tableau de bord"
   end
 
   test "creating a sailboat with two engines and recording their hours" do

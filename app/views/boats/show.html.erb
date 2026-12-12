@@ -5,6 +5,25 @@
   <p class="muted"><%= boat_summary(@boat) %></p>
 </div>
 
+<section class="section" aria-labelledby="schedule-title">
+  <h2 id="schedule-title"><%= t(".schedule") %></h2>
+  <% if @schedule.any? %>
+    <%= render "maintenance_tasks/tiles", schedule: @schedule, path: boat_maintenance_tasks_path(@boat) %>
+    <% if (urgent = @schedule.overdue + @schedule.due_soon).any? %>
+      <ul class="task-list" role="list">
+        <% urgent.each do |task| %>
+          <li><%= render Gb::TaskRowComponent.new(task: task, today: @schedule.today) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <p class="muted"><%= t(".no_tasks") %></p>
+  <% end %>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: boat_maintenance_tasks_path(@boat)).with_content(t(".open_schedule")) %>
+  </div>
+</section>
+
 <% if (meters = @boat.hour_meters).any? %>
   <section class="section" aria-labelledby="hours-title">
     <h2 id="hours-title"><%= t(".hours") %></h2>

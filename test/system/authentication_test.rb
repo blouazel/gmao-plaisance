@@ -20,7 +20,7 @@ class AuthenticationTest < ApplicationSystemTestCase
     fill_in "Mot de passe", with: "motdepasse"
     click_on "Se connecter"
 
-    assert_selector "h1", text: "Ma flotte"
+    assert_selector "h1", text: "Tableau de bord"
   end
 
   test "toggling the theme persists across pages" do

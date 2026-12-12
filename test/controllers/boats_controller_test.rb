@@ -43,6 +43,30 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tree .tree .tree__name", text: "Turbine"
   end
 
+  test "show summarizes the schedule" do
+    travel_to Date.new(2026, 12, 12)
+    get boat_path(boats(:alize))
+
+    assert_select ".gb-stat--danger .gb-stat__n", "1"
+    assert_select ".gb-task", 2 # overdue and due soon
+    assert_select "a[href='#{boat_maintenance_tasks_path(boats(:alize))}']", "Voir l'échéancier"
+  end
+
+  test "season dates are set by day and month" do
+    get edit_boat_path(boats(:alize))
+    assert_select "select[name='boat[wintering_on(3i)]'] option[selected][value='15']"
+    assert_select "select[name='boat[wintering_on(2i)]'] option[selected][value='10']"
+
+    patch boat_path(boats(:alize)), params: { boat: {
+      "wintering_on(1i)" => "2000", "wintering_on(2i)" => "11", "wintering_on(3i)" => "2",
+      "recommissioning_on(1i)" => "2000", "recommissioning_on(2i)" => "3", "recommissioning_on(3i)" => "20"
+    } }
+
+    boat = boats(:alize).reload
+    assert_equal Date.new(2000, 11, 2), boat.wintering_on
+    assert_equal Date.new(2000, 3, 20), boat.recommissioning_on
+  end
+
   test "update" do
     patch boat_path(boats(:alize)), params: { boat: { home_port: "Lorient" } }
 

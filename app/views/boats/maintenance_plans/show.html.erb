@@ -1,0 +1,79 @@
+<% content_for :title, @plan.title %>
+
+<div class="page-head">
+  <h1><%= @plan.title %></h1>
+  <nav class="breadcrumb" aria-label="<%= t("boats.equipment.show.path") %>">
+    <%= safe_join([ link_to(@boat.name, boat_path(@boat)), link_to(@equipment.display_name, boat_equipment_path(@boat, @equipment)) ], " › ") %>
+  </nav>
+</div>
+
+<section class="section" aria-labelledby="plan-title">
+  <h2 id="plan-title" class="visually-hidden"><%= t(".details") %></h2>
+  <dl class="card details">
+    <div><dt><%= t(".frequency") %></dt><dd><%= plan_frequency(@plan) %></dd></div>
+    <% unless @plan.active? %>
+      <div><dt><%= t(".state") %></dt><dd><%= t(".inactive") %></dd></div>
+    <% end %>
+  </dl>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_boat_equipment_maintenance_plan_path(@boat, @equipment, @plan)).with_content(t(".edit")) %>
+  </div>
+</section>
+
+<% if (task = @plan.maintenance_tasks.open.first) %>
+  <section class="section" aria-labelledby="next-title">
+    <h2 id="next-title"><%= t(".next") %></h2>
+    <%= render Gb::TaskRowComponent.new(task: task) %>
+  </section>
+<% end %>
+
+<% if @plan.instructions %>
+  <section class="section" aria-labelledby="instructions-title">
+    <h2 id="instructions-title"><%= MaintenancePlan.human_attribute_name(:instructions) %></h2>
+    <div class="card prose"><%= simple_format(@plan.instructions) %></div>
+  </section>
+<% end %>
+
+<section class="section" id="parts" aria-labelledby="parts-title">
+  <h2 id="parts-title"><%= t(".parts") %></h2>
+  <% if (parts = @plan.plan_parts.select(&:persisted?)).any? %>
+    <ul class="card card--flush parts" role="list">
+      <% parts.each do |part| %>
+        <li class="parts__row">
+          <span><%= part.name %></span>
+          <span class="data"><%= plan_part_quantity(part) %></span>
+          <%= button_to boat_equipment_maintenance_plan_plan_part_path(@boat, @equipment, @plan, part), method: :delete,
+                class: "gb-btn gb-btn--secondary gb-btn--icon",
+                title: t(".destroy_part", name: part.name), aria: { label: t(".destroy_part", name: part.name) } do %>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted"><%= t(".no_parts") %></p>
+  <% end %>
+
+  <div class="card section-gap">
+    <%= form_with model: [ @boat, @equipment, @plan, @plan_part ], class: "form" do |form| %>
+      <%= render "shared/form_errors", record: @plan_part %>
+      <div class="field">
+        <%= form.label :name %>
+        <%= form.text_field :name, required: true, maxlength: 100, placeholder: t(".part_placeholder") %>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <%= form.label :quantity %>
+          <%= form.number_field :quantity, required: true, min: 0.01, step: 0.01, inputmode: "decimal", class: "input--data" %>
+        </div>
+        <div class="field">
+          <%= form.label :unit %>
+          <%= form.select :unit, PlanPart.units.keys.map { |unit| [ PlanPart.human_attribute_name("unit.#{unit}"), unit ] } %>
+        </div>
+      </div>
+      <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t(".add_part")) %>
+    <% end %>
+  </div>
+</section>
+
+<p class="links"><%= link_to t("app.back"), boat_equipment_path(@boat, @equipment) %></p>

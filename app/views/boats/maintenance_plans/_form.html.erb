@@ -1,0 +1,66 @@
+<%= form_with model: [ boat, equipment, plan ], class: "form" do |form| %>
+  <%= render "shared/form_errors", record: plan %>
+
+  <div class="field">
+    <%= form.label :title %>
+    <%= form.text_field :title, required: true, maxlength: 100, autofocus: plan.new_record?, placeholder: t(".title_placeholder") %>
+  </div>
+
+  <fieldset class="fieldset">
+    <legend><%= t(".trigger") %></legend>
+    <p class="field__hint" id="trigger-hint"><%= t(equipment.tracks_hours? ? ".trigger_hint_hours" : ".trigger_hint") %></p>
+    <div class="field-row">
+      <div class="field">
+        <%= form.label :interval_months %>
+        <%= form.number_field :interval_months, min: 1, max: 240, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "trigger-hint" } %>
+      </div>
+      <% if equipment.tracks_hours? || plan.interval_hours %>
+        <div class="field">
+          <%= form.label :interval_hours %>
+          <%= form.number_field :interval_hours, min: 1, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "trigger-hint" } %>
+        </div>
+      <% end %>
+    </div>
+    <div class="field">
+      <%= form.label :season %>
+      <%= form.select :season, MaintenancePlan.seasons.keys.map { |season| [ MaintenancePlan.human_attribute_name("season.#{season}"), season ] },
+            { include_blank: t(".no_season") }, aria: { describedby: "season-hint" } %>
+      <small class="field__hint" id="season-hint"><%= t(".season_hint", wintering: l(boat.wintering_on, format: :day_month), recommissioning: l(boat.recommissioning_on, format: :day_month)) %></small>
+    </div>
+  </fieldset>
+
+  <% if plan.new_record? %>
+    <fieldset class="fieldset">
+      <legend><%= t(".last_done") %> <span class="muted">(<%= t("app.optional") %>)</span></legend>
+      <p class="field__hint" id="last-done-hint"><%= t(equipment.tracks_hours? ? ".last_done_hint_hours" : ".last_done_hint",
+      from: equipment.installed_on ? t(".from_installation", date: l(equipment.installed_on, format: :long)) : t(".from_today")) %></p>
+      <div class="field-row">
+        <div class="field">
+          <%= form.label :last_done_on %>
+          <%= form.date_field :last_done_on, max: Current.user.today, aria: { describedby: "last-done-hint" } %>
+        </div>
+        <% if equipment.tracks_hours? %>
+          <div class="field">
+            <%= form.label :last_done_hours %>
+            <%= form.number_field :last_done_hours, min: 0, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "last-done-hint" } %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :instructions %>
+    <%= form.text_area :instructions, rows: 4, placeholder: t(".instructions_placeholder") %>
+  </div>
+
+  <% if plan.persisted? %>
+    <div class="field field--check">
+      <%= form.check_box :active, aria: { describedby: "active-hint" } %>
+      <%= form.label :active %>
+      <small class="field__hint" id="active-hint"><%= t(".active_hint") %></small>
+    </div>
+  <% end %>
+
+  <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(plan.new_record? ? ".submit_new" : ".submit_edit")) %>
+<% end %>

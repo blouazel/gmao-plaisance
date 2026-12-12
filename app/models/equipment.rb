@@ -4,6 +4,8 @@ class Equipment < ApplicationRecord
   has_many :children, -> { order(:position, :name) }, class_name: "Equipment", foreign_key: :parent_id,
     dependent: :destroy, inverse_of: :parent
   has_many :hour_meter_readings, -> { chronological.reverse_order }, dependent: :destroy
+  has_many :maintenance_plans, -> { order(:title) }, dependent: :destroy, inverse_of: :equipment
+  has_many :maintenance_tasks, dependent: :destroy
 
   enum :side, { center: 0, port: 1, starboard: 2 }, validate: { allow_nil: true }
 

@@ -1,0 +1,20 @@
+oil_change:
+  equipment: port_engine
+  title: Vidange huile moteur
+  interval_months: 12
+  interval_hours: 200
+
+rigging_check:
+  equipment: rigging
+  title: Contrôle gréement dormant
+  interval_months: 12
+
+wintering:
+  equipment: port_engine
+  title: Hivernage moteur
+  season: wintering
+
+mistral_oil_change:
+  equipment: mistral_engine
+  title: Vidange
+  interval_hours: 100

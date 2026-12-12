@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :boats, -> { order(:name) }, dependent: :destroy
+  has_many :maintenance_tasks, through: :boats
 
   normalizes :email_address, with: ->(email) { email.strip.downcase }
   normalizes :reminder_days, with: ->(days) { Array(days).compact_blank.map(&:to_i).uniq.sort.reverse }
@@ -13,8 +14,16 @@ class User < ApplicationRecord
   validate :time_zone_exists
   validate :reminder_days_are_positive
 
+  # Default first reminder delay, when none is set.
+  DUE_SOON_DAYS = 30
+
   def today
     Time.current.in_time_zone(time_zone).to_date
+  end
+
+  # A task due within this many days is "due soon": the first reminder delay.
+  def due_soon_days
+    reminder_days.max || DUE_SOON_DAYS
   end
 
   private

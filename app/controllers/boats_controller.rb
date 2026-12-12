@@ -2,6 +2,7 @@ class BoatsController < ApplicationController
   before_action :set_boat, only: %i[ show edit update destroy ]
 
   def show
+    @schedule = MaintenanceTask::Schedule.new(@boat.maintenance_tasks, today: Current.user.today)
   end
 
   def new
@@ -40,6 +41,7 @@ class BoatsController < ApplicationController
     end
 
     def boat_params
-      params.expect(boat: [ :kind, :name, :builder, :model_label, :year, :length_m, :registration, :home_port ])
+      params.expect(boat: [ :kind, :name, :builder, :model_label, :year, :length_m, :registration, :home_port,
+        :wintering_on, :recommissioning_on ])
     end
 end
