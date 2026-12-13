@@ -68,7 +68,9 @@ equipment:
       - { key: shrouds, name: Haubans }
       - { key: lower_shrouds, name: Bas-haubans }
       - { key: intermediate_shrouds, name: Inters, preselected: false }
+      - { key: inner_forestay, name: Bas-étai, preselected: false }
       - { key: runners, name: Bastaques, preselected: false }
+      - { key: checkstays, name: Basses bastaques, preselected: false }
       - { key: turnbuckles, name: Ridoirs et cadènes }
       - { key: mast_step, name: Pied de mât }
 
@@ -86,10 +88,34 @@ equipment:
           - { key: solent_halyard, name: Drisse de solent, preselected: false }
           - { key: topping_lift, name: Balancine de GV }
           - { key: pole_topping_lift, name: Balancine de tangon }
-      - { key: sheets, name: Écoutes }
-      - { key: reefing_lines, name: Bosses de ris }
+      - key: sheets
+        name: Écoutes
+        children:
+          - { key: mainsheet, name: Écoute de GV }
+          - { key: genoa_sheets, name: Écoutes de génois }
+          - { key: spinnaker_sheets, name: Écoutes de spi }
+      - key: reefing_lines
+        name: Bosses de ris
+        children:
+          - { key: reefing_line_1, name: Bosse de ris 1 }
+          - { key: reefing_line_2, name: Bosse de ris 2 }
+          - { key: reefing_line_3, name: Bosse de ris 3, preselected: false }
+          - { key: tack_reefing_line, name: Bosse d'empointure }
       - { key: furler, name: Enrouleur de génois }
-      - { key: winches, name: Winchs }
+      - key: winches
+        name: Winchs
+        children:
+          - key: halyard_winches
+            name: Winchs de piano
+            children:
+              - { key: halyard_winch_port, name: Winch de piano bâbord }
+              - { key: halyard_winch_starboard, name: Winch de piano tribord }
+          - key: genoa_winches
+            name: Winchs d'écoutes de génois
+            children:
+              - { key: genoa_winch_port, name: Winch d'écoute de génois bâbord }
+              - { key: genoa_winch_starboard, name: Winch d'écoute de génois tribord }
+          - { key: mast_winch, name: Winch de pied de mât }
       - { key: clutches, name: Bloqueurs }
       - { key: blocks, name: Poulies et renvois }
       - { key: genoa_tracks, name: Rails et chariots de génois }
@@ -103,7 +129,9 @@ equipment:
     children:
       - { key: mainsail, name: Grand-voile }
       - { key: genoa, name: Génois }
-      - { key: spinnaker, name: Spinnaker ou gennaker, preselected: false }
+      - { key: spinnaker, name: Spinnaker }
+      - { key: gennaker, name: Gennaker, preselected: false }
+      - { key: solent, name: Solent, preselected: false }
       - { key: storm_jib, name: Tourmentin, preselected: false }
 
   - key: hull_and_deck
@@ -173,7 +201,7 @@ equipment:
     children:
       - { key: liferaft, name: Radeau de survie }
       - { key: lifejackets, name: Gilets de sauvetage }
-      - { key: harnesses, name: Harnais et longes }
+      - { key: harnesses, name: Harnais }
       - { key: flares, name: Feux à main et fusées }
       - { key: fire_extinguishers, name: Extincteurs }
       - { key: fire_blanket, name: Couverture anti-feu }
