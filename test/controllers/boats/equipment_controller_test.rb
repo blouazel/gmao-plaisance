@@ -116,4 +116,23 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     assert_select "#history-title ~ .task-list .gb-entry", 2
     assert_select ".fab-dock a[href=?]", new_boat_intervention_path(@boat, equipment_id: equipment(:port_engine).id)
   end
+
+  test "the new form offers the engines of the catalog by brand" do
+    get new_boat_equipment_path(@boat)
+
+    assert_select "select[name='equipment[catalog_engine_model_id]'] optgroup[label=Yanmar] option", "Yanmar 3YM30 · 29\u00A0ch · in-bord"
+  end
+
+  test "create an engine from the catalog copies its manufacturer plans" do
+    assert_difference -> { MaintenancePlan.count }, 3 do
+      post boat_equipment_index_path(@boat), params: { equipment: {
+        name: "", parent_id: equipment(:propulsion).id, catalog_engine_model_id: catalog_engine_models(:yanmar_3ym30).id
+      } }
+    end
+
+    engine = @boat.equipment.reorder(:id).last
+    assert_redirected_to boat_equipment_path(@boat, engine)
+    assert_equal "Moteur ajouté avec 3 opérations d'entretien du constructeur.", flash[:notice]
+    assert_equal "Yanmar 3YM30", engine.make_and_model
+  end
 end

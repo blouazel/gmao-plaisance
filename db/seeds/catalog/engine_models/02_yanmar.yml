@@ -1,0 +1,222 @@
+# Moteurs Yanmar : plans d'entretien des manuels d'utilisation (format : voir 01_volvo_penta.yml).
+position: 2
+
+shared_plans:
+  - &yanmar_coolant
+    key: coolant
+    title: Remplacement du liquide de refroidissement
+    interval_months: 12
+    instructions: Vidanger et remplir le circuit d'eau douce. Avec un liquide longue durée (LLC), tous les deux ans suffisent.
+  - &yanmar_wintering
+    key: wintering
+    title: Hivernage du moteur
+    season: wintering
+    instructions: Rincer le circuit d'eau de mer à l'eau douce puis à l'antigel, faire le plein de gasoil, débrancher les batteries, obturer les entrées d'air et d'échappement.
+  - &yanmar_recommissioning
+    key: recommissioning
+    title: Remise en service du moteur
+    season: recommissioning
+    instructions: Ouvrir la vanne d'eau de mer, vérifier les niveaux, les colliers et l'absence de fuite, contrôler la sortie d'eau à l'échappement au premier démarrage.
+
+  # Série YM (2YM15, 3YM20, 3YM30) : grille du manuel 50 / 150 / 250 / 1000 h.
+  - &ym_oil
+    key: oil
+    title: Vidange huile moteur
+    interval_hours: 150
+    interval_months: 12
+    instructions: Moteur chaud, aspirer l'huile par la jauge, remplir et contrôler le niveau. Première vidange (huile et filtre) à 50 h.
+    parts:
+      - { name: Huile moteur 15W-40 API CD, unit: liter, quantity: oil_capacity_liters }
+  - &ym_oil_filter
+    key: oil_filter
+    title: Remplacement du filtre à huile
+    interval_hours: 250
+    interval_months: 12
+    instructions: À faire avec la vidange qui tombe à la même échéance. Huiler le joint, serrer à la main.
+    parts:
+      - { name: Filtre à huile Yanmar 119305-35151, reference: 119305-35151, unit: piece, quantity: 1 }
+  - &ym_fuel_filter
+    key: fuel_filter
+    title: Remplacement du filtre à gasoil
+    interval_hours: 250
+    interval_months: 12
+    instructions: Remplacer l'élément filtrant puis purger le circuit d'alimentation. Purger le préfiltre décanteur toutes les 50 h.
+    parts:
+      - { name: Filtre à gasoil Yanmar 104500-55710, reference: 104500-55710, unit: piece, quantity: 1 }
+  - &ym_impeller_check
+    key: impeller_check
+    title: Contrôle de la turbine de pompe à eau de mer
+    interval_hours: 250
+    interval_months: 12
+    instructions: Déposer le couvercle de la pompe, remplacer la turbine si une pale est fendue, déformée ou durcie.
+  - &ym_impeller
+    key: impeller
+    title: Remplacement de la turbine de pompe à eau de mer
+    interval_hours: 1000
+    interval_months: 48
+    instructions: Remplacer la turbine et le joint du couvercle. Toujours garder une turbine de rechange à bord.
+    parts:
+      - { name: "Turbine de pompe à eau de mer %{model}", unit: piece, quantity: 1 }
+  - &ym_belt_check
+    key: belt_check
+    title: Contrôle de la tension de la courroie d'alternateur
+    interval_hours: 250
+    interval_months: 12
+    instructions: Vérifier l'état et la tension (environ 10 mm de flèche sous le pouce).
+  - &ym_belt
+    key: belt
+    title: Remplacement de la courroie d'alternateur
+    interval_hours: 1000
+    interval_months: 48
+    parts:
+      - { name: "Courroie d'alternateur %{model}", unit: piece, quantity: 1 }
+  - &ym_elbow
+    key: exhaust_elbow
+    title: Nettoyage du coude d'échappement (mélangeur)
+    interval_hours: 250
+    interval_months: 12
+    instructions: Déposer le coude, gratter la calamine et les dépôts de sel, remplacer le joint.
+  - &ym_air
+    key: intake_silencer
+    title: Nettoyage du filtre à air (silencieux d'admission)
+    interval_hours: 250
+    interval_months: 12
+  - &ym_valves
+    key: valve_clearance
+    title: Réglage du jeu aux soupapes
+    interval_hours: 1000
+    interval_months: 48
+    instructions: Opération de professionnel selon Yanmar. Inclut le contrôle des injecteurs et le resserrage des principaux écrous.
+
+engines:
+  - &ym
+    slug: yanmar-2ym15
+    brand: Yanmar
+    model_ref: 2YM15
+    propulsion: inboard
+    power_hp: 14
+    oil_capacity_liters: 2.0
+    source: Manuel d'utilisation Yanmar 2YM15, 3YM20, 3YM30 (grille 50 / 150 / 250 / 1000 h, capacités d'huile avec inverseur KM2P-1 ; un peu moins en saildrive SD20).
+    plans:
+      - *ym_oil
+      - *ym_oil_filter
+      - *ym_fuel_filter
+      - *ym_impeller_check
+      - *ym_impeller
+      - *ym_belt_check
+      - *ym_belt
+      - *ym_elbow
+      - *ym_air
+      - *ym_valves
+      - *yanmar_coolant
+      - *yanmar_wintering
+      - *yanmar_recommissioning
+
+  - <<: *ym
+    slug: yanmar-3ym20
+    model_ref: 3YM20
+    power_hp: 21
+    oil_capacity_liters: 2.7
+
+  - <<: *ym
+    slug: yanmar-3ym30
+    model_ref: 3YM30
+    power_hp: 29
+    oil_capacity_liters: 2.8
+
+  # Série GM (1GM10, 2GM20F, 3GM30F) : même grille 50 / 150 / 250 / 1000 h que la série YM.
+  - &gm
+    slug: yanmar-1gm10
+    brand: Yanmar
+    model_ref: 1GM10
+    propulsion: inboard
+    power_hp: 9
+    oil_capacity_liters: 1.3
+    source: Manuel d'utilisation Yanmar série GM (grille 50 / 150 / 250 / 1000 h). Références de filtres et capacité d'huile à vérifier sur votre manuel.
+    plans:
+      - *ym_oil
+      - key: oil_filter
+        title: Remplacement du filtre à huile
+        interval_hours: 250
+        interval_months: 12
+        instructions: À faire avec la vidange qui tombe à la même échéance. Huiler le joint, serrer à la main.
+        parts:
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - key: fuel_filter
+        title: Remplacement du filtre à gasoil
+        interval_hours: 250
+        interval_months: 12
+        instructions: Remplacer l'élément filtrant puis purger le circuit d'alimentation. Purger le préfiltre décanteur toutes les 50 h.
+        parts:
+          - { name: "Filtre à gasoil %{model}", unit: piece, quantity: 1 }
+      - *ym_impeller_check
+      - *ym_impeller
+      - key: zinc_anode
+        title: Contrôle de l'anode du moteur
+        interval_hours: 250
+        interval_months: 12
+        instructions: Remplacer l'anode du circuit d'eau de mer quand elle est rongée de moitié.
+        parts:
+          - { name: "Anode de moteur %{model}", unit: piece, quantity: 1 }
+      - *ym_belt_check
+      - *ym_belt
+      - *ym_elbow
+      - *ym_air
+      - *ym_valves
+      - *yanmar_wintering
+      - *yanmar_recommissioning
+
+  - <<: *gm
+    slug: yanmar-2gm20f
+    model_ref: 2GM20F
+    power_hp: 18
+    oil_capacity_liters: 2.0
+
+  - <<: *gm
+    slug: yanmar-3gm30f
+    model_ref: 3GM30F
+    power_hp: 27
+    oil_capacity_liters: 2.7
+
+  - slug: yanmar-3jh5e
+    brand: Yanmar
+    model_ref: 3JH5E
+    propulsion: inboard
+    power_hp: 39
+    source: Manuel d'utilisation Yanmar série JH (vidange et filtres 250 h ou 1 an). Capacité d'huile non renseignée, à vérifier sur votre manuel.
+    plans:
+      - key: oil_and_filter
+        title: Vidange huile moteur et filtre à huile
+        interval_hours: 250
+        interval_months: 12
+        instructions: Moteur chaud, aspirer l'huile par la jauge, remplacer le filtre, remplir au niveau. Première vidange à 50 h.
+        parts:
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - key: fuel_filter
+        title: Remplacement du filtre à gasoil
+        interval_hours: 250
+        interval_months: 12
+        instructions: Remplacer l'élément filtrant puis purger le circuit d'alimentation.
+        parts:
+          - { name: "Filtre à gasoil %{model}", unit: piece, quantity: 1 }
+      - *ym_impeller_check
+      - *ym_impeller
+      - key: zinc_anode
+        title: Contrôle de l'anode de l'échangeur
+        interval_hours: 250
+        interval_months: 12
+        instructions: Remplacer l'anode quand elle est rongée de moitié.
+        parts:
+          - { name: "Anode d'échangeur %{model}", unit: piece, quantity: 1 }
+      - *ym_belt_check
+      - *ym_belt
+      - key: exhaust_elbow
+        title: Nettoyage du coude d'échappement (mélangeur)
+        interval_hours: 500
+        interval_months: 24
+        instructions: Déposer le coude, gratter la calamine et les dépôts de sel, remplacer le joint.
+      - *ym_air
+      - *ym_valves
+      - *yanmar_coolant
+      - *yanmar_wintering
+      - *yanmar_recommissioning

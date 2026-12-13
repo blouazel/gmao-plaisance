@@ -1,0 +1,19 @@
+ym_oil:
+  maintenance_plan: ym_oil
+  name: Huile moteur 15W-40 API CD
+  unit: liter
+  quantity: 2.8
+
+# Same reference as the owner's "Filtre à huile" (parts.yml): reused, not duplicated.
+ym_oil_filter:
+  maintenance_plan: ym_oil_filter
+  name: Filtre à huile Yanmar 119305-35151
+  reference: 119305-35151
+  unit: piece
+  quantity: 1
+
+d2_oil_filter:
+  maintenance_plan: d2_oil
+  name: Filtre à huile Volvo Penta D2-40
+  unit: piece
+  quantity: 1

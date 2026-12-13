@@ -6,6 +6,7 @@
 # the open one is closed.
 class MaintenancePlan < ApplicationRecord
   belongs_to :equipment
+  belongs_to :catalog_maintenance_plan, class_name: "Catalog::MaintenancePlan", optional: true, inverse_of: :copies
   has_one :boat, through: :equipment
   has_many :plan_parts, -> { order(:id) }, dependent: :destroy
   has_many :maintenance_tasks, dependent: :destroy

@@ -35,6 +35,7 @@ class JournalTest < ApplicationSystemTestCase
 
   test "closing a task proposes the plan's parts and takes them out of the stock" do
     within(".boat-list") { click_on "Alizé" }
+    assert_selector "h1", text: "Alizé" # else "Intervention" may hit the dashboard's button, which asks for the boat
     click_on "Intervention"
 
     assert_no_field "Huile 15W40" # no task chosen yet
@@ -59,6 +60,7 @@ class JournalTest < ApplicationSystemTestCase
 
   test "reporting a fault, then repairing it" do
     within(".boat-list") { click_on "Alizé" }
+    assert_selector "h1", text: "Alizé" # else "Intervention" may hit the dashboard's button, which asks for the boat
     click_on "Signaler une panne"
     select "— — Turbine", from: "Équipement"
     fill_in "Panne", with: "Débit d'eau faible"
