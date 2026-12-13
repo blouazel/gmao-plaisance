@@ -68,7 +68,9 @@ equipment:
       - { key: shrouds, name: Haubans }
       - { key: lower_shrouds, name: Bas-haubans }
       - { key: intermediate_shrouds, name: Inters, preselected: false }
+      - { key: inner_forestay, name: Bas-étai, preselected: false }
       - { key: runners, name: Bastaques, preselected: false }
+      - { key: checkstays, name: Basses bastaques, preselected: false }
       - { key: turnbuckles, name: Ridoirs et cadènes }
       - { key: mast_step, name: Pied de mât }
 
