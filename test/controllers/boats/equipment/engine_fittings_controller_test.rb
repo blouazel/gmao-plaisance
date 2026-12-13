@@ -13,6 +13,17 @@ class Boats::Equipment::EngineFittingsControllerTest < ActionDispatch::Integrati
     assert_select "form[action='#{boat_equipment_engine_fitting_path(@boat, @engine)}'] select[name='engine_fitting[engine_model_id]']"
   end
 
+  test "an engine whose hour meter was left unchecked offers it too, and gets its hour meter" do
+    engine = @boat.equipment.create!(name: "Moteur", parent: equipment(:propulsion))
+    get boat_equipment_path(@boat, engine)
+    assert_select "form[action='#{boat_equipment_engine_fitting_path(@boat, engine)}']"
+
+    post boat_equipment_engine_fitting_path(@boat, engine), params: { engine_fitting: { engine_model_id: catalog_engine_models(:yanmar_3ym30).id } }
+
+    assert engine.reload.tracks_hours?
+    assert_equal 3, engine.maintenance_plans.count
+  end
+
   test "copy the plans of an engine of the catalog" do
     assert_difference -> { @engine.maintenance_plans.count }, 3 do
       post boat_equipment_engine_fitting_path(@boat, @engine), params: { engine_fitting: { engine_model_id: catalog_engine_models(:yanmar_3ym30).id } }

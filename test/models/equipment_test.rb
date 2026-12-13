@@ -107,4 +107,14 @@ class EquipmentTest < ActiveSupport::TestCase
       equipment(:propulsion).subtree_ids.sort
     assert_equal [ equipment(:rigging).id ], equipment(:rigging).subtree_ids
   end
+
+  test "engine_fittable? for an engine not linked to the catalog yet, hour meter or not" do
+    boat = boats(:alize)
+    assert equipment(:port_engine).engine_fittable?
+    assert boat.equipment.new(name: "Moteur").engine_fittable?
+    assert boat.equipment.new(name: "Hors-bord Yamaha").engine_fittable?
+    assert boat.equipment.new(name: "Pompe", catalog_equipment_model: catalog_equipment_models(:sailboat_engine)).engine_fittable?
+    assert_not boat.equipment.new(name: "Hélice").engine_fittable?
+    assert_not boat.equipment.new(name: "Moteur", tracks_hours: true, catalog_engine_model: catalog_engine_models(:yanmar_3ym30)).engine_fittable?
+  end
 end
