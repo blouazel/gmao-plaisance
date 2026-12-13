@@ -94,7 +94,13 @@ equipment:
           - { key: mainsheet, name: Écoute de GV }
           - { key: genoa_sheets, name: Écoutes de génois }
           - { key: spinnaker_sheets, name: Écoutes de spi }
-      - { key: reefing_lines, name: Bosses de ris }
+      - key: reefing_lines
+        name: Bosses de ris
+        children:
+          - { key: reefing_line_1, name: Bosse de ris 1 }
+          - { key: reefing_line_2, name: Bosse de ris 2 }
+          - { key: reefing_line_3, name: Bosse de ris 3, preselected: false }
+          - { key: tack_reefing_line, name: Bosse d'empointure }
       - { key: furler, name: Enrouleur de génois }
       - { key: winches, name: Winchs }
       - { key: clutches, name: Bloqueurs }
