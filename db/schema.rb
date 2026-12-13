@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -77,6 +77,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
     t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "catalog_boat_models_kind_known"
   end
 
+  create_table "catalog_engine_models", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "brand", null: false
+    t.string "model_ref", null: false
+    t.integer "propulsion", null: false
+    t.integer "power_hp"
+    t.decimal "oil_capacity_liters", precision: 10, scale: 2
+    t.string "source", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_catalog_engine_models_on_slug", unique: true
+    t.check_constraint "oil_capacity_liters > 0::numeric", name: "catalog_engine_models_oil_capacity_positive"
+    t.check_constraint "power_hp > 0", name: "catalog_engine_models_power_positive"
+    t.check_constraint "propulsion = ANY (ARRAY[0, 1])", name: "catalog_engine_models_propulsion_known"
+  end
+
   create_table "catalog_equipment_models", force: :cascade do |t|
     t.bigint "boat_model_id", null: false
     t.bigint "parent_id"
@@ -95,6 +112,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
     t.check_constraint "category >= 0 AND category <= 12", name: "catalog_equipment_models_category_known"
   end
 
+  create_table "catalog_maintenance_plans", force: :cascade do |t|
+    t.bigint "engine_model_id", null: false
+    t.string "key", null: false
+    t.string "title", null: false
+    t.text "instructions"
+    t.integer "interval_months"
+    t.integer "interval_hours"
+    t.integer "season"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["engine_model_id", "key"], name: "index_catalog_maintenance_plans_on_engine_model_id_and_key", unique: true
+    t.index ["engine_model_id"], name: "index_catalog_maintenance_plans_on_engine_model_id"
+    t.check_constraint "interval_hours > 0", name: "catalog_maintenance_plans_interval_hours_positive"
+    t.check_constraint "interval_months > 0", name: "catalog_maintenance_plans_interval_months_positive"
+    t.check_constraint "season = ANY (ARRAY[0, 1])", name: "catalog_maintenance_plans_season_known"
+    t.check_constraint "season IS NULL AND (interval_months IS NOT NULL OR interval_hours IS NOT NULL) OR season IS NOT NULL AND interval_months IS NULL AND interval_hours IS NULL", name: "catalog_maintenance_plans_one_trigger"
+  end
+
+  create_table "catalog_plan_parts", force: :cascade do |t|
+    t.bigint "maintenance_plan_id", null: false
+    t.string "name", null: false
+    t.string "reference"
+    t.integer "unit", default: 0, null: false
+    t.decimal "quantity", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["maintenance_plan_id", "name"], name: "index_catalog_plan_parts_on_maintenance_plan_id_and_name", unique: true
+    t.index ["maintenance_plan_id"], name: "index_catalog_plan_parts_on_maintenance_plan_id"
+    t.check_constraint "quantity > 0::numeric", name: "catalog_plan_parts_quantity_positive"
+    t.check_constraint "unit = ANY (ARRAY[0, 1])", name: "catalog_plan_parts_unit_known"
+  end
+
   create_table "equipment", force: :cascade do |t|
     t.bigint "boat_id", null: false
     t.bigint "parent_id"
@@ -111,8 +161,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
     t.datetime "updated_at", null: false
     t.integer "category"
     t.bigint "catalog_equipment_model_id"
+    t.bigint "catalog_engine_model_id"
     t.index ["boat_id", "id"], name: "index_equipment_on_boat_id_and_id", unique: true
     t.index ["boat_id", "parent_id", "position"], name: "index_equipment_on_boat_id_and_parent_id_and_position"
+    t.index ["catalog_engine_model_id"], name: "index_equipment_on_catalog_engine_model_id"
     t.index ["catalog_equipment_model_id"], name: "index_equipment_on_catalog_equipment_model_id"
     t.check_constraint "category >= 0 AND category <= 12", name: "equipment_category_known"
     t.check_constraint "parent_id <> id", name: "equipment_not_own_parent"
@@ -162,6 +214,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "catalog_maintenance_plan_id"
+    t.index ["catalog_maintenance_plan_id"], name: "index_maintenance_plans_on_catalog_maintenance_plan_id"
     t.index ["equipment_id", "id"], name: "index_maintenance_plans_on_equipment_id_and_id", unique: true
     t.check_constraint "interval_hours > 0", name: "maintenance_plans_interval_hours_positive"
     t.check_constraint "interval_months > 0", name: "maintenance_plans_interval_months_positive"
@@ -220,6 +274,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "part_id", null: false
+    t.bigint "catalog_plan_part_id"
+    t.index ["catalog_plan_part_id"], name: "index_plan_parts_on_catalog_plan_part_id"
     t.index ["maintenance_plan_id", "part_id"], name: "index_plan_parts_on_maintenance_plan_id_and_part_id", unique: true
     t.check_constraint "quantity > 0::numeric", name: "plan_parts_quantity_positive"
   end
@@ -270,7 +326,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
   add_foreign_key "boats", "users"
   add_foreign_key "catalog_equipment_models", "catalog_boat_models", column: "boat_model_id", on_delete: :cascade
   add_foreign_key "catalog_equipment_models", "catalog_equipment_models", column: "parent_id", on_delete: :cascade
+  add_foreign_key "catalog_maintenance_plans", "catalog_engine_models", column: "engine_model_id", on_delete: :cascade
+  add_foreign_key "catalog_plan_parts", "catalog_maintenance_plans", column: "maintenance_plan_id", on_delete: :cascade
   add_foreign_key "equipment", "boats"
+  add_foreign_key "equipment", "catalog_engine_models", on_delete: :nullify
   add_foreign_key "equipment", "catalog_equipment_models", on_delete: :nullify
   add_foreign_key "equipment", "equipment", column: ["boat_id", "parent_id"], primary_key: ["boat_id", "id"], name: "fk_equipment_parent_same_boat"
   add_foreign_key "hour_meter_readings", "equipment"
@@ -278,12 +337,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
   add_foreign_key "interventions", "boats"
   add_foreign_key "interventions", "equipment", column: ["boat_id", "equipment_id"], primary_key: ["boat_id", "id"], name: "fk_interventions_equipment_same_boat", on_delete: :cascade
   add_foreign_key "interventions", "maintenance_tasks", on_delete: :nullify
+  add_foreign_key "maintenance_plans", "catalog_maintenance_plans", on_delete: :nullify
   add_foreign_key "maintenance_plans", "equipment"
   add_foreign_key "maintenance_tasks", "boats"
   add_foreign_key "maintenance_tasks", "equipment", column: ["boat_id", "equipment_id"], primary_key: ["boat_id", "id"], name: "fk_maintenance_tasks_equipment_same_boat", on_delete: :cascade
   add_foreign_key "maintenance_tasks", "maintenance_plans", column: ["equipment_id", "maintenance_plan_id"], primary_key: ["equipment_id", "id"], name: "fk_maintenance_tasks_plan_same_equipment", on_delete: :cascade
   add_foreign_key "parts", "boats", column: ["user_id", "boat_id"], primary_key: ["user_id", "id"], name: "fk_parts_boat_same_user", on_delete: :cascade
   add_foreign_key "parts", "users"
+  add_foreign_key "plan_parts", "catalog_plan_parts", on_delete: :nullify
   add_foreign_key "plan_parts", "maintenance_plans"
   add_foreign_key "plan_parts", "parts"
   add_foreign_key "sessions", "users"

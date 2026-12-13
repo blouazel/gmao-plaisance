@@ -15,6 +15,7 @@ Rails.application.routes.draw do
         end
         scope module: :equipment do
           resources :documents, only: :destroy
+          resource :engine_fitting, only: :create
         end
       end
       resources :maintenance_tasks, except: :destroy do

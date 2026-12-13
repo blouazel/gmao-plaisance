@@ -1,0 +1,141 @@
+# Moteurs hors-bord quatre temps : plans d'entretien des manuels (format : voir 01_volvo_penta.yml).
+# Les quantités d'huile varient selon les versions : à lire dans le manuel, pas copiées dans le stock.
+position: 4
+
+shared_plans:
+  - &outboard_oil
+    key: oil
+    title: Vidange huile moteur
+    interval_hours: 100
+    interval_months: 12
+    instructions: Moteur chaud et vertical, vidanger par le bouchon, remplir au niveau de la jauge. Première vidange après 20 h ou un mois.
+  - &outboard_gear_oil
+    key: gear_oil
+    title: Vidange de l'huile d'embase
+    interval_hours: 100
+    interval_months: 12
+    instructions: Vidanger par le bouchon bas, remplir par le bas jusqu'à ce que l'huile sorte par le bouchon haut. Une huile laiteuse signale une entrée d'eau.
+  - &outboard_plugs
+    key: spark_plugs
+    title: Contrôle ou remplacement des bougies
+    interval_hours: 100
+    interval_months: 12
+    instructions: Contrôler l'écartement des électrodes, remplacer les bougies encrassées ou usées.
+    parts:
+      - { name: "Bougie %{model}", unit: piece, quantity: spark_plugs }
+  - &outboard_impeller_check
+    key: impeller
+    title: Contrôle de la turbine de pompe à eau
+    interval_hours: 100
+    interval_months: 12
+    instructions: Contrôler le jet témoin à chaque sortie ; déposer l'embase pour remplacer la turbine si elle est usée.
+    parts:
+      - { name: "Turbine de pompe à eau %{model}", unit: piece, quantity: 1 }
+  - &outboard_anodes
+    key: anodes
+    title: Contrôle des anodes
+    interval_hours: 100
+    interval_months: 12
+    instructions: Remplacer les anodes rongées de plus d'un tiers. Ne pas les peindre.
+  - &outboard_grease
+    key: grease
+    title: Graissage (pivot, axe d'hélice, commandes)
+    interval_hours: 100
+    interval_months: 12
+    instructions: Graisse marine hydrofuge. Déposer l'hélice, graisser l'arbre et vérifier qu'aucun fil de pêche n'est enroulé derrière.
+  - &outboard_wintering
+    key: wintering
+    title: Hivernage du hors-bord
+    season: wintering
+    instructions: Rincer à l'eau douce, vidanger la cuve du carburateur ou ajouter un stabilisant, brumiser les cylindres, ranger le moteur vertical.
+
+engines:
+  - slug: yamaha-f6
+    brand: Yamaha
+    model_ref: F6
+    propulsion: outboard
+    power_hp: 6
+    quantities: { spark_plugs: 1 }
+    source: Manuel d'utilisation Yamaha F4 / F5 / F6 (entretien toutes les 100 h ou chaque année, première vidange à 20 h).
+    plans: &yamaha_small
+      - *outboard_oil
+      - *outboard_gear_oil
+      - *outboard_plugs
+      - *outboard_impeller_check
+      - *outboard_anodes
+      - *outboard_grease
+      - *outboard_wintering
+
+  - slug: yamaha-f15
+    brand: Yamaha
+    model_ref: F15
+    propulsion: outboard
+    power_hp: 15
+    quantities: { spark_plugs: 2 }
+    source: Manuel d'utilisation Yamaha F15 / F20 (entretien toutes les 100 h ou chaque année, première vidange à 20 h).
+    plans: *yamaha_small
+
+  - slug: yamaha-f115
+    brand: Yamaha
+    model_ref: F115
+    propulsion: outboard
+    power_hp: 115
+    quantities: { spark_plugs: 4 }
+    source: Manuel d'utilisation Yamaha F115 (entretien toutes les 100 h ou chaque année, première vidange à 20 h).
+    plans:
+      - key: oil_and_filter
+        title: Vidange huile moteur et filtre à huile
+        interval_hours: 100
+        interval_months: 12
+        instructions: Moteur chaud et vertical, vidanger, remplacer le filtre, remplir au niveau de la jauge. Première vidange après 20 h ou un mois.
+        parts:
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - key: fuel_filter
+        title: Remplacement du filtre à carburant
+        interval_hours: 100
+        interval_months: 12
+        instructions: Remplacer l'élément du filtre séparateur d'eau, vérifier l'absence de fuite.
+        parts:
+          - { name: "Filtre à carburant %{model}", unit: piece, quantity: 1 }
+      - key: timing_belt
+        title: Contrôle de la courroie de distribution
+        interval_hours: 100
+        interval_months: 12
+        instructions: Rechercher craquelures et usure, faire remplacer si nécessaire.
+      - *outboard_gear_oil
+      - *outboard_plugs
+      - *outboard_impeller_check
+      - *outboard_anodes
+      - *outboard_grease
+      - *outboard_wintering
+
+  - slug: suzuki-df6a
+    brand: Suzuki
+    model_ref: DF6A
+    propulsion: outboard
+    power_hp: 6
+    quantities: { spark_plugs: 1 }
+    source: Manuel d'utilisation Suzuki DF4A / DF5A / DF6A (entretien toutes les 100 h ou chaque année, première révision à 20 h).
+    plans: *yamaha_small
+
+  - slug: mercury-15-fourstroke
+    brand: Mercury
+    model_ref: 15 FourStroke
+    propulsion: outboard
+    power_hp: 15
+    quantities: { spark_plugs: 2 }
+    source: Manuel d'utilisation Mercury 9.9 / 15 FourStroke (entretien annuel ou toutes les 100 h, turbine toutes les 300 h ou trois ans).
+    plans:
+      - *outboard_oil
+      - *outboard_gear_oil
+      - *outboard_plugs
+      - key: impeller
+        title: Remplacement de la turbine de pompe à eau
+        interval_hours: 300
+        interval_months: 36
+        instructions: Déposer l'embase, remplacer la turbine et contrôler le corps de pompe.
+        parts:
+          - { name: "Turbine de pompe à eau %{model}", unit: piece, quantity: 1 }
+      - *outboard_anodes
+      - *outboard_grease
+      - *outboard_wintering

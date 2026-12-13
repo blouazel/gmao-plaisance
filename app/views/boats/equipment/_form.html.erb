@@ -1,6 +1,14 @@
 <%= form_with model: [ boat, equipment ], class: "form" do |form| %>
   <%= render "shared/form_errors", record: equipment %>
 
+  <% if equipment.new_record? %>
+    <div class="field">
+      <%= form.label :catalog_engine_model_id %>
+      <%= form.select :catalog_engine_model_id, engine_model_options(equipment.catalog_engine_model_id),
+            { include_blank: t(".no_engine_model") }, aria: { describedby: "engine-model-hint" } %>
+      <small class="field__hint" id="engine-model-hint"><%= t(".engine_model_hint") %></small>
+    </div>
+  <% end %>
   <div class="field">
     <%= form.label :name %>
     <%= form.text_field :name, required: true, maxlength: 100, autofocus: equipment.new_record?, placeholder: "Moteur" %>

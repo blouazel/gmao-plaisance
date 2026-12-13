@@ -3,6 +3,7 @@ class Equipment < ApplicationRecord
 
   belongs_to :boat
   belongs_to :catalog_equipment_model, class_name: "Catalog::EquipmentModel", optional: true, inverse_of: :equipment
+  belongs_to :catalog_engine_model, class_name: "Catalog::EngineModel", optional: true, inverse_of: :equipment
   belongs_to :parent, class_name: "Equipment", optional: true, inverse_of: :children
   has_many :children, -> { in_tree_order }, class_name: "Equipment", foreign_key: :parent_id,
     dependent: :destroy, inverse_of: :parent

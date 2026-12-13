@@ -29,6 +29,9 @@
         <div><dt><%= Equipment.human_attribute_name(attribute) %></dt><dd class="data"><%= l(value) %></dd></div>
       <% end %>
     <% end %>
+    <% if (engine_model = @equipment.catalog_engine_model) %>
+      <div><dt><%= Equipment.human_attribute_name(:catalog_engine_model) %></dt><dd><%= engine_model.name %></dd></div>
+    <% end %>
     <% if @equipment.side %>
       <div><dt><%= Equipment.human_attribute_name(:side) %></dt><dd><%= Equipment.human_attribute_name("side.#{@equipment.side}") %></dd></div>
     <% end %>
@@ -84,9 +87,23 @@
   <% else %>
     <p class="muted"><%= t(".no_plans") %></p>
   <% end %>
+  <% if (engine_model = @equipment.catalog_engine_model) %>
+    <p class="field__hint plan-source"><%= t(".plans_source", name: engine_model.name, source: engine_model.source) %></p>
+  <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_maintenance_plan_path(@boat, @equipment)).with_content(t(".add_plan")) %>
   </div>
+  <% if @equipment.tracks_hours? && @equipment.catalog_engine_model.nil? %>
+    <%= form_with scope: :engine_fitting, url: boat_equipment_engine_fitting_path(@boat, @equipment), class: "card form engine-fitting" do |form| %>
+      <div class="field">
+        <%= form.label :engine_model_id, t(".engine_model") %>
+        <%= form.select :engine_model_id, engine_model_options, { include_blank: t(".choose_engine_model") },
+              required: true, aria: { describedby: "engine-fitting-hint" } %>
+        <small class="field__hint" id="engine-fitting-hint"><%= t(".engine_model_hint") %></small>
+      </div>
+      <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".copy_plans")) %>
+    <% end %>
+  <% end %>
 </section>
 
 <% if @equipment.children.any? %>

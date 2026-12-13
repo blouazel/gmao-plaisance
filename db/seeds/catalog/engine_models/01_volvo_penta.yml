@@ -1,0 +1,146 @@
+# Moteurs Volvo Penta : plans d'entretien des manuels d'utilisation.
+# Format commun à tous les fichiers de moteurs :
+#   engines[].slug                 clé stable (rejouer le chargement met à jour le moteur)
+#   engines[].oil_capacity_liters  huile avec filtre, si connue
+#   engines[].quantities           autres quantités propres au moteur (bougies…)
+#   engines[].plans                opérations : interval_months et/ou interval_hours
+#                                  (le premier atteint), ou season (wintering, recommissioning)
+#   plans[].parts                  pièces de rechange utilisées, copiées dans le stock :
+#                                  unit piece ou liter ; quantity chiffrée, ou nom d'une
+#                                  quantité du moteur (pièce omise si le moteur ne la donne pas)
+# "%{model}" dans un nom est remplacé par la marque et le modèle du moteur : une pièce qui n'est
+# pas commune à toute la famille reste propre à chaque modèle dans le stock.
+position: 1
+
+shared_plans:
+  - &volvo_impeller
+    key: impeller
+    title: Contrôle de la turbine de pompe à eau de mer
+    interval_months: 12
+    instructions: Déposer le couvercle de la pompe, remplacer la turbine si une pale est fendue, déformée ou durcie. Toujours garder une turbine de rechange à bord.
+    parts:
+      - { name: "Turbine de pompe à eau de mer %{model}", unit: piece, quantity: 1 }
+  - &volvo_belt
+    key: belt
+    title: Contrôle de la courroie d'alternateur
+    interval_months: 12
+    instructions: Vérifier l'état (craquelures, effilochage) et la tension. Remplacer si nécessaire.
+  - &volvo_coolant
+    key: coolant
+    title: Remplacement du liquide de refroidissement
+    interval_months: 24
+    instructions: Vidanger et remplir avec un liquide de refroidissement Volvo Penta (ou équivalent) prêt à l'emploi. Purger l'air du circuit.
+  - &volvo_wintering
+    key: wintering
+    title: Hivernage du moteur
+    season: wintering
+    instructions: Rincer le circuit d'eau de mer à l'eau douce puis à l'antigel, faire le plein de gasoil, débrancher les batteries, obturer les entrées d'air et d'échappement.
+  - &volvo_recommissioning
+    key: recommissioning
+    title: Remise en service du moteur
+    season: recommissioning
+    instructions: Ouvrir la vanne d'eau de mer, vérifier les niveaux, les colliers et l'absence de fuite, contrôler la sortie d'eau à l'échappement au premier démarrage.
+
+engines:
+  - &d1_short
+    slug: volvo-penta-d1-13
+    brand: Volvo Penta
+    model_ref: D1-13
+    propulsion: inboard
+    power_hp: 12
+    oil_capacity_liters: 1.9
+    source: Manuel d'utilisation Volvo Penta D1-13, D1-20, D1-30, D2-40 (vidange, filtres, capacité d'huile). Autres opérations selon la pratique courante, à vérifier sur votre manuel.
+    plans: &d1_short_plans
+      - key: oil_and_filter
+        title: Vidange huile moteur et filtre à huile
+        interval_hours: 200
+        interval_months: 12
+        instructions: Moteur chaud, aspirer l'huile par la jauge, remplacer le filtre (joint huilé), remplir et contrôler le niveau. Première vidange après 20 à 50 h.
+        parts:
+          - { name: Huile moteur 15W-40 VDS-3, unit: liter, quantity: oil_capacity_liters }
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - key: fuel_filter
+        title: Remplacement du filtre à gasoil
+        interval_hours: 200
+        interval_months: 12
+        instructions: Remplacer le filtre fin, puis purger le circuit d'alimentation avant de démarrer.
+        parts:
+          - { name: "Filtre à gasoil %{model}", unit: piece, quantity: 1 }
+      - *volvo_impeller
+      - *volvo_belt
+      - *volvo_coolant
+      - *volvo_wintering
+      - *volvo_recommissioning
+
+  - <<: *d1_short
+    slug: volvo-penta-d1-20
+    model_ref: D1-20
+    power_hp: 18
+    oil_capacity_liters: 2.8
+
+  - &d1_long
+    <<: *d1_short
+    slug: volvo-penta-d1-30
+    model_ref: D1-30
+    power_hp: 27
+    oil_capacity_liters: 3.5
+    plans:
+      - key: oil_and_filter
+        title: Vidange huile moteur et filtre à huile
+        interval_hours: 500
+        interval_months: 12
+        instructions: Moteur chaud, aspirer l'huile par la jauge, remplacer le filtre (joint huilé), remplir et contrôler le niveau. Première vidange après 20 à 50 h.
+        parts:
+          - { name: Huile moteur 15W-40 VDS-3, unit: liter, quantity: oil_capacity_liters }
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - key: fuel_filter
+        title: Remplacement du filtre à gasoil
+        interval_hours: 500
+        interval_months: 12
+        instructions: Remplacer le filtre fin, puis purger le circuit d'alimentation avant de démarrer.
+        parts:
+          - { name: "Filtre à gasoil %{model}", unit: piece, quantity: 1 }
+      - *volvo_impeller
+      - *volvo_belt
+      - *volvo_coolant
+      - *volvo_wintering
+      - *volvo_recommissioning
+
+  - <<: *d1_long
+    slug: volvo-penta-d2-40
+    model_ref: D2-40
+    power_hp: 38
+    oil_capacity_liters: 6.5
+
+  - slug: volvo-penta-md2020
+    brand: Volvo Penta
+    model_ref: MD2020
+    propulsion: inboard
+    power_hp: 18
+    source: Intervalles usuels de la série MD2000 (vidange et filtres 100 h ou 12 mois). Capacité d'huile non renseignée, à vérifier sur votre manuel.
+    plans:
+      - key: oil_and_filter
+        title: Vidange huile moteur et filtre à huile
+        interval_hours: 100
+        interval_months: 12
+        instructions: Moteur chaud, aspirer l'huile par la jauge, remplacer le filtre, remplir au niveau indiqué par la jauge.
+        parts:
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - key: fuel_filter
+        title: Remplacement du filtre à gasoil
+        interval_hours: 100
+        interval_months: 12
+        instructions: Remplacer le filtre fin, puis purger le circuit d'alimentation avant de démarrer.
+        parts:
+          - { name: "Filtre à gasoil %{model}", unit: piece, quantity: 1 }
+      - key: zinc_anode
+        title: Contrôle de l'anode du moteur
+        interval_months: 12
+        instructions: Remplacer l'anode du bloc quand elle est rongée de moitié.
+        parts:
+          - { name: "Anode de moteur %{model}", unit: piece, quantity: 1 }
+      - *volvo_impeller
+      - *volvo_belt
+      - *volvo_coolant
+      - *volvo_wintering
+      - *volvo_recommissioning

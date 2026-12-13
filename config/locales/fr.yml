@@ -87,6 +87,8 @@ fr:
         side: "Position à bord"
         category: "Catégorie"
         documents: "Documents"
+        catalog_engine_model: "Modèle du catalogue"
+        catalog_engine_model_id: "Moteur du catalogue"
       equipment/category:
         propulsion: "Propulsion"
         standing_rigging: "Gréement dormant"
@@ -442,6 +444,16 @@ fr:
       destroy:
         success: "Mouvement supprimé, stock corrigé."
 
+  engine_models:
+    power: "%{value}\u00A0ch"
+    propulsion:
+      inboard: "in-bord"
+      outboard: "hors-bord"
+
+  equipment:
+    engine_fitting:
+      default_name: "Moteur"
+
   boats:
     show:
       schedule: "Entretien"
@@ -470,6 +482,9 @@ fr:
         one: "1 moteur"
         other: "%{count} moteurs"
       engine_count_hint: "Avec deux moteurs, les éléments marqués « par moteur » sont créés à bâbord et à tribord."
+      engine_model: "Moteur du catalogue"
+      no_engine_model: "Je le choisirai plus tard"
+      engine_model_hint: "Le plan d'entretien du constructeur (vidanges, filtres, turbine…) est copié sur chaque moteur, et ses pièces dans votre stock."
       check_all: "Tout cocher"
       uncheck_all: "Tout décocher"
       per_engine: "par moteur"
@@ -513,6 +528,11 @@ fr:
         no_history: "Aucune intervention sur cet équipement."
         all_history: "Voir tout l'historique"
         report_fault: "Signaler une panne"
+        plans_source: "Plans copiés du catalogue (%{name}). Source : %{source}"
+        engine_model: "Plan d'entretien constructeur"
+        choose_engine_model: "Choisir le moteur…"
+        engine_model_hint: "Copie les opérations du manuel (vidanges, filtres, turbine…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui et des heures relevées."
+        copy_plans: "Copier le plan constructeur"
       new:
         title: "Nouvel équipement"
       edit:
@@ -530,10 +550,15 @@ fr:
         no_category: "Aucune"
         category_hint: "Laissée vide, elle reprend celle de l'équipement parent."
         documents_hint: "Manuel, garantie, schéma : PDF ou photo, %{size} Mo au maximum par fichier."
+        no_engine_model: "Aucun (équipement libre)"
+        engine_model_hint: "Pour un moteur : marque, modèle, compteur d'heures et plan d'entretien du constructeur sont remplis pour vous, et ses pièces ajoutées au stock."
         submit_new: "Ajouter l'équipement"
         submit_edit: "Enregistrer"
       create:
         success: "%{name} ajouté."
+        success_with_plans:
+          one: "%{name} ajouté avec 1 opération d'entretien du constructeur."
+          other: "%{name} ajouté avec %{count} opérations d'entretien du constructeur."
       update:
         success: "Équipement enregistré."
       destroy:
@@ -541,6 +566,12 @@ fr:
       documents:
         destroy:
           success: "Document retiré : %{name}."
+      engine_fittings:
+        create:
+          success:
+            one: "Plan du %{name} copié : 1 opération d'entretien."
+            other: "Plan du %{name} copié : %{count} opérations d'entretien."
+          no_engine_model: "Choisissez un moteur du catalogue."
 
     maintenance_plans:
       new:

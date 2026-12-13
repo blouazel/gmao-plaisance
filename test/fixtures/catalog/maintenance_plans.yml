@@ -1,0 +1,31 @@
+ym_oil:
+  engine_model: yanmar_3ym30
+  key: oil
+  title: Vidange huile moteur
+  instructions: Moteur chaud, aspirer l'huile par la jauge.
+  interval_hours: 150
+  interval_months: 12
+  position: 0
+
+ym_oil_filter:
+  engine_model: yanmar_3ym30
+  key: oil_filter
+  title: Remplacement du filtre à huile
+  interval_hours: 250
+  interval_months: 12
+  position: 1
+
+ym_wintering:
+  engine_model: yanmar_3ym30
+  key: wintering
+  title: Hivernage du moteur
+  season: wintering
+  position: 2
+
+d2_oil:
+  engine_model: volvo_d2_40
+  key: oil_and_filter
+  title: Vidange huile moteur et filtre à huile
+  interval_hours: 500
+  interval_months: 12
+  position: 0
