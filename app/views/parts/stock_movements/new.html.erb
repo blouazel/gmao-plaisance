@@ -1,0 +1,33 @@
+<% content_for :title, t(".title.#{@movement.kind}") %>
+
+<div class="page-head">
+  <h1><%= t(".title.#{@movement.kind}") %></h1>
+  <p class="muted"><%= @part.name %> · <%= t(".on_hand", quantity: part_quantity(@part.quantity_on_hand, @part.unit)) %></p>
+</div>
+
+<div class="card">
+  <%= form_with model: [ @part, @movement ], class: "form" do |form| %>
+    <%= render "shared/form_errors", record: @movement %>
+    <%= form.hidden_field :kind %>
+
+    <div class="field">
+      <% if @movement.adjustment? %>
+        <%= form.label :counted_quantity, t(".counted", unit: Part.human_attribute_name("unit.#{@part.unit}").downcase) %>
+        <%= form.number_field :counted_quantity, required: true, min: 0, step: 0.01, inputmode: "decimal", class: "input--data", autofocus: true,
+              aria: { describedby: "quantity-hint" } %>
+        <small class="field__hint" id="quantity-hint"><%= t(".counted_hint") %></small>
+      <% else %>
+        <%= form.label :quantity, t(".bought", unit: Part.human_attribute_name("unit.#{@part.unit}").downcase) %>
+        <%= form.number_field :quantity, required: true, min: 0.01, step: 0.01, inputmode: "decimal", class: "input--data", autofocus: true %>
+      <% end %>
+    </div>
+    <div class="field">
+      <%= form.label :occurred_on %>
+      <%= form.date_field :occurred_on, required: true, max: Current.user.today %>
+    </div>
+
+    <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".submit.#{@movement.kind}")) %>
+  <% end %>
+</div>
+
+<p class="links"><%= link_to t("app.cancel"), part_path(@part) %></p>

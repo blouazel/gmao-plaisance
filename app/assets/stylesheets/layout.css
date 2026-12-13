@@ -320,3 +320,19 @@ a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 }
 .outfit-tree__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .outfit-tree__toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* Stock de pièces */
+.group-head { margin: var(--space-4) 0 var(--space-2); font: var(--text-label); color: var(--ink-muted); }
+.group-head:first-of-type { margin-top: 0; }
+.gb-task__note { margin-top: var(--space-1); color: var(--ink); }
+.stock-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.stock-card__label { font: var(--text-label); color: var(--ink-muted); }
+.stock-card .stock-card__value { margin: var(--space-2) 0; font: var(--text-data-lg); }
+.parts__row label { display: block; font: var(--text-body); }
+.parts__name { flex: 1; min-width: 0; }
+.parts__row .muted.small { display: block; }
+.parts__quantity { flex: 0 0 7.5rem; }
+.parts__quantity input { width: 100%; }
+.parts + .parts-extra, .parts + .parts + .parts-extra { margin-top: var(--space-3); }
+.parts-extra .field:first-child { flex: 1 1 auto; }
+.parts-extra__quantity { flex: 0 0 7.5rem; }

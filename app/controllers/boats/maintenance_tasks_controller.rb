@@ -14,7 +14,7 @@ class Boats::MaintenanceTasksController < ApplicationController
   end
 
   def show
-    @task = @boat.maintenance_tasks.includes(:equipment, :intervention, maintenance_plan: :plan_parts).find(params[:id])
+    @task = @boat.maintenance_tasks.includes(:equipment, :intervention, maintenance_plan: { plan_parts: :part }).find(params[:id])
   end
 
   def new

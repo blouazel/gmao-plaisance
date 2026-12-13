@@ -1,11 +1,9 @@
 oil_filter:
   maintenance_plan: oil_change
-  name: Filtre à huile
+  part: oil_filter
   quantity: 1
-  unit: piece
 
 oil:
   maintenance_plan: oil_change
-  name: Huile 15W40
+  part: oil
   quantity: 5.5
-  unit: liter

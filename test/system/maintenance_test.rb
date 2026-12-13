@@ -23,16 +23,22 @@ class MaintenanceTest < ApplicationSystemTestCase
     assert_text "Plan « Vidange tribord » créé."
     assert_selector ".gb-task .gb-pill--danger", text: "En retard"
 
-    fill_in "Pièce", with: "Filtre à huile"
+    select "Filtre à huile (2 pièces)", from: "Pièce"
+    assert_no_field "Nom de la nouvelle pièce"
     fill_in "Quantité", with: "1"
     click_on "Ajouter la pièce"
     assert_text "Pièce ajoutée : Filtre à huile."
+
+    fill_in "Nom de la nouvelle pièce", with: "Joint de bouchon"
+    fill_in "Quantité", with: "1"
+    click_on "Ajouter la pièce"
+    assert_text "Pièce ajoutée : Joint de bouchon."
 
     visit root_path
     within("#overdue") { click_on "Vidange tribord" }
     click_on "Marquer comme fait"
     assert_field "Opération", with: "Vidange tribord" # proposed from the task, can be changed
-    assert_text "Filtre à huile"
+    assert_field "Filtre à huile", with: "1"
     fill_in "Heures relevées", with: "1185"
     click_on "Enregistrer l'intervention"
 

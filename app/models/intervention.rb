@@ -14,10 +14,14 @@ class Intervention < ApplicationRecord
   belongs_to :equipment
   belongs_to :maintenance_task, optional: true
   has_one :hour_meter_reading, dependent: :destroy
+  # Parts used, taken out of the stock. Destroyed with the intervention, they go back in.
+  has_many :stock_movements, -> { order(:id) }, dependent: :destroy, inverse_of: :intervention
   has_many_attached :photos
   has_many_attached :invoices
 
   enum :performed_by, { owner: 0, professional: 1 }, default: :owner, validate: true
+
+  accepts_nested_attributes_for :stock_movements, reject_if: ->(attributes) { StockMovement.blank_consumption?(attributes) }
 
   money_attribute :labor_cost
   attachment_rules :photos, content_types: IMAGES, max_count: MAX_FILES
@@ -42,8 +46,10 @@ class Intervention < ApplicationRecord
   validate :task_is_open, on: :create
   validate :performed_on_not_in_future
   validate :hours_fit_the_meter
+  validate :one_row_per_part
 
   after_save :sync_hour_meter_reading, if: -> { saved_change_to_hours? || saved_change_to_performed_on? || saved_change_to_equipment_id? }
+  after_update :date_stock_movements, if: :saved_change_to_performed_on?
   after_update :reschedule_next_task, if: -> { saved_change_to_hours? || saved_change_to_performed_on? }
 
   # Labor cost per year, most recent first: { 2026 => 32000, 2025 => 0 }.
@@ -54,6 +60,29 @@ class Intervention < ApplicationRecord
   end
 
   def closes_task? = maintenance_task_id.present?
+
+  # Rows of the parts +task+'s plan expects, proposed as used ("pré-remplies
+  # depuis le plan, modifiables"): what was entered for that task, else the
+  # plan's quantity.
+  def planned_consumptions(task)
+    plan = task.maintenance_plan or return []
+    plan.plan_parts.includes(:part).map do |plan_part|
+      entered = stock_movements.find { |movement| movement.part_id == plan_part.part_id } if maintenance_task_id == task.id
+      entered || StockMovement.new(part: plan_part.part, used_quantity: plan_part.quantity)
+    end
+  end
+
+  # The row for a part used outside the plan of +task+: the one entered, or a blank one.
+  def extra_consumption(task = nil)
+    planned = task&.maintenance_plan&.plan_parts&.map(&:part_id).to_a
+    stock_movements.find { |movement| movement.new_record? && planned.exclude?(movement.part_id) } || StockMovement.new
+  end
+
+  # Cost of the parts used, at their current unit price. Nil when no part used has a price.
+  def parts_cost_cents
+    priced = stock_movements.select { |movement| movement.part.unit_price_cents }
+    priced.sum { |movement| (movement.used_quantity * movement.part.unit_price_cents).round } if priced.any?
+  end
 
   # The reading these hours make on the meter, built or corrected in memory:
   # the one already linked to this intervention, or the same reading taken
@@ -113,6 +142,11 @@ class Intervention < ApplicationRecord
       reading.errors.where(:hours).each { |error| errors.import(error, attribute: :hours) }
     end
 
+    def one_row_per_part
+      kept = stock_movements.reject(&:marked_for_destruction?)
+      errors.add(:stock_movements, :duplicate_part) if kept.map(&:part_id).uniq.size < kept.size
+    end
+
     # The meter follows the intervention: its reading is created, corrected,
     # moved to another equipment or removed with the hours.
     def sync_hour_meter_reading
@@ -123,6 +157,10 @@ class Intervention < ApplicationRecord
         hour_meter_reading&.destroy!
         self.hour_meter_reading = nil
       end
+    end
+
+    def date_stock_movements
+      stock_movements.update_all(occurred_on: performed_on, updated_at: Time.current)
     end
 
     # A corrected date or hours move the plan's next task, if it is still

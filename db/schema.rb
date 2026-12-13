@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_180100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
     t.date "recommissioning_on", default: "2000-04-01", null: false
     t.bigint "catalog_boat_model_id"
     t.index ["catalog_boat_model_id"], name: "index_boats_on_catalog_boat_model_id"
+    t.index ["user_id", "id"], name: "index_boats_on_user_id_and_id", unique: true
     t.index ["user_id"], name: "index_boats_on_user_id"
     t.check_constraint "kind = ANY (ARRAY[0, 1])", name: "boats_kind_known"
     t.check_constraint "length_m > 0::numeric", name: "boats_length_m_positive"
@@ -194,16 +195,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
     t.check_constraint "state = ANY (ARRAY[0, 1, 2])", name: "maintenance_tasks_state_known"
   end
 
-  create_table "plan_parts", force: :cascade do |t|
-    t.bigint "maintenance_plan_id", null: false
+  create_table "parts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "boat_id"
     t.string "name", null: false
-    t.decimal "quantity", precision: 10, scale: 2, null: false
+    t.string "reference"
     t.integer "unit", default: 0, null: false
+    t.integer "unit_price_cents"
+    t.string "location"
+    t.decimal "quantity_on_hand", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "reorder_threshold", precision: 10, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["maintenance_plan_id"], name: "index_plan_parts_on_maintenance_plan_id"
+    t.index "user_id, COALESCE(boat_id, (0)::bigint), lower((name)::text)", name: "index_parts_unique_name", unique: true
+    t.index ["boat_id"], name: "index_parts_on_boat_id"
+    t.check_constraint "reorder_threshold >= 0::numeric", name: "parts_reorder_threshold_positive"
+    t.check_constraint "unit = ANY (ARRAY[0, 1])", name: "parts_unit_known"
+    t.check_constraint "unit_price_cents >= 0", name: "parts_unit_price_positive"
+  end
+
+  create_table "plan_parts", force: :cascade do |t|
+    t.bigint "maintenance_plan_id", null: false
+    t.decimal "quantity", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "part_id", null: false
+    t.index ["maintenance_plan_id", "part_id"], name: "index_plan_parts_on_maintenance_plan_id_and_part_id", unique: true
     t.check_constraint "quantity > 0::numeric", name: "plan_parts_quantity_positive"
-    t.check_constraint "unit = ANY (ARRAY[0, 1])", name: "plan_parts_unit_known"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -213,6 +231,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "stock_movements", force: :cascade do |t|
+    t.bigint "part_id", null: false
+    t.bigint "intervention_id"
+    t.integer "kind", null: false
+    t.decimal "quantity", precision: 10, scale: 2, null: false
+    t.date "occurred_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["intervention_id", "part_id"], name: "index_stock_movements_one_per_part_and_intervention", unique: true, where: "(intervention_id IS NOT NULL)"
+    t.index ["intervention_id"], name: "index_stock_movements_on_intervention_id"
+    t.index ["part_id"], name: "index_stock_movements_on_part_id"
+    t.check_constraint "(kind = 1) = (intervention_id IS NOT NULL)", name: "stock_movements_consumption_has_intervention"
+    t.check_constraint "kind <> 0 OR quantity > 0::numeric", name: "stock_movements_purchase_adds"
+    t.check_constraint "kind <> 1 OR quantity < 0::numeric", name: "stock_movements_consumption_removes"
+    t.check_constraint "kind = ANY (ARRAY[0, 1, 2])", name: "stock_movements_kind_known"
+    t.check_constraint "quantity <> 0::numeric", name: "stock_movements_quantity_not_zero"
   end
 
   create_table "users", force: :cascade do |t|
@@ -246,6 +282,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
   add_foreign_key "maintenance_tasks", "boats"
   add_foreign_key "maintenance_tasks", "equipment", column: ["boat_id", "equipment_id"], primary_key: ["boat_id", "id"], name: "fk_maintenance_tasks_equipment_same_boat", on_delete: :cascade
   add_foreign_key "maintenance_tasks", "maintenance_plans", column: ["equipment_id", "maintenance_plan_id"], primary_key: ["equipment_id", "id"], name: "fk_maintenance_tasks_plan_same_equipment", on_delete: :cascade
+  add_foreign_key "parts", "boats", column: ["user_id", "boat_id"], primary_key: ["user_id", "id"], name: "fk_parts_boat_same_user", on_delete: :cascade
+  add_foreign_key "parts", "users"
   add_foreign_key "plan_parts", "maintenance_plans"
+  add_foreign_key "plan_parts", "parts"
   add_foreign_key "sessions", "users"
+  add_foreign_key "stock_movements", "interventions", on_delete: :cascade
+  add_foreign_key "stock_movements", "parts"
 end

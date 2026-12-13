@@ -1,0 +1,16 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+
+<div class="card">
+  <%= render "form", part: @part %>
+</div>
+
+<section class="section danger-zone" aria-labelledby="danger-zone">
+  <h2 id="danger-zone"><%= t(".danger_zone") %></h2>
+  <p class="muted small"><%= t(".destroy_hint") %></p>
+  <%= button_to t(".destroy"), part_path(@part), method: :delete, class: "gb-btn gb-btn--secondary",
+        form: { data: { turbo_confirm: t(".destroy_confirm", name: @part.name) } } %>
+</section>
+
+<p class="links"><%= link_to t("app.cancel"), part_path(@part) %></p>

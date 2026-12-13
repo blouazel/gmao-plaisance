@@ -1,0 +1,15 @@
+<%# Une pièce utilisée : son nom, son stock, la quantité sortie (vide ou 0 : rien). %>
+<%= form.fields_for :stock_movements, movement, child_index: index, include_id: false do |fields| %>
+  <li class="parts__row">
+    <%= fields.hidden_field :id if movement.persisted? %>
+    <%= fields.hidden_field :part_id %>
+    <span class="parts__name">
+      <%= fields.label :used_quantity, movement.part.name %>
+      <span class="muted small"><%= t("boats.maintenance_plans.show.in_stock", quantity: part_quantity(movement.part.quantity_on_hand, movement.part.unit)) %></span>
+    </span>
+    <span class="input-unit parts__quantity">
+      <%= fields.number_field :used_quantity, value: quantity_field_value(movement.used_quantity), min: 0, step: 0.01, inputmode: "decimal", class: "input--data" %>
+      <span aria-hidden="true"><%= t("parts.unit_short.#{movement.part.unit}") %></span>
+    </span>
+  </li>
+<% end %>

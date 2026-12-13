@@ -1,0 +1,93 @@
+<% content_for :title, @part.name %>
+
+<div class="page-head">
+  <h1><%= @part.name %></h1>
+  <p class="muted"><%= part_scope(@part) %></p>
+</div>
+
+<section class="section" aria-labelledby="stock-title">
+  <h2 id="stock-title" class="visually-hidden"><%= t(".stock") %></h2>
+  <div class="card stock-card">
+    <div class="stock-card__top">
+      <span class="stock-card__label"><%= Part.human_attribute_name(:quantity_on_hand) %></span>
+      <%= render Gb::PartRowComponent.pill_for(@part) %>
+    </div>
+    <p class="stock-card__value data"><%= part_quantity(@part.quantity_on_hand, @part.unit) %></p>
+    <% if @part.reorder_threshold %>
+      <p class="muted small"><%= t(".threshold", quantity: part_quantity(@part.reorder_threshold, @part.unit)) %></p>
+    <% end %>
+    <% if @shopping_entry&.shortfall&.positive? %>
+      <p class="small"><%= shopping_note(@shopping_entry) %></p>
+    <% end %>
+    <div class="actions">
+      <%= render Gb::ButtonComponent.new(href: new_part_stock_movement_path(@part, kind: :purchase)).with_content(t(".purchase")) %>
+      <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_part_stock_movement_path(@part, kind: :adjustment)).with_content(t(".count")) %>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="details-title">
+  <h2 id="details-title"><%= t(".details") %></h2>
+  <dl class="card details">
+    <div><dt><%= Part.human_attribute_name(:unit) %></dt><dd><%= Part.human_attribute_name("unit.#{@part.unit}") %></dd></div>
+    <% if @part.reference %>
+      <div><dt><%= Part.human_attribute_name(:reference) %></dt><dd class="data"><%= @part.reference %></dd></div>
+    <% end %>
+    <% if @part.location %>
+      <div><dt><%= Part.human_attribute_name(:location) %></dt><dd><%= @part.location %></dd></div>
+    <% end %>
+    <% if @part.unit_price_cents %>
+      <div><dt><%= Part.human_attribute_name(:unit_price) %></dt><dd class="data"><%= format_money(@part.unit_price_cents) %></dd></div>
+    <% end %>
+  </dl>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_part_path(@part)).with_content(t(".edit")) %>
+  </div>
+</section>
+
+<% if @plan_parts.any? %>
+  <section class="section" aria-labelledby="plans-title">
+    <h2 id="plans-title"><%= t(".plans") %></h2>
+    <ul class="card card--flush parts" role="list">
+      <% @plan_parts.each do |plan_part| %>
+        <% plan = plan_part.maintenance_plan %>
+        <li class="parts__row">
+          <span>
+            <%= link_to plan.title, boat_equipment_maintenance_plan_path(plan.equipment.boat, plan.equipment, plan) %>
+            <span class="muted small"><%= [ plan.equipment.boat.name, plan.equipment.display_name ].join(" · ") %></span>
+          </span>
+          <span class="data"><%= plan_part_quantity(plan_part) %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<section class="section" aria-labelledby="movements-title">
+  <h2 id="movements-title"><%= t(".movements") %></h2>
+  <% if @movements.any? %>
+    <ul class="card card--flush parts" role="list">
+      <% @movements.each do |movement| %>
+        <li class="parts__row">
+          <span>
+            <span class="movement__kind"><%= movement_label(movement) %></span>
+            <span class="muted small"><%= l(movement.occurred_on, format: :long) %></span>
+          </span>
+          <span class="data"><%= movement_quantity(movement) %></span>
+          <% unless movement.consumption? %>
+            <%= button_to part_stock_movement_path(@part, movement), method: :delete,
+                  class: "gb-btn gb-btn--secondary gb-btn--icon",
+                  form: { data: { turbo_confirm: t(".destroy_movement_confirm") } },
+                  title: t(".destroy_movement"), aria: { label: t(".destroy_movement") } do %>
+              <%= render "shared/icon_trash" %>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted"><%= t(".no_movements") %></p>
+  <% end %>
+</section>
+
+<p class="links"><%= link_to t(".all_parts"), parts_path %></p>

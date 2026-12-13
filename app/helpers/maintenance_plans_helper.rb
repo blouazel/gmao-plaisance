@@ -10,9 +10,8 @@ module MaintenancePlansHelper
   end
 
   # "1 pièce", "5,5 L"
-  def plan_part_quantity(part)
-    quantity = number_with_precision(part.quantity, precision: 2, strip_insignificant_zeros: true)
-    t("plan_parts.units.#{part.unit}", count: part.quantity.to_f == 1 ? 1 : 2, quantity: quantity)
+  def plan_part_quantity(plan_part)
+    part_quantity(plan_part.quantity, plan_part.unit)
   end
 
   # "20 novembre 2025 à 1 000 h": what the task is counted from.

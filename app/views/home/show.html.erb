@@ -35,6 +35,23 @@
     </section>
   <% end %>
 
+  <section class="section" aria-labelledby="stock-title">
+    <h2 id="stock-title"><%= t(".stock") %></h2>
+    <% if @shopping_list.any? %>
+      <ul class="task-list" role="list">
+        <% @shopping_list.first(HomeController::SHOPPING_PREVIEW).each do |entry| %>
+          <li><%= render Gb::PartRowComponent.new(part: entry.part, note: shopping_note(entry)) %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted"><%= t(Current.user.parts.exists? ? ".stock_ok" : ".stock_empty") %></p>
+    <% end %>
+    <div class="actions">
+      <%= render Gb::ButtonComponent.new(variant: :secondary, href: parts_path(boat_id: @boat&.id, anchor: ("to-buy" if @shopping_list.any?))).with_content(
+            @shopping_list.size > HomeController::SHOPPING_PREVIEW ? t(".to_buy_all", count: @shopping_list.size) : t(".open_stock")) %>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="fleet-title">
     <h2 id="fleet-title"><%= t(".fleet") %></h2>
     <ul class="boat-list" role="list">

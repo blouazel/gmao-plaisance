@@ -49,7 +49,51 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='intervention[hours]'][value='1248'][required]"
     assert_select "input[name='intervention[title]'][value='Vidange huile moteur']"
     assert_select "option[value='#{@task.id}'][data-title='Vidange huile moteur']"
+    assert_select "ul.parts[data-conditional-when='#{@task.id}'] .parts__row", 2
+    assert_select "ul.parts[data-conditional-when='#{@task.id}'] input[name$='[used_quantity]'][value='5.5']"
+    assert_select "select[name='intervention[stock_movements_attributes][0][part_id]'] optgroup[label='Alizé'] option", 1
+  end
+
+  test "create from a task takes the parts used out of the stock" do
+    post boat_interventions_path(@boat), params: { intervention: {
+      maintenance_task_id: @task.id, title: "Vidange huile moteur", performed_on: "2026-12-10", hours: "1250", performed_by: "owner",
+      stock_movements_attributes: {
+        "0" => { part_id: parts(:impeller).id, used_quantity: "1" },
+        "1" => { part_id: parts(:oil_filter).id, used_quantity: "1" },
+        "2" => { part_id: parts(:oil).id, used_quantity: "" }
+      }
+    } }
+
+    intervention = @task.reload.intervention
+    assert_redirected_to boat_intervention_path(@boat, intervention)
+    assert_equal [ parts(:impeller), parts(:oil_filter) ], intervention.stock_movements.map(&:part).sort_by(&:name).reverse
+    assert_equal [ 0, 1, 3 ], [ parts(:impeller), parts(:oil_filter), parts(:oil) ].map { |part| part.reload.quantity_on_hand }
+
+    follow_redirect!
+    assert_select "h2", "Pièces utilisées"
     assert_select ".parts__row", 2
+  end
+
+  test "a part of another account cannot be used" do
+    assert_no_difference -> { StockMovement.count } do
+      post boat_interventions_path(@boat), params: { intervention: {
+        equipment_id: equipment(:rigging).id, title: "Test", performed_on: "2026-12-10",
+        stock_movements_attributes: { "0" => { part_id: parts(:mistral_oil).id, used_quantity: "1" } }
+      } }
+    end
+    assert_response :unprocessable_entity
+    assert_equal 10, parts(:mistral_oil).reload.quantity_on_hand
+  end
+
+  test "edit lists the parts used, a quantity emptied gives the part back" do
+    intervention = interventions(:oil_change_last_year)
+    get edit_boat_intervention_path(@boat, intervention)
+    assert_select ".parts__row", 2
+
+    patch boat_intervention_path(@boat, intervention), params: { intervention: {
+      stock_movements_attributes: { "1" => { id: stock_movements(:oil_filter_used).id, part_id: parts(:oil_filter).id, used_quantity: "" } }
+    } }
+    assert_equal 3, parts(:oil_filter).reload.quantity_on_hand
   end
 
   test "create a free intervention with photos and an invoice" do

@@ -85,7 +85,7 @@ class Boats::InterventionsController < ApplicationController
     # equipment_id is checked against this boat's equipment: an id from another boat is a 404.
     def permitted_params
       attributes = params.expect(intervention: [ :equipment_id, :title, :performed_on, :hours, :performed_by, :provider_name,
-        :labor_cost, :notes, photos: [], invoices: [] ])
+        :labor_cost, :notes, photos: [], invoices: [], stock_movements_attributes: [ [ :id, :part_id, :used_quantity ] ] ])
       attributes[:equipment_id] = @boat.equipment.find(attributes[:equipment_id]).id if attributes[:equipment_id].present?
       attributes
     end

@@ -72,6 +72,7 @@
 
 <p class="links">
   <%= link_to t("app.back"), root_path %>
+  <%= link_to t(".parts"), parts_path(boat_id: @boat.id) %>
   <%= link_to t(".edit"), edit_boat_path(@boat) %>
 </p>
 

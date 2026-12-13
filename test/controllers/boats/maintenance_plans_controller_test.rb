@@ -48,7 +48,7 @@ class Boats::MaintenancePlansControllerTest < ActionDispatch::IntegrationTest
     assert_select ".details dd", "tous les 12 mois ou 200 h"
     assert_select ".gb-task .gb-pill--danger", "En retard · 22 j"
     assert_select ".parts__row", 2
-    assert_select ".parts__row", text: /Huile 15W40[[:space:]]*5,5[[:space:]]L/
+    assert_select ".parts__row", text: /Huile 15W40[[:space:]]*en stock : 3[[:space:]]L[[:space:]]*5,5[[:space:]]L/
   end
 
   test "update reschedules the open task" do

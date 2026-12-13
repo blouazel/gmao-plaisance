@@ -1,0 +1,51 @@
+<% content_for :title, t(".title") %>
+
+<div class="page-head">
+  <h1><%= t(".title") %></h1>
+  <p class="muted"><%= t(".intro") %></p>
+</div>
+
+<% if @boats.size > 1 && @parts.any? || @boat %>
+  <%= form_with url: parts_path, method: :get, class: "filters", role: "search", aria: { label: t(".filter") } do |form| %>
+    <div class="field">
+      <%= form.label :boat_id, t(".boat") %>
+      <%= form.select :boat_id, @boats.map { |boat| [ boat.name, boat.id ] }, selected: @boat&.id, include_blank: t(".all_boats") %>
+    </div>
+    <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t("maintenance_tasks.filters.submit")) %>
+  <% end %>
+<% end %>
+
+<section class="section" id="to-buy" aria-labelledby="to-buy-title">
+  <h2 id="to-buy-title"><%= t(".to_buy") %></h2>
+  <% if @shopping_list.any? %>
+    <p class="muted small"><%= t(".to_buy_hint", count: Current.user.due_soon_days) %></p>
+    <ul class="task-list" role="list">
+      <% @shopping_list.each do |entry| %>
+        <li><%= render Gb::PartRowComponent.new(part: entry.part, note: shopping_note(entry)) %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted"><%= t(".nothing_to_buy") %></p>
+  <% end %>
+</section>
+
+<section class="section" id="all" aria-labelledby="all-title">
+  <h2 id="all-title"><%= t(".all") %></h2>
+  <% if @parts.any? %>
+    <% @parts.group_by(&:boat).sort_by { |boat, _| boat ? [ 1, boat.name ] : [ 0, "" ] }.each do |boat, parts| %>
+      <h3 class="group-head"><%= boat ? boat.name : t("parts.common_stock") %></h3>
+      <ul class="task-list" role="list">
+        <% parts.each do |part| %>
+          <li><%= render Gb::PartRowComponent.new(part: part, show_scope: false) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <div class="card"><p class="muted"><%= t(".empty") %></p></div>
+  <% end %>
+  <div class="actions">
+    <%= render Gb::ButtonComponent.new(href: new_part_path(boat_id: @boat&.id)).with_content(t(".new_part")) %>
+  </div>
+</section>
+
+<p class="links"><%= link_to t("app.back"), root_path %></p>
