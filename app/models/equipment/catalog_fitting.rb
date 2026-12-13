@@ -1,5 +1,5 @@
-# Saves an engine and, when a catalog engine model is chosen, copies the
-# manufacturer's maintenance plans and their parts, in a single transaction.
+# Saves an equipment and, when a product of the catalog (engine,
+# propeller) is chosen, copies the manufacturer's maintenance plans and their parts, in a single transaction.
 # The copies are the owner's own: they keep only a catalog_*_id to trace
 # their origin, and the plans can be changed freely afterwards.
 #
@@ -12,28 +12,28 @@
 # ("100 h or each season" becomes "each season"); a plan in hours alone is
 # left out. The owner turns the hour meter on to get the hours too.
 #
-# The plans count from the engine's installation, or from today and its
+# The plans count from the equipment's installation, or from today and its
 # current hours when it already has readings: nothing is known of the
 # services done before.
 #
-#   Equipment::EngineFitting.new(equipment, engine_model_id: 3).save # => true
-class Equipment::EngineFitting
-  attr_reader :equipment, :engine_model
+#   Equipment::CatalogFitting.new(equipment, product_id: 3).save # => true
+class Equipment::CatalogFitting
+  attr_reader :equipment, :product
 
   delegate :errors, to: :equipment
 
-  def initialize(equipment, engine_model_id: nil)
+  def initialize(equipment, product_id: nil)
     @equipment = equipment
-    @engine_model = Catalog::EngineModel.find_by(id: engine_model_id) if engine_model_id.present?
+    @product = Catalog::Product.find_by(id: product_id) if product_id.present?
   end
 
   def save
-    assign_engine if engine_model
+    assign_product if product
     return false if equipment.invalid?
 
     ApplicationRecord.transaction do
       equipment.save!
-      copy_plans if engine_model
+      copy_plans if product
     end
     true
   end
@@ -45,16 +45,16 @@ class Equipment::EngineFitting
   private
     def boat = equipment.boat
 
-    def assign_engine
+    def assign_product
       equipment.assign_attributes(
-        catalog_engine_model: engine_model, brand: engine_model.brand, model_ref: engine_model.model_ref
+        catalog_product: product, brand: product.brand, model_ref: product.model_ref
       )
-      equipment.name = I18n.t("equipment.engine_fitting.default_name") if equipment.name.blank?
+      equipment.name = I18n.t("equipment.catalog_fitting.default_name.#{product.kind}") if equipment.name.blank?
     end
 
     def copy_plans
       copied = equipment.maintenance_plans.where.not(catalog_maintenance_plan_id: nil).pluck(:catalog_maintenance_plan_id)
-      engine_model.maintenance_plans.includes(:plan_parts).each do |template|
+      product.maintenance_plans.includes(:plan_parts).each do |template|
         copy_plan(template) unless copied.include?(template.id) || !copiable?(template)
       end
     end

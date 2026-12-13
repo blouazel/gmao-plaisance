@@ -1,14 +1,14 @@
 require "test_helper"
 
-class Equipment::EngineFittingTest < ActiveSupport::TestCase
+class Equipment::CatalogFittingTest < ActiveSupport::TestCase
   setup do
     travel_to Date.new(2026, 12, 13)
     @boat = boats(:alize)
     @user = users(:one)
   end
 
-  def fit(equipment, engine_model = catalog_engine_models(:yanmar_3ym30))
-    Equipment::EngineFitting.new(equipment, engine_model_id: engine_model&.id).tap { |fitting| assert fitting.save }
+  def fit(equipment, engine_model = catalog_products(:yanmar_3ym30))
+    Equipment::CatalogFitting.new(equipment, product_id: engine_model&.id).tap { |fitting| assert fitting.save }
   end
 
   def new_engine(**attributes)
@@ -22,7 +22,7 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
       fit(engine, nil)
     end
     assert engine.persisted?
-    assert_nil engine.catalog_engine_model
+    assert_nil engine.catalog_product
     assert_not engine.tracks_hours?
   end
 
@@ -31,7 +31,7 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
 
     assert_equal "Moteur", engine.name
     assert_equal [ "Yanmar", "3YM30" ], [ engine.brand, engine.model_ref ]
-    assert_equal catalog_engine_models(:yanmar_3ym30), engine.catalog_engine_model
+    assert_equal catalog_products(:yanmar_3ym30), engine.catalog_product
   end
 
   test "copies the manufacturer plans with their catalog link and opens their tasks" do
@@ -52,7 +52,7 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
   end
 
   test "without an hour meter, the plans keep their calendar or season, a plan in hours alone is left out" do
-    catalog_engine_models(:yanmar_3ym30).maintenance_plans.create!(key: "hours_only", title: "Contrôle des injecteurs", interval_hours: 1000)
+    catalog_products(:yanmar_3ym30).maintenance_plans.create!(key: "hours_only", title: "Contrôle des injecteurs", interval_hours: 1000)
     engine = fit(new_engine(installed_on: Date.new(2026, 5, 1))).equipment
 
     assert_not engine.tracks_hours?
@@ -118,7 +118,7 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
   end
 
   test "an invalid engine copies nothing" do
-    fitting = Equipment::EngineFitting.new(new_engine(name: "x" * 101), engine_model_id: catalog_engine_models(:yanmar_3ym30).id)
+    fitting = Equipment::CatalogFitting.new(new_engine(name: "x" * 101), product_id: catalog_products(:yanmar_3ym30).id)
 
     assert_no_difference -> { Equipment.count + MaintenancePlan.count + Part.count } do
       assert_not fitting.save
@@ -128,10 +128,18 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
   end
 
   test "an unknown engine model is ignored" do
-    fitting = Equipment::EngineFitting.new(new_engine, engine_model_id: -1)
+    fitting = Equipment::CatalogFitting.new(new_engine, product_id: -1)
 
-    assert_nil fitting.engine_model
+    assert_nil fitting.product
     assert fitting.save
     assert_empty fitting.equipment.maintenance_plans
+  end
+
+  test "an unnamed propeller is named after its kind" do
+    propeller = fit(@boat.equipment.new(name: ""), catalog_products(:max_prop_easy)).equipment
+
+    assert_equal "Hélice", propeller.name
+    assert_equal "Max-Prop Easy", propeller.make_and_model
+    assert_equal 1, propeller.maintenance_plans.count
   end
 end

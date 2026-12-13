@@ -1,7 +1,8 @@
 # Moteurs Nanni : plans d'entretien des manuels d'utilisation (format : voir 01_volvo_penta.yml).
+kind: engine
 position: 3
 
-engines:
+products:
   - &nanni
     slug: nanni-n3-30
     brand: Nanni

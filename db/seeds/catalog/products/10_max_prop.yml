@@ -1,0 +1,34 @@
+# Hélices Max-Prop : plan d'entretien de la notice Easy / Whisper & Boomerang (2, 3, 4 et 5 pales),
+# fournie par Briac (format : voir 01_volvo_penta.yml).
+kind: propeller
+position: 10
+
+products:
+  - &max_prop
+    slug: max-prop-easy
+    brand: Max-Prop
+    model_ref: Easy
+    source: Notice Max-Prop Easy / Whisper & Boomerang (graissage et anode au moins une fois par an).
+    plans:
+      - key: grease
+        title: Graissage de l'hélice
+        interval_months: 12
+        instructions: Au moins une fois par an, par les vis marquées « grease » du moyeu (2 ou 3 selon le modèle). Graisse au calcium qui reste fluide en eau froide, type Lubriplate 130AA. Le kit Max-Prop permet de graisser à flot.
+      - key: anode
+        title: Remplacement de l'anode d'hélice
+        interval_months: 12
+        instructions: Au moins une fois par an, même si son aspect est bon. Nettoyer les surfaces de contact, bien serrer les 3 vis. L'arbre doit aussi être protégé par une anode.
+        parts:
+          - { name: "Anode d'hélice %{model}", unit: piece, quantity: 1 }
+      - key: recommissioning
+        title: Contrôle de l'hélice avant la mise à l'eau
+        season: recommissioning
+        instructions: Arbre bloqué, les pales doivent passer facilement de marche avant en marche arrière à la main, se mettre en drapeau correctement (fig. 2 de la notice), l'hélice être graissée, l'hélice et l'arbre protégés par des anodes.
+
+  - <<: *max_prop
+    slug: max-prop-whisper
+    model_ref: Whisper
+
+  - <<: *max_prop
+    slug: max-prop-boomerang
+    model_ref: Boomerang

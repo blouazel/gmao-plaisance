@@ -11,14 +11,14 @@ class Boats::EquipmentController < ApplicationController
     @equipment = @boat.equipment.new(parent: parent_from_params)
   end
 
-  # With an engine of the catalog, its manufacturer plans are copied too.
+  # With a product of the catalog (engine, propeller), its manufacturer plans are copied too.
   def create
     @equipment = @boat.equipment.new(equipment_params)
-    fitting = Equipment::EngineFitting.new(@equipment, engine_model_id: params.dig(:equipment, :catalog_engine_model_id))
+    fitting = Equipment::CatalogFitting.new(@equipment, product_id: params.dig(:equipment, :catalog_product_id))
 
     if fitting.save
-      redirect_to fitting.engine_model ? boat_equipment_path(@boat, @equipment) : @boat,
-        notice: t(fitting.engine_model ? ".success_with_plans" : ".success", name: @equipment.display_name, count: @equipment.maintenance_plans.size)
+      redirect_to fitting.product ? boat_equipment_path(@boat, @equipment) : @boat,
+        notice: t(fitting.product ? ".success_with_plans" : ".success", name: @equipment.display_name, count: @equipment.maintenance_plans.size)
     else
       render :new, status: :unprocessable_entity
     end

@@ -3,6 +3,6 @@ namespace :catalog do
   task load: :environment do
     Catalog.load
     puts "Catalogue : #{Catalog::BoatModel.count} gabarits, #{Catalog::EquipmentModel.count} éléments, " \
-      "#{Catalog::EngineModel.count} moteurs, #{Catalog::MaintenancePlan.count} opérations d'entretien."
+      "#{Catalog::Product.engine.count} moteurs, #{Catalog::Product.propeller.count} hélices, #{Catalog::MaintenancePlan.count} opérations d'entretien."
   end
 end

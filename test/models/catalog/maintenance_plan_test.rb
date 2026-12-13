@@ -2,7 +2,7 @@ require "test_helper"
 
 class Catalog::MaintenancePlanTest < ActiveSupport::TestCase
   def plan(**attributes)
-    catalog_engine_models(:yanmar_3ym30).maintenance_plans.new(key: "x", title: "Contrôle", **attributes)
+    catalog_products(:yanmar_3ym30).maintenance_plans.new(key: "x", title: "Contrôle", **attributes)
   end
 
   test "needs months, hours or a season, and a season alone" do
