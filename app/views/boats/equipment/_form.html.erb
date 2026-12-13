@@ -23,24 +23,21 @@
        data-catalog-match-label-value="<%= t(".apply_catalog_plan", name: "%{name}") %>"
        data-catalog-match-hint-value="<%= t(".apply_catalog_plan_hint", count: "%{count}") %>">
     <div class="field-row">
-      <div class="field">
-        <%= form.label :brand %>
-        <%= form.text_field :brand, placeholder: "Yanmar", list: "catalog-brands", autocomplete: "off",
-              aria: { describedby: "brand-hint" }, data: { catalog_match_target: "brand", action: "input->catalog-match#update" } %>
-      </div>
-      <div class="field">
-        <%= form.label :model_ref %>
-        <%= form.text_field :model_ref, placeholder: "3YM30", list: "catalog-models", autocomplete: "off",
-              aria: { describedby: "brand-hint" }, data: { catalog_match_target: "model", action: "input->catalog-match#update" } %>
-      </div>
+      <% { brand: [ "brand", "Yanmar" ], model_ref: [ "model", "3YM30" ] }.each do |attribute, (target, placeholder)| %>
+        <div class="field">
+          <%= form.label attribute %>
+          <div class="autocomplete">
+            <%= form.text_field attribute, placeholder: placeholder, autocomplete: "off", autocorrect: "off", spellcheck: false,
+                  aria: { describedby: "brand-hint" },
+                  data: { catalog_match_target: target, action: "input->catalog-match#update keydown->catalog-match#accept" } %>
+            <div class="autocomplete__ghost" aria-hidden="true">
+              <span class="autocomplete__typed"></span><span class="autocomplete__rest" data-action="click->catalog-match#take"></span>
+            </div>
+          </div>
+        </div>
+      <% end %>
     </div>
     <small class="field__hint" id="brand-hint"><%= t(".brand_hint") %></small>
-    <datalist id="catalog-brands">
-      <% products.map { it[:brand] }.uniq.each do |brand| %><option value="<%= brand %>"></option><% end %>
-    </datalist>
-    <datalist id="catalog-models" data-catalog-match-target="models">
-      <% products.each do |product| %><option value="<%= product[:model] %>"></option><% end %>
-    </datalist>
     <% if equipment.catalog_product_id.nil? %>
       <div class="field field--check catalog-offer" data-catalog-match-target="offer" <%= "hidden" unless match %>>
         <%= check_box_tag "equipment[apply_catalog_plan]", "1", params.dig(:equipment, :apply_catalog_plan) != "0",
