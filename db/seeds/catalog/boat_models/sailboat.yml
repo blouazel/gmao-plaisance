@@ -129,7 +129,9 @@ equipment:
     children:
       - { key: mainsail, name: Grand-voile }
       - { key: genoa, name: Génois }
-      - { key: spinnaker, name: Spinnaker ou gennaker, preselected: false }
+      - { key: spinnaker, name: Spinnaker }
+      - { key: gennaker, name: Gennaker, preselected: false }
+      - { key: solent, name: Solent, preselected: false }
       - { key: storm_jib, name: Tourmentin, preselected: false }
 
   - key: hull_and_deck
