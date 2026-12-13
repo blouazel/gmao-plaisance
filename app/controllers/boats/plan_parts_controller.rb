@@ -15,7 +15,7 @@ class Boats::PlanPartsController < ApplicationController
   end
 
   def destroy
-    part = @plan.plan_parts.find(params[:id])
+    part = @plan.plan_parts.includes(:part).find(params[:id])
     part.destroy!
     redirect_to plan_path, notice: t(".success", name: part.name), status: :see_other
   end
@@ -30,6 +30,8 @@ class Boats::PlanPartsController < ApplicationController
     end
 
     def plan_part_params
-      params.expect(plan_part: [ :name, :quantity, :unit ])
+      attributes = params.expect(plan_part: [ :part_id, :new_part_name, :new_part_unit, :quantity ])
+      attributes[:part_id] = Current.user.parts.usable_on(@boat).find(attributes[:part_id]).id if attributes[:part_id].present?
+      attributes
     end
 end

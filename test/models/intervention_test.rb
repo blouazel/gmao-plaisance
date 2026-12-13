@@ -191,4 +191,58 @@ class InterventionTest < ActiveSupport::TestCase
     assert_nil older.rescheduled_task
     assert_equal Date.new(2027, 12, 1), completion.next_task.reload.due_on
   end
+
+  test "the plan's parts are proposed as used, what was entered wins" do
+    task = maintenance_tasks(:oil_change)
+    intervention = boats(:alize).interventions.new(maintenance_task: task)
+
+    proposed = intervention.planned_consumptions(task)
+    assert_equal [ [ parts(:oil_filter), 1 ], [ parts(:oil), BigDecimal("5.5") ] ], proposed.map { |movement| [ movement.part, movement.used_quantity ] }.sort_by { |part, _| part.name }
+    assert intervention.stock_movements.empty?, "only proposed, not built"
+
+    intervention.stock_movements.build(part: parts(:oil), used_quantity: 4)
+    assert_equal [ 1, 4 ], intervention.planned_consumptions(task).sort_by { |movement| movement.part.name }.map(&:used_quantity)
+    assert_empty intervention.planned_consumptions(maintenance_tasks(:rigging_check))
+  end
+
+  test "a free intervention can use parts, and gives them back when deleted" do
+    intervention = boats(:alize).interventions.create!(equipment: equipment(:impeller), title: "Turbine", performed_on: Date.new(2026, 12, 1),
+      stock_movements_attributes: [ { part_id: parts(:impeller).id, used_quantity: "1" }, { part_id: "", used_quantity: "" } ])
+
+    assert_equal 1, intervention.stock_movements.size
+    assert_equal 0, parts(:impeller).reload.quantity_on_hand
+
+    intervention.destroy!
+    assert_equal 1, parts(:impeller).reload.quantity_on_hand
+  end
+
+  test "correcting the parts used corrects the stock" do
+    intervention = interventions(:oil_change_last_year)
+    oil_used = stock_movements(:oil_used)
+
+    intervention.update!(stock_movements_attributes: [ { id: oil_used.id, used_quantity: "5" }, { id: stock_movements(:oil_filter_used).id, used_quantity: "" } ])
+
+    assert_equal BigDecimal("3.5"), parts(:oil).reload.quantity_on_hand
+    assert_equal 3, parts(:oil_filter).reload.quantity_on_hand
+    assert_not StockMovement.exists?(stock_movements(:oil_filter_used).id)
+  end
+
+  test "the parts used follow the date of the intervention" do
+    interventions(:oil_change_last_year).update!(performed_on: Date.new(2025, 11, 22))
+
+    assert_equal Date.new(2025, 11, 22), stock_movements(:oil_used).reload.occurred_on
+  end
+
+  test "a part only once per intervention" do
+    intervention = boats(:alize).interventions.new(equipment: equipment(:impeller), title: "Turbine", performed_on: Date.new(2026, 12, 1),
+      stock_movements_attributes: [ { part_id: parts(:impeller).id, used_quantity: "1" }, { part_id: parts(:impeller).id, used_quantity: "1" } ])
+
+    assert_not intervention.valid?
+    assert intervention.errors.of_kind?(:stock_movements, :duplicate_part)
+  end
+
+  test "parts cost at the current unit price" do
+    assert_equal 1890 + 5225, interventions(:oil_change_last_year).parts_cost_cents
+    assert_nil interventions(:rigging_inspection).parts_cost_cents
+  end
 end

@@ -1,0 +1,43 @@
+oil_filter_purchase:
+  part: oil_filter
+  kind: purchase
+  quantity: 3
+  occurred_on: 2025-11-01
+
+oil_filter_used:
+  part: oil_filter
+  intervention: oil_change_last_year
+  kind: consumption
+  quantity: -1
+  occurred_on: 2025-11-20
+
+oil_purchase:
+  part: oil
+  kind: purchase
+  quantity: 8.5
+  occurred_on: 2025-11-01
+
+oil_used:
+  part: oil
+  intervention: oil_change_last_year
+  kind: consumption
+  quantity: -5.5
+  occurred_on: 2025-11-20
+
+impeller_initial:
+  part: impeller
+  kind: adjustment
+  quantity: 1
+  occurred_on: 2026-06-14
+
+shaft_anode_initial:
+  part: shaft_anode
+  kind: adjustment
+  quantity: 4
+  occurred_on: 2026-03-01
+
+mistral_oil_initial:
+  part: mistral_oil
+  kind: adjustment
+  quantity: 10
+  occurred_on: 2026-09-01

@@ -11,6 +11,8 @@ class Boat < ApplicationRecord
   has_many :equipment, -> { in_tree_order }, dependent: :destroy, inverse_of: :boat
   has_many :root_equipment, -> { roots.in_tree_order }, class_name: "Equipment", inverse_of: :boat
   has_many :maintenance_tasks, dependent: :destroy
+  # Parts that fit only this boat. After the equipment, whose plans use them.
+  has_many :parts, dependent: :destroy
   has_one_attached :photo do |attachable|
     attachable.variant :cover, resize_to_fill: [ 960, 540 ], preprocessed: false
   end

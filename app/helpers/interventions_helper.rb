@@ -20,10 +20,15 @@ module InterventionsHelper
 
   # Open tasks of a boat for the "closes the task" select, grouped by equipment.
   def open_task_options(boat, selected)
-    tasks = MaintenanceTask.by_urgency(boat.maintenance_tasks.for_schedule.to_a)
-    groups = tasks.group_by(&:equipment).map do |equipment, list|
+    groups = open_tasks(boat).group_by(&:equipment).map do |equipment, list|
       [ equipment.display_name, list.map { |task| [ task.title, task.id, { data: { title: task.title } } ] } ]
     end
     grouped_options_for_select(groups, selected)
+  end
+
+  # Open tasks of a boat, most urgent first.
+  def open_tasks(boat)
+    @open_tasks ||= {}
+    @open_tasks[boat.id] ||= MaintenanceTask.by_urgency(boat.maintenance_tasks.for_schedule.includes(maintenance_plan: { plan_parts: :part }).to_a)
   end
 end

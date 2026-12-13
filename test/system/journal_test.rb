@@ -33,6 +33,30 @@ class JournalTest < ApplicationSystemTestCase
     assert_selector ".gb-entry", text: "Vidange huile moteur"
   end
 
+  test "closing a task proposes the plan's parts and takes them out of the stock" do
+    within(".boat-list") { click_on "Alizé" }
+    click_on "Intervention"
+
+    assert_no_field "Huile 15W40" # no task chosen yet
+    select "Vidange huile moteur", from: "Tâche close par cette intervention"
+    assert_field "Filtre à huile", with: "1"
+    assert_field "Huile 15W40", with: "5.5"
+    fill_in "Huile 15W40", with: "3"
+    fill_in "Heures relevées", with: "1260"
+    select "Turbine Jabsco (1 pièce)", from: "Autre pièce"
+    fill_in "Quantité", with: "1"
+    click_on "Enregistrer l'intervention"
+
+    assert_text "Vidange huile moteur : fait."
+    within("section", text: "Pièces utilisées") do
+      assert_selector ".parts__row", count: 3
+    end
+
+    click_on "Huile 15W40"
+    assert_selector ".stock-card__value", text: "0"
+    assert_selector ".gb-pill--danger", text: "Épuisé"
+  end
+
   test "reporting a fault, then repairing it" do
     within(".boat-list") { click_on "Alizé" }
     click_on "Signaler une panne"

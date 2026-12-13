@@ -1,0 +1,46 @@
+# quantity_on_hand is the sum of each part's stock_movements.
+
+oil_filter:
+  user: one
+  name: Filtre à huile
+  reference: 119305-35151
+  unit: piece
+  unit_price_cents: 1890
+  location: Garage
+  quantity_on_hand: 2
+  reorder_threshold: 1
+
+# Below its threshold, and short of what the overdue oil change needs.
+oil:
+  user: one
+  name: Huile 15W40
+  unit: liter
+  unit_price_cents: 950
+  location: Garage
+  quantity_on_hand: 3
+  reorder_threshold: 5
+
+# Fits only Alizé's port engine.
+impeller:
+  user: one
+  boat: alize
+  name: Turbine Jabsco
+  reference: 1210-0001
+  unit: piece
+  unit_price_cents: 4200
+  location: À bord
+  quantity_on_hand: 1
+
+shaft_anode:
+  user: one
+  boat: goeland
+  name: Anode d'arbre
+  unit: piece
+  quantity_on_hand: 4
+  reorder_threshold: 2
+
+mistral_oil:
+  user: two
+  name: Huile 10W30
+  unit: liter
+  quantity_on_hand: 10

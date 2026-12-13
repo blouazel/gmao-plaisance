@@ -36,20 +36,24 @@
 
 <section class="section" id="parts" aria-labelledby="parts-title">
   <h2 id="parts-title"><%= t(".parts") %></h2>
-  <% if (parts = @plan.plan_parts.select(&:persisted?)).any? %>
+  <% if (plan_parts = @plan.plan_parts.includes(:part).select(&:persisted?)).any? %>
     <ul class="card card--flush parts" role="list">
-      <% parts.each do |part| %>
+      <% plan_parts.each do |plan_part| %>
         <li class="parts__row">
-          <span><%= part.name %></span>
-          <span class="data"><%= plan_part_quantity(part) %></span>
-          <%= button_to boat_equipment_maintenance_plan_plan_part_path(@boat, @equipment, @plan, part), method: :delete,
+          <span>
+            <%= link_to plan_part.name, part_path(plan_part.part) %>
+            <span class="muted small"><%= t(".in_stock", quantity: part_quantity(plan_part.part.quantity_on_hand, plan_part.unit)) %></span>
+          </span>
+          <span class="data"><%= plan_part_quantity(plan_part) %></span>
+          <%= button_to boat_equipment_maintenance_plan_plan_part_path(@boat, @equipment, @plan, plan_part), method: :delete,
                 class: "gb-btn gb-btn--secondary gb-btn--icon",
-                title: t(".destroy_part", name: part.name), aria: { label: t(".destroy_part", name: part.name) } do %>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                title: t(".destroy_part", name: plan_part.name), aria: { label: t(".destroy_part", name: plan_part.name) } do %>
+            <%= render "shared/icon_trash" %>
           <% end %>
         </li>
       <% end %>
     </ul>
+    <p class="muted small"><%= t(".parts_hint") %></p>
   <% else %>
     <p class="muted"><%= t(".no_parts") %></p>
   <% end %>
@@ -57,19 +61,26 @@
   <div class="card section-gap">
     <%= form_with model: [ @boat, @equipment, @plan, @plan_part ], class: "form" do |form| %>
       <%= render "shared/form_errors", record: @plan_part %>
-      <div class="field">
-        <%= form.label :name %>
-        <%= form.text_field :name, required: true, maxlength: 100, placeholder: t(".part_placeholder") %>
+      <div data-controller="conditional" class="form">
+        <div class="field">
+          <%= form.label :part_id %>
+          <%= form.select :part_id, part_options(Current.user.parts.usable_on(@boat).includes(:boat)), { include_blank: t(".new_part") },
+                data: { conditional_target: "source", action: "conditional#update" } %>
+        </div>
+        <div class="field-row" data-conditional-target="part" data-conditional-when="blank">
+          <div class="field">
+            <%= form.label :new_part_name %>
+            <%= form.text_field :new_part_name, maxlength: 100, placeholder: t(".part_placeholder") %>
+          </div>
+          <div class="field">
+            <%= form.label :new_part_unit %>
+            <%= form.select :new_part_unit, unit_options %>
+          </div>
+        </div>
       </div>
-      <div class="field-row">
-        <div class="field">
-          <%= form.label :quantity %>
-          <%= form.number_field :quantity, required: true, min: 0.01, step: 0.01, inputmode: "decimal", class: "input--data" %>
-        </div>
-        <div class="field">
-          <%= form.label :unit %>
-          <%= form.select :unit, PlanPart.units.keys.map { |unit| [ PlanPart.human_attribute_name("unit.#{unit}"), unit ] } %>
-        </div>
+      <div class="field">
+        <%= form.label :quantity %>
+        <%= form.number_field :quantity, required: true, min: 0.01, step: 0.01, inputmode: "decimal", class: "input--data" %>
       </div>
       <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t(".add_part")) %>
     <% end %>

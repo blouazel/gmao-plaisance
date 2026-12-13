@@ -50,6 +50,12 @@ fr:
       intervention:
         one: "Intervention"
         other: "Interventions"
+      part:
+        one: "Pièce"
+        other: "Pièces"
+      stock_movement:
+        one: "Mouvement de stock"
+        other: "Mouvements de stock"
     attributes:
       boat:
         photo: "Photo"
@@ -112,12 +118,35 @@ fr:
         wintering: "Hivernage"
         recommissioning: "Remise en service"
       plan_part:
-        name: "Pièce"
+        part: "Pièce"
+        part_id: "Pièce"
+        new_part_name: "Nom de la nouvelle pièce"
+        new_part_unit: "Unité"
         quantity: "Quantité"
+      part:
+        name: "Nom"
+        reference: "Référence fabricant"
         unit: "Unité"
-      plan_part/unit:
+        unit_price: "Prix unitaire"
+        unit_price_cents: "Prix unitaire"
+        location: "Emplacement"
+        boat: "Bateau"
+        boat_id: "Réservée au bateau"
+        quantity_on_hand: "En stock"
+        reorder_threshold: "Seuil d'alerte"
+        initial_quantity: "Quantité en stock"
+      part/unit:
         piece: "Pièce"
         liter: "Litre"
+      stock_movement:
+        part: "Pièce"
+        part_id: "Pièce"
+        kind: "Type"
+        quantity: "Quantité"
+        used_quantity: "Quantité utilisée"
+        counted_quantity: "Quantité comptée"
+        occurred_on: "Date"
+        intervention: "Intervention"
       maintenance_task:
         title: "Titre"
         equipment: "Équipement"
@@ -171,6 +200,27 @@ fr:
         too_many: "%{count} fichiers au maximum"
         not_an_amount: "n'est pas un montant : saisissez par exemple 120 ou 120,50"
       models:
+        part:
+          attributes:
+            name:
+              taken: "existe déjà dans ce stock"
+            boat:
+              invalid: "n'est pas l'un de vos bateaux"
+        plan_part:
+          attributes:
+            part:
+              required: "à choisir dans le stock, ou nommez une nouvelle pièce"
+              invalid: "n'est pas utilisable sur ce bateau"
+            part_id:
+              taken: "est déjà prévue dans ce plan : modifiez sa quantité"
+        stock_movement:
+          attributes:
+            part:
+              invalid: "n'est pas utilisable sur ce bateau"
+            counted_quantity:
+              same_as_stock: "est déjà celle du stock : rien à ajuster"
+            occurred_on:
+              in_future: "ne peut pas être dans le futur"
         equipment:
           attributes:
             parent:
@@ -179,6 +229,9 @@ fr:
           attributes:
             base:
               task_not_open: "Cette tâche est déjà close : rechargez la page."
+            stock_movements:
+              invalid: "utilisées : vérifiez les quantités"
+              duplicate_part: "utilisées : une même pièce figure deux fois, gardez une seule ligne"
             performed_on:
               in_future: "ne peut pas être dans le futur"
             hours:
@@ -235,6 +288,10 @@ fr:
     task_row:
       corrective: "Correctif"
       high_priority: "priorité haute"
+    part_row:
+      out_of_stock: "Épuisé · %{quantity}"
+      below_threshold: "Sous le seuil · %{quantity}"
+      reference: "réf. %{reference}"
 
   home:
     show:
@@ -246,6 +303,11 @@ fr:
       signed_in_as: "Connecté en tant que %{email}."
       empty: "Aucun bateau pour l'instant. Commencez par décrire le vôtre."
       new_boat: "Ajouter un bateau"
+      stock: "Pièces à acheter"
+      stock_ok: "Rien à racheter : le stock couvre les seuils et les entretiens proches."
+      stock_empty: "Aucune pièce en stock. Fichez vos filtres, anodes, turbines et huiles pour savoir quoi racheter."
+      open_stock: "Ouvrir le stock"
+      to_buy_all: "Voir les %{count} pièces à acheter"
       equipment_count:
         zero: "aucun équipement"
         one: "1 équipement"
@@ -298,6 +360,88 @@ fr:
         one: "%{quantity}\u00A0L"
         other: "%{quantity}\u00A0L"
 
+  parts:
+    common_stock: "Stock commun"
+    option: "%{name} (%{quantity})"
+    unit_short:
+      piece: "pc"
+      liter: "L"
+    movement:
+      purchase: "Achat"
+      adjustment: "Inventaire"
+      consumption: "%{title} · %{boat}"
+    shopping:
+      shortfall: "Manque %{quantity} pour %{tasks}"
+      task: "%{title} (%{boat})"
+      threshold: "seuil %{quantity}"
+    index:
+      title: "Stock de pièces"
+      intro: "Filtres, anodes, turbines, courroies, huiles : ce qui s'achète et s'use, à côté des équipements."
+      filter: "Filtrer le stock"
+      boat: "Bateau"
+      all_boats: "Tous les bateaux"
+      to_buy: "À acheter"
+      to_buy_hint: "Pièces sous leur seuil d'alerte, et pièces que les entretiens en retard ou dus sous %{count} jours vont utiliser."
+      nothing_to_buy: "Rien à racheter pour l'instant."
+      all: "Toutes les pièces"
+      empty: "Aucune pièce. Ajoutez par exemple « Filtre à huile » ou « Huile 15W40 » : les plans d'entretien pourront les prévoir."
+      new_part: "Ajouter une pièce"
+    show:
+      stock: "Stock"
+      threshold: "Seuil d'alerte : %{quantity}"
+      purchase: "Entrée de stock"
+      count: "Inventaire"
+      details: "Fiche"
+      edit: "Modifier la pièce"
+      plans: "Prévue dans"
+      movements: "Mouvements"
+      no_movements: "Aucun mouvement pour l'instant."
+      destroy_movement: "Supprimer ce mouvement"
+      destroy_movement_confirm: "Supprimer ce mouvement ? Le stock sera corrigé."
+      all_parts: "Tout le stock"
+    new:
+      title: "Nouvelle pièce"
+      intro: "Une pièce s'achète et s'use : elle n'a pas de plan d'entretien, contrairement à un équipement."
+    edit:
+      title: "Modifier la pièce"
+      danger_zone: "Supprimer la pièce"
+      destroy: "Supprimer cette pièce"
+      destroy_hint: "La retire aussi des plans d'entretien qui la prévoient. Impossible si une intervention l'a utilisée."
+      destroy_confirm: "Supprimer %{name} du stock ?"
+    form:
+      name_placeholder: "Filtre à huile"
+      boat_hint: "Laissez « Stock commun » pour une pièce qui sert à tous vos bateaux."
+      location_placeholder: "Garage"
+      locations: [ "À bord", "Garage" ]
+      threshold_hint: "Quand le stock tombe à ce niveau, la pièce passe dans « À acheter ». Vide : pas d'alerte."
+      submit_new: "Ajouter la pièce"
+      submit_edit: "Enregistrer"
+    create:
+      success: "%{name} ajoutée au stock."
+    update:
+      success: "Pièce enregistrée."
+    destroy:
+      success: "%{name} retirée du stock."
+      used: "Cette pièce a été utilisée par des interventions : elle reste dans leur historique."
+    stock_movements:
+      new:
+        title:
+          purchase: "Entrée de stock"
+          adjustment: "Inventaire"
+        on_hand: "en stock : %{quantity}"
+        bought: "Quantité achetée (%{unit})"
+        counted: "Quantité comptée (%{unit})"
+        counted_hint: "Ce que vous avez réellement en stock : l'écart est enregistré comme un ajustement."
+        submit:
+          purchase: "Ajouter au stock"
+          adjustment: "Enregistrer l'inventaire"
+      create:
+        success:
+          purchase: "Entrée enregistrée : %{quantity}."
+          adjustment: "Inventaire enregistré : écart de %{quantity}."
+      destroy:
+        success: "Mouvement supprimé, stock corrigé."
+
   boats:
     show:
       schedule: "Entretien"
@@ -313,6 +457,7 @@ fr:
       no_equipment: "Aucun équipement. Ajoutez par exemple un système « Propulsion », puis vos moteurs dedans."
       add_equipment: "Ajouter un équipement"
       edit: "Modifier le bateau"
+      parts: "Stock de pièces"
     new:
       title: "Nouveau bateau"
     outfitting:
@@ -439,6 +584,9 @@ fr:
         part_placeholder: "Filtre à huile"
         add_part: "Ajouter la pièce"
         destroy_part: "Retirer %{name}"
+        new_part: "Nouvelle pièce…"
+        in_stock: "en stock : %{quantity}"
+        parts_hint: "Proposées comme utilisées quand vous clôturez la tâche, puis sorties du stock."
 
     plan_parts:
       create:
@@ -507,6 +655,16 @@ fr:
         edit: "Modifier l'intervention"
         journal: "Voir le journal"
         equipment_history: "Historique de l'équipement"
+        parts: "Pièces utilisées"
+        parts_cost: "Pièces : %{cost} au prix unitaire actuel."
+      parts_used:
+        title: "Pièces utilisées"
+        other_part: "Autre pièce"
+        no_other_part: "Aucune"
+        quantity: "Quantité"
+        hint: "Sorties du stock à l'enregistrement. Videz une quantité ou mettez 0 pour ne rien sortir."
+        no_stock_html: "Aucune pièce en stock pour ce bateau : %{link}."
+        stock_link: "fichez vos pièces"
       new:
         title: "Enregistrer une intervention"
       edit:
@@ -524,7 +682,6 @@ fr:
         hours_hint_edit: "Corrigées ici, elles corrigent aussi le relevé du compteur et, si l'intervention a clos une tâche, l'échéance suivante."
         title_hint: "Proposée depuis la tâche choisie, modifiable."
         equipment_of_task: "Équipement : %{equipment} (celui de la tâche)."
-        planned_parts: "Pièces prévues"
         provider_placeholder: "Chantier naval du port"
         cost_hint: "En euros, hors pièces."
         notes_placeholder: "Huile 15W40, joint de bouchon changé…"

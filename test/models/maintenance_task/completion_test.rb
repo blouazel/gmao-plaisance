@@ -134,4 +134,39 @@ class MaintenanceTask::CompletionTest < ActiveSupport::TestCase
     end
     assert task.reload.open?
   end
+
+  test "the parts used are taken out of the stock in the same transaction" do
+    task = maintenance_tasks(:oil_change)
+
+    completion = complete(task, performed_on: Date.new(2026, 12, 5), hours: 1251, stock_movements_attributes: {
+      "1" => { part_id: parts(:oil_filter).id, used_quantity: "1" },
+      "2" => { part_id: parts(:oil).id, used_quantity: "3" }
+    })
+
+    assert completion.errors.empty?
+    assert_equal 1, parts(:oil_filter).reload.quantity_on_hand
+    assert_equal 0, parts(:oil).reload.quantity_on_hand
+    movement = completion.intervention.stock_movements.find_by!(part: parts(:oil))
+    assert movement.consumption?
+    assert_equal Date.new(2026, 12, 5), movement.occurred_on
+  end
+
+  test "a failed completion takes nothing out of the stock" do
+    task = maintenance_tasks(:oil_change)
+
+    completion = complete(task, performed_on: Date.new(2026, 12, 5), hours: 10, # below the last reading
+      stock_movements_attributes: { "1" => { part_id: parts(:oil_filter).id, used_quantity: "1" } })
+
+    assert_not completion.errors.empty?
+    assert_equal 2, parts(:oil_filter).reload.quantity_on_hand
+    assert task.reload.open?
+  end
+
+  test "the stock may go below zero: what was used is recorded" do
+    completion = complete(maintenance_tasks(:oil_change), performed_on: Date.new(2026, 12, 5), hours: 1251,
+      stock_movements_attributes: { "1" => { part_id: parts(:oil).id, used_quantity: "5.5" } })
+
+    assert completion.errors.empty?
+    assert_equal BigDecimal("-2.5"), parts(:oil).reload.quantity_on_hand
+  end
 end

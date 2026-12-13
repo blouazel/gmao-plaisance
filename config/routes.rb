@@ -30,6 +30,13 @@ Rails.application.routes.draw do
     end
   end
 
+  # The spare parts stock, shared by the boats of the account.
+  resources :parts do
+    scope module: :parts do
+      resources :stock_movements, only: %i[ new create destroy ]
+    end
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "home#show"

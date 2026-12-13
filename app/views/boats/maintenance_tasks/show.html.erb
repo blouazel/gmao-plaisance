@@ -60,8 +60,14 @@
   <section class="section" aria-labelledby="parts-title">
     <h2 id="parts-title"><%= t(".parts") %></h2>
     <ul class="card card--flush parts" role="list">
-      <% plan.plan_parts.each do |part| %>
-        <li class="parts__row"><span><%= part.name %></span><span class="data"><%= plan_part_quantity(part) %></span></li>
+      <% plan.plan_parts.each do |plan_part| %>
+        <li class="parts__row">
+          <span>
+            <%= link_to plan_part.name, part_path(plan_part.part) %>
+            <span class="muted small"><%= t("boats.maintenance_plans.show.in_stock", quantity: part_quantity(plan_part.part.quantity_on_hand, plan_part.unit)) %></span>
+          </span>
+          <span class="data"><%= plan_part_quantity(plan_part) %></span>
+        </li>
       <% end %>
     </ul>
   </section>

@@ -31,6 +31,23 @@
   </dl>
 </section>
 
+<% if (used = @intervention.stock_movements.includes(:part).to_a).any? %>
+  <section class="section" aria-labelledby="parts-title">
+    <h2 id="parts-title"><%= t(".parts") %></h2>
+    <ul class="card card--flush parts" role="list">
+      <% used.each do |movement| %>
+        <li class="parts__row">
+          <span><%= link_to movement.part.name, part_path(movement.part) %></span>
+          <span class="data"><%= part_quantity(movement.used_quantity, movement.part.unit) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <% if (cost = @intervention.parts_cost_cents) %>
+      <p class="muted small"><%= t(".parts_cost", cost: format_money(cost)) %></p>
+    <% end %>
+  </section>
+<% end %>
+
 <% if @intervention.notes %>
   <section class="section" aria-labelledby="notes-title">
     <h2 id="notes-title"><%= Intervention.human_attribute_name(:notes) %></h2>

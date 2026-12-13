@@ -41,21 +41,25 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".gb-hours", 3 # two engines on Alizé, the outboard of Goéland
     assert_select ".gb-hours__eq", "Alizé · Moteur bâbord · Yanmar 3YM30"
+
+    assert_select "#stock-title", "Pièces à acheter"
+    assert_select ".gb-part .gb-task__title", "Huile 15W40"
+    assert_select "a[href='#{parts_path(anchor: "to-buy")}']", "Ouvrir le stock"
   end
 
   test "filters by boat and by system" do
     sign_in_as users(:one)
 
     get root_path(category: "standing_rigging")
-    assert_select ".gb-task", 1
+    assert_select ".gb-task:not(.gb-part)", 1
     assert_select ".gb-task__title", "Contrôle gréement dormant"
 
     get root_path(boat_id: boats(:goeland).id)
-    assert_select ".gb-task", 0
+    assert_select ".gb-task:not(.gb-part)", 0
     assert_select ".card", /Aucune tâche ouverte pour ce filtre/
 
     get root_path(boat_id: boats(:other_users_boat).id)
-    assert_select ".gb-task", 3 # filter ignored: not one of this user's boats
+    assert_select ".gb-task:not(.gb-part)", 3 # filter ignored: not one of this user's boats
   end
 
   test "shows the first upcoming tasks, then all of them on demand" do
