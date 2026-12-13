@@ -1,15 +1,18 @@
 # Moteurs Volvo Penta : plans d'entretien des manuels d'utilisation.
-# Format commun à tous les fichiers de moteurs :
-#   engines[].slug                 clé stable (rejouer le chargement met à jour le moteur)
-#   engines[].oil_capacity_liters  huile avec filtre, si connue
-#   engines[].quantities           autres quantités propres au moteur (bougies…)
-#   engines[].plans                opérations : interval_months et/ou interval_hours
+# Format commun à tous les fichiers du catalogue (moteurs, hélices) :
+#   kind                            engine ou propeller : type des produits du fichier
+#   products[].slug                 clé stable (rejouer le chargement met à jour le produit)
+#   products[].propulsion           moteurs : inboard ou outboard
+#   products[].oil_capacity_liters  huile avec filtre, si connue
+#   products[].quantities           autres quantités propres au produit (bougies…)
+#   products[].plans                opérations : interval_months et/ou interval_hours
 #                                  (le premier atteint), ou season (wintering, recommissioning)
 #   plans[].parts                  pièces de rechange utilisées, copiées dans le stock :
 #                                  unit piece ou liter ; quantity chiffrée, ou nom d'une
-#                                  quantité du moteur (pièce omise si le moteur ne la donne pas)
-# "%{model}" dans un nom est remplacé par la marque et le modèle du moteur : une pièce qui n'est
+#                                  quantité du produit (pièce omise s'il ne la donne pas)
+# "%{model}" dans un nom est remplacé par la marque et le modèle du produit : une pièce qui n'est
 # pas commune à toute la famille reste propre à chaque modèle dans le stock.
+kind: engine
 position: 1
 
 shared_plans:
@@ -41,7 +44,7 @@ shared_plans:
     season: recommissioning
     instructions: Ouvrir la vanne d'eau de mer, vérifier les niveaux, les colliers et l'absence de fuite, contrôler la sortie d'eau à l'échappement au premier démarrage.
 
-engines:
+products:
   - &d1_short
     slug: volvo-penta-d1-13
     brand: Volvo Penta

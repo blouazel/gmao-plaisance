@@ -1,4 +1,5 @@
 # Moteurs Yanmar : plans d'entretien des manuels d'utilisation (format : voir 01_volvo_penta.yml).
+kind: engine
 position: 2
 
 shared_plans:
@@ -88,7 +89,7 @@ shared_plans:
     interval_months: 48
     instructions: Opération de professionnel selon Yanmar. Inclut le contrôle des injecteurs et le resserrage des principaux écrous.
 
-engines:
+products:
   - &ym
     slug: yanmar-2ym15
     brand: Yanmar

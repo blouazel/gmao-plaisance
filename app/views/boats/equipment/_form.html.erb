@@ -3,10 +3,10 @@
 
   <% if equipment.new_record? %>
     <div class="field">
-      <%= form.label :catalog_engine_model_id %>
-      <%= form.select :catalog_engine_model_id, engine_model_options(equipment.catalog_engine_model_id),
-            { include_blank: t(".no_engine_model") }, aria: { describedby: "engine-model-hint" } %>
-      <small class="field__hint" id="engine-model-hint"><%= t(".engine_model_hint") %></small>
+      <%= form.label :catalog_product_id %>
+      <%= form.select :catalog_product_id, catalog_product_options(selected: equipment.catalog_product_id),
+            { include_blank: t(".no_product") }, aria: { describedby: "catalog-product-hint" } %>
+      <small class="field__hint" id="catalog-product-hint"><%= t(".catalog_product_hint") %></small>
     </div>
   <% end %>
   <div class="field">

@@ -87,8 +87,8 @@ fr:
         side: "Position à bord"
         category: "Catégorie"
         documents: "Documents"
-        catalog_engine_model: "Modèle du catalogue"
-        catalog_engine_model_id: "Moteur du catalogue"
+        catalog_product: "Modèle du catalogue"
+        catalog_product_id: "Modèle du catalogue"
       equipment/category:
         propulsion: "Propulsion"
         standing_rigging: "Gréement dormant"
@@ -444,15 +444,20 @@ fr:
       destroy:
         success: "Mouvement supprimé, stock corrigé."
 
-  engine_models:
+  catalog_products:
     power: "%{value}\u00A0ch"
     propulsion:
       inboard: "in-bord"
       outboard: "hors-bord"
+    kinds:
+      engine: "moteurs"
+      propeller: "hélices"
 
   equipment:
-    engine_fitting:
-      default_name: "Moteur"
+    catalog_fitting:
+      default_name:
+        engine: "Moteur"
+        propeller: "Hélice"
 
   boats:
     show:
@@ -529,9 +534,13 @@ fr:
         all_history: "Voir tout l'historique"
         report_fault: "Signaler une panne"
         plans_source: "Plans copiés du catalogue (%{name}). Source : %{source}"
-        engine_model: "Plan d'entretien constructeur"
-        choose_engine_model: "Choisir le moteur…"
-        engine_model_hint: "Copie les opérations du manuel (vidanges, filtres, turbine…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui et des heures relevées ; sans compteur d'heures, le calendrier seul compte."
+        catalog_product: "Plan d'entretien constructeur"
+        choose_product:
+          engine: "Choisir le moteur…"
+          propeller: "Choisir l'hélice…"
+        catalog_product_hint:
+          engine: "Copie les opérations du manuel (vidanges, filtres, turbine…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui et des heures relevées ; sans compteur d'heures, le calendrier seul compte."
+          propeller: "Copie les opérations du manuel (graissage, anode…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui."
         copy_plans: "Copier le plan constructeur"
       new:
         title: "Nouvel équipement"
@@ -550,8 +559,8 @@ fr:
         no_category: "Aucune"
         category_hint: "Laissée vide, elle reprend celle de l'équipement parent."
         documents_hint: "Manuel, garantie, schéma : PDF ou photo, %{size} Mo au maximum par fichier."
-        no_engine_model: "Aucun (équipement libre)"
-        engine_model_hint: "Pour un moteur : la marque, le modèle et le plan d'entretien du constructeur sont remplis pour vous, et ses pièces ajoutées au stock. Sans compteur d'heures, le plan suit le calendrier seul."
+        no_product: "Aucun (équipement libre)"
+        catalog_product_hint: "Pour un moteur ou une hélice : la marque, le modèle et le plan d'entretien du constructeur sont remplis pour vous, et ses pièces ajoutées au stock. Sans compteur d'heures, le plan suit le calendrier seul."
         submit_new: "Ajouter l'équipement"
         submit_edit: "Enregistrer"
       create:
@@ -566,12 +575,12 @@ fr:
       documents:
         destroy:
           success: "Document retiré : %{name}."
-      engine_fittings:
+      catalog_fittings:
         create:
           success:
             one: "Plan du %{name} copié : 1 opération d'entretien."
             other: "Plan du %{name} copié : %{count} opérations d'entretien."
-          no_engine_model: "Choisissez un moteur du catalogue."
+          no_product: "Choisissez un modèle du catalogue."
 
     maintenance_plans:
       new:

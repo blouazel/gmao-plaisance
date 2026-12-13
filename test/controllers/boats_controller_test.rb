@@ -35,7 +35,7 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
     post boats_path, params: {
       boat: { kind: "sailboat", name: "Kraken" },
       outfitting: { boat_model_id: catalog_boat_models(:sailboat).id, engine_count: "1",
-        engine_model_id: catalog_engine_models(:volvo_d2_40).id, equipment_model_ids: [ "", *items ] }
+        engine_model_id: catalog_products(:volvo_d2_40).id, equipment_model_ids: [ "", *items ] }
     }
 
     engine = users(:one).boats.find_by!(name: "Kraken").equipment.find_by!(name: "Moteur")
@@ -44,7 +44,7 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create with errors keeps the template choice" do
-    engine_model = catalog_engine_models(:volvo_d2_40)
+    engine_model = catalog_products(:volvo_d2_40)
     item = catalog_equipment_models(:sailboat_spinnaker).id
     post boats_path, params: {
       boat: { kind: "sailboat", name: "" },

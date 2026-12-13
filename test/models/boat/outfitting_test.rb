@@ -108,7 +108,7 @@ class Boat::OutfittingTest < ActiveSupport::TestCase
   end
 
   test "gives each engine copied the plans of the engine chosen in the catalog" do
-    engine_model = catalog_engine_models(:yanmar_3ym30)
+    engine_model = catalog_products(:yanmar_3ym30)
 
     assert_difference -> { users(:one).parts.count }, 1 do # the oil; the filter is already in stock
       outfit(boat_model_id: catalog_boat_models(:sailboat).id, engine_count: 2, engine_model_id: engine_model.id,
@@ -118,7 +118,7 @@ class Boat::OutfittingTest < ActiveSupport::TestCase
     engines = @boat.equipment.where(catalog_equipment_model: catalog_equipment_models(:sailboat_engine)).to_a
     assert_equal 2, engines.size
     engines.each do |engine|
-      assert_equal engine_model, engine.catalog_engine_model
+      assert_equal engine_model, engine.catalog_product
       assert_equal [ "Yanmar", "3YM30" ], [ engine.brand, engine.model_ref ]
       assert_equal 3, engine.maintenance_plans.count
     end

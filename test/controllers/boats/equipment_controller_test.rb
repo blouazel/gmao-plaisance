@@ -117,16 +117,17 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     assert_select ".fab-dock a[href=?]", new_boat_intervention_path(@boat, equipment_id: equipment(:port_engine).id)
   end
 
-  test "the new form offers the engines of the catalog by brand" do
+  test "the new form offers the engines and propellers of the catalog by brand" do
     get new_boat_equipment_path(@boat)
 
-    assert_select "select[name='equipment[catalog_engine_model_id]'] optgroup[label=Yanmar] option", "Yanmar 3YM30 · 29\u00A0ch · in-bord"
+    assert_select "select[name='equipment[catalog_product_id]'] optgroup[label='Yanmar · moteurs'] option", "Yanmar 3YM30 · 29\u00A0ch · in-bord"
+    assert_select "select[name='equipment[catalog_product_id]'] optgroup[label='Max-Prop · hélices'] option", "Max-Prop Easy"
   end
 
   test "create an engine from the catalog copies its manufacturer plans" do
     assert_difference -> { MaintenancePlan.count }, 3 do
       post boat_equipment_index_path(@boat), params: { equipment: {
-        name: "", parent_id: equipment(:propulsion).id, catalog_engine_model_id: catalog_engine_models(:yanmar_3ym30).id
+        name: "", parent_id: equipment(:propulsion).id, catalog_product_id: catalog_products(:yanmar_3ym30).id
       } }
     end
 

@@ -7,7 +7,7 @@
 # twice, port and starboard, with everything under them.
 #
 # When an engine of the catalog is chosen, each engine copied gets its
-# manufacturer plans (see Equipment::EngineFitting).
+# manufacturer plans (see Equipment::CatalogFitting).
 #
 #   outfitting = Boat::Outfitting.new(boat, boat_model_id: 1, equipment_model_ids: [ 3, 4 ], engine_count: 2)
 #   outfitting.save # => true
@@ -40,7 +40,7 @@ class Boat::Outfitting
   end
 
   def engine_model
-    @engine_model ||= Catalog::EngineModel.find_by(id: engine_model_id) if engine_model_id
+    @engine_model ||= Catalog::Product.engine.find_by(id: engine_model_id) if engine_model_id
   end
 
   def boat_model
@@ -95,7 +95,7 @@ class Boat::Outfitting
           catalog_equipment_model: item, parent: under, name: item.name, category: item.category,
           tracks_hours: item.tracks_hours, side: side, position: item.position
         )
-        Equipment::EngineFitting.new(equipment, engine_model_id: (engine_model&.id if item.key == ENGINE_KEY)).save!
+        Equipment::CatalogFitting.new(equipment, product_id: (engine_model&.id if item.key == ENGINE_KEY)).save!
         copy_children_of(item.id, under: equipment)
       end
     end

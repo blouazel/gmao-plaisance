@@ -1,16 +1,18 @@
 require "test_helper"
 
-class Catalog::EngineModelTest < ActiveSupport::TestCase
+class Catalog::ProductTest < ActiveSupport::TestCase
   # The seeds update the fixtures of the same slug.
-  def load_seeds = Catalog::SEEDS.glob("engine_models/*.yml").sort.each { |path| Catalog::EngineModel.load_file(path) }
+  def load_seeds = Catalog::SEEDS.glob("products/*.yml").sort.each { |path| Catalog::Product.load_file(path) }
 
-  test "the catalog offers at least 15 engines, each with plans that are valid owner plans" do
+  test "the catalog offers engines and propellers, each with plans that are valid owner plans" do
     load_seeds
-    assert_operator Catalog::EngineModel.count, :>=, 15
-    assert_equal %w[ Mercury Nanni Suzuki Volvo\ Penta Yamaha Yanmar ], Catalog::EngineModel.distinct.pluck(:brand).sort
-    Catalog::EngineModel.includes(maintenance_plans: :plan_parts).find_each do |model|
+    assert_operator Catalog::Product.engine.count, :>=, 15
+    assert_equal %w[ Mercury Nanni Suzuki Volvo\ Penta Yamaha Yanmar ], Catalog::Product.engine.distinct.pluck(:brand).sort
+    assert_equal [ "Max-Prop Boomerang", "Max-Prop Easy", "Max-Prop Whisper" ], Catalog::Product.propeller.map(&:name).sort
+    Catalog::Product.includes(maintenance_plans: :plan_parts).find_each do |model|
       assert model.maintenance_plans.any?, model.name
-      assert model.maintenance_plans.one?(&:wintering?), "#{model.name}: one wintering plan"
+      assert model.maintenance_plans.one?(&:wintering?), "#{model.name}: one wintering plan" if model.engine?
+      assert model.propulsion.present?, model.name if model.engine?
       model.maintenance_plans.each do |plan|
         assert plan.valid?, "#{model.name}, #{plan.title}: #{plan.errors.full_messages}"
         plan.plan_parts.each do |part|
@@ -23,7 +25,7 @@ class Catalog::EngineModelTest < ActiveSupport::TestCase
 
   test "loading is replayable" do
     load_seeds
-    counts = -> { [ Catalog::EngineModel.count, Catalog::MaintenancePlan.count, Catalog::PlanPart.count ] }
+    counts = -> { [ Catalog::Product.count, Catalog::MaintenancePlan.count, Catalog::PlanPart.count ] }
     before = counts.()
 
     load_seeds
@@ -32,7 +34,7 @@ class Catalog::EngineModelTest < ActiveSupport::TestCase
   end
 
   test "reads a quantity from the engine, puts its name in part names, leaves out what it does not give" do
-    model = Catalog::EngineModel.find_by!(slug: "yanmar-3ym30")
+    model = Catalog::Product.find_by!(slug: "yanmar-3ym30")
     model.load_plans([
       { key: "oil", title: "Vidange %{model}", interval_months: 12, parts: [
         { name: "Huile", unit: "liter", quantity: "oil_capacity_liters" },
@@ -51,13 +53,20 @@ class Catalog::EngineModelTest < ActiveSupport::TestCase
     copy = equipment(:port_engine).maintenance_plans.create!(title: "Vidange", interval_months: 12,
       catalog_maintenance_plan: catalog_maintenance_plans(:ym_wintering))
 
-    catalog_engine_models(:yanmar_3ym30).load_plans([ { key: "oil", title: "Vidange huile moteur", interval_hours: 150 } ])
+    catalog_products(:yanmar_3ym30).load_plans([ { key: "oil", title: "Vidange huile moteur", interval_hours: 150 } ])
 
     assert_not Catalog::MaintenancePlan.exists?(catalog_maintenance_plans(:ym_wintering).id)
     assert_nil copy.reload.catalog_maintenance_plan_id
   end
 
   test "name" do
-    assert_equal "Volvo Penta D2-40", catalog_engine_models(:volvo_d2_40).name
+    assert_equal "Volvo Penta D2-40", catalog_products(:volvo_d2_40).name
+  end
+
+  test "an engine needs its propulsion, a propeller none" do
+    assert Catalog::Product.new(slug: "x", brand: "Max-Prop", model_ref: "Easy", source: "Notice", kind: :propeller).valid?
+    engine = Catalog::Product.new(slug: "y", brand: "Yanmar", model_ref: "3YM30", source: "Manuel", kind: :engine)
+    assert engine.invalid?
+    assert_raises(ActiveRecord::StatementInvalid) { engine.save!(validate: false) }
   end
 end

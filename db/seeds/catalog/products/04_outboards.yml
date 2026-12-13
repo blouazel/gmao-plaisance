@@ -1,5 +1,6 @@
 # Moteurs hors-bord quatre temps : plans d'entretien des manuels (format : voir 01_volvo_penta.yml).
 # Les quantités d'huile varient selon les versions : à lire dans le manuel, pas copiées dans le stock.
+kind: engine
 position: 4
 
 shared_plans:
@@ -49,7 +50,7 @@ shared_plans:
     season: wintering
     instructions: Rincer à l'eau douce, vidanger la cuve du carburateur ou ajouter un stabilisant, brumiser les cylindres, ranger le moteur vertical.
 
-engines:
+products:
   - slug: yamaha-f6
     brand: Yamaha
     model_ref: F6

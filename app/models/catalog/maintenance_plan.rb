@@ -1,28 +1,28 @@
-# One operation of an engine's manufacturer plan ("Vidange huile moteur,
+# One operation of a product's manufacturer plan ("Vidange huile moteur,
 # 250 h ou 12 mois"), with the parts it uses. Same triggers as an owner's
 # MaintenancePlan: months and/or hours, or a season.
 class Catalog::MaintenancePlan < ApplicationRecord
-  belongs_to :engine_model, inverse_of: :maintenance_plans
+  belongs_to :product, inverse_of: :maintenance_plans
   has_many :plan_parts, -> { order(:id) }, dependent: :destroy, inverse_of: :maintenance_plan
   has_many :copies, class_name: "::MaintenancePlan", foreign_key: :catalog_maintenance_plan_id,
     dependent: :nullify, inverse_of: :catalog_maintenance_plan
 
   enum :season, ::MaintenancePlan.seasons, validate: { allow_nil: true }
 
-  validates :key, presence: true, uniqueness: { scope: :engine_model_id }
+  validates :key, presence: true, uniqueness: { scope: :product_id }
   validates :title, presence: true, length: { maximum: 100 }
   validates :interval_months, numericality: { only_integer: true, in: 1..240 }, allow_nil: true
   validates :interval_hours, numericality: { only_integer: true, in: 1..100_000 }, allow_nil: true
   validate :one_trigger
 
-  # See Catalog::EngineModel.load_file.
+  # See Catalog::Product.load_file.
   def load_parts(items, quantities: {})
     kept = items.filter_map do |item|
       quantity = item.fetch(:quantity)
       quantity = quantities[quantity.to_sym] if quantity.is_a?(String)
       next unless quantity
 
-      part = plan_parts.find_or_initialize_by(name: item.fetch(:name).gsub("%{model}", engine_model.name))
+      part = plan_parts.find_or_initialize_by(name: item.fetch(:name).gsub("%{model}", product.name))
       part.update!(reference: item[:reference], unit: item.fetch(:unit, "piece"), quantity: quantity)
       part.id
     end
