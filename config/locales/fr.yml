@@ -531,7 +531,7 @@ fr:
         plans_source: "Plans copiés du catalogue (%{name}). Source : %{source}"
         engine_model: "Plan d'entretien constructeur"
         choose_engine_model: "Choisir le moteur…"
-        engine_model_hint: "Copie les opérations du manuel (vidanges, filtres, turbine…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui et des heures relevées."
+        engine_model_hint: "Copie les opérations du manuel (vidanges, filtres, turbine…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui et des heures relevées ; sans compteur d'heures, le calendrier seul compte."
         copy_plans: "Copier le plan constructeur"
       new:
         title: "Nouvel équipement"
@@ -551,7 +551,7 @@ fr:
         category_hint: "Laissée vide, elle reprend celle de l'équipement parent."
         documents_hint: "Manuel, garantie, schéma : PDF ou photo, %{size} Mo au maximum par fichier."
         no_engine_model: "Aucun (équipement libre)"
-        engine_model_hint: "Pour un moteur : marque, modèle, compteur d'heures et plan d'entretien du constructeur sont remplis pour vous, et ses pièces ajoutées au stock."
+        engine_model_hint: "Pour un moteur : la marque, le modèle et le plan d'entretien du constructeur sont remplis pour vous, et ses pièces ajoutées au stock. Sans compteur d'heures, le plan suit le calendrier seul."
         submit_new: "Ajouter l'équipement"
         submit_edit: "Enregistrer"
       create:
