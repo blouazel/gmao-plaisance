@@ -56,10 +56,33 @@ Le nœud Tailscale du Pi porte CoachOpti et son Funnel public (port 443) : GMAO 
 2. Sur le Pi : `bin/setup-pi`. Il installe le service et indique la commande de connexion, à lancer une fois :
    `sudo tailscale --socket=/run/gmao-plaisance-tailscale/tailscaled.sock up --hostname=gmao`, puis ouvrir le lien affiché.
 3. Relancer `bin/setup-pi` : il publie l'app avec `tailscale serve` sur ce nœud et affiche son adresse.
-4. Mettre cette adresse (sans `https://`) dans `APP_HOST` de `~/.config/gmao-plaisance/env`, puis `sudo systemctl restart gmao-plaisance-web`.
+4. Mettre cette adresse (sans `https://`) dans `APP_HOST` de `~/.config/gmao-plaisance/env`, et `APP_PROTOCOL=https` (liens des e-mails), puis `sudo systemctl restart gmao-plaisance-web`.
 5. Sur le téléphone : Tailscale avec le même compte, ouvrir l'adresse et l'ajouter à l'écran d'accueil.
 
 Pour agir sur ce nœud, toujours passer `--socket=/run/gmao-plaisance-tailscale/tailscaled.sock` à `tailscale` ; sans cette option, la commande vise le nœud de CoachOpti.
+
+## E-mails (Brevo)
+
+Les rappels d'entretien, le résumé du lundi et le lien « mot de passe oublié » partent par le SMTP de Brevo (offre gratuite, 300 e-mails par jour) : une IP résidentielle est mal acceptée par les messageries.
+
+1. Créer un compte sur brevo.com.
+2. Vérifier l'expéditeur : *Expéditeurs, domaines et IP dédiées* > *Expéditeurs* > *Ajouter un expéditeur*, avec l'adresse qui enverra les e-mails, puis saisir le code reçu.
+3. Créer une clé SMTP : *SMTP & API* > onglet *SMTP* > *Générer une nouvelle clé SMTP*. Noter l'identifiant (`…@smtp-brevo.com`) et la clé (affichée une seule fois).
+4. Sur le Pi, dans `~/.config/gmao-plaisance/env` (jamais dans git) :
+
+   ```
+   SMTP_ADDRESS=smtp-relay.brevo.com
+   SMTP_PORT=587
+   SMTP_USERNAME=…@smtp-brevo.com
+   SMTP_PASSWORD=<clé SMTP>
+   MAILER_FROM=<adresse vérifiée à l'étape 2, sans nom>
+   APP_PROTOCOL=https
+   ```
+
+   puis `sudo systemctl restart gmao-plaisance-web`.
+5. Dans l'app : cloche en haut > *Envoyer un e-mail d'essai*. S'il n'arrive pas, regarder les indésirables puis `journalctl -u gmao-plaisance-web | grep -i smtp` (erreur 535 : identifiant ou clé ; 450 « not yet activated » : demander l'activation de l'envoi transactionnel au support Brevo).
+
+Les rappels sont vérifiés toutes les heures et partent à partir de 7 h, heure du compte ; un rappel qui n'a pas pu partir (SMTP indisponible) n'est pas noté comme envoyé et repart l'heure suivante.
 
 ## Sauvegardes
 

@@ -63,6 +63,12 @@
     <% end %>
   </fieldset>
 
+  <div class="field field--check">
+    <%= form.check_box :reminders_enabled, aria: { describedby: "reminders-hint" } %>
+    <%= form.label :reminders_enabled %>
+    <small class="field__hint" id="reminders-hint"><%= t(".reminders_hint") %></small>
+  </div>
+
   <% if boat.new_record? %>
     <%= render "boats/outfitting", outfitting: outfitting %>
   <% end %>

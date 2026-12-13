@@ -1,0 +1,12 @@
+<h1 style="margin:0 0 4px;font-size:20px;line-height:1.3"><%= t(".title", count: @tasks.size) %></h1>
+<p style="margin:0 0 12px;color:#52606f"><%= t(".intro", count: @tasks.size) %></p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+  <%= render partial: "maintenance_mailer/task", collection: @tasks, locals: { today: @today, show_boat: true } %>
+</table>
+
+<p style="margin:20px 0 0">
+  <%= link_to t(".open"), root_url, style: "display:inline-block;background:#0b3b6a;color:#ffffff;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none" %>
+</p>
+
+<%= render "maintenance_mailer/footer" %>

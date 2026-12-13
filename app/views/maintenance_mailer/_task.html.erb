@@ -1,0 +1,9 @@
+<tr>
+  <td style="padding:12px 0;border-top:1px solid #dde3ea;vertical-align:top">
+    <%= link_to task.title, boat_maintenance_task_url(task.boat, task), style: "color:#0a1c30;font-weight:600;text-decoration:none" %>
+    <div style="color:#52606f;font-size:14px"><%= mail_task_context(task, show_boat: show_boat) %></div>
+  </td>
+  <td style="padding:12px 0 12px 12px;border-top:1px solid #dde3ea;vertical-align:top;text-align:right">
+    <%= mail_status_pill(task, today: today) %>
+  </td>
+</tr>

@@ -1,0 +1,25 @@
+<%= t(".title") %>
+
+<%= t(".intro", date: l(@today, format: :long)) %>
+<% @boats.each do |boat| %>
+<% schedule = @schedules.fetch(boat) %>
+
+<%= boat.name.upcase %>
+<%= t(".counts", overdue: schedule.count(:overdue), due_soon: schedule.count(:due_soon), upcoming: schedule.count(:upcoming)) %>
+<% urgent = schedule.overdue + schedule.due_soon %>
+<% if urgent.any? %>
+<% urgent.each do |task| %>
+- <%= task.title %> : <%= mail_status_text(task, today: @today) %> (<%= mail_task_context(task, show_boat: false) %>)
+<% end %>
+<% else %>
+<%= t(".all_clear") %>
+<% end %>
+<% end %>
+<% if @shopping_list.any? %>
+
+<%= t(".to_buy_title") %> : <%= @shopping_list.map { |entry| entry.part.name }.to_sentence %>
+<% end %>
+
+<%= t(".open") %> : <%= root_url %>
+
+<%= t("maintenance_mailer.footer.why") %> <%= t("maintenance_mailer.footer.settings") %> : <%= edit_reminder_settings_url %>

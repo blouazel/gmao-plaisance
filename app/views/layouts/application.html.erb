@@ -42,6 +42,10 @@
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
         <% end %>
         <% if authenticated? %>
+          <%= render Gb::ButtonComponent.new(variant: :secondary, icon_only: true, href: edit_reminder_settings_path,
+                title: t("app.reminder_settings"), aria: { label: t("app.reminder_settings") }) do %>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <% end %>
           <%= form_with url: session_path, method: :delete do %>
             <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit, icon_only: true,
                   title: t("app.sign_out"), aria: { label: t("app.sign_out") }) do %>

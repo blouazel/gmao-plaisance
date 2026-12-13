@@ -11,6 +11,7 @@ class MaintenanceTask < ApplicationRecord
   belongs_to :equipment
   belongs_to :maintenance_plan, optional: true
   has_one :intervention, dependent: :nullify
+  has_many :reminder_deliveries, dependent: :delete_all
   has_one_attached :photo
 
   enum :kind, { preventive: 0, corrective: 1 }, validate: true
@@ -30,6 +31,9 @@ class MaintenanceTask < ApplicationRecord
   validates :due_hours, :baseline_hours, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validate :equipment_on_boat
   validate :plan_on_equipment
+
+  # A new due date or due hours is a new deadline: its reminders start over.
+  after_update :forget_reminders, if: -> { saved_change_to_due_on? || saved_change_to_due_hours? }
 
   # Open tasks with what the status needs: plan, equipment and its latest
   # reading, boat and owner.
@@ -65,6 +69,10 @@ class MaintenanceTask < ApplicationRecord
   end
 
   private
+    def forget_reminders
+      reminder_deliveries.delete_all
+    end
+
     def equipment_on_boat
       errors.add(:equipment, :invalid) if equipment && boat && equipment.boat_id != boat_id
     end
