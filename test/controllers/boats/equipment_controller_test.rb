@@ -117,17 +117,20 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     assert_select ".fab-dock a[href=?]", new_boat_intervention_path(@boat, equipment_id: equipment(:port_engine).id)
   end
 
-  test "the new form offers the engines and propellers of the catalog by brand" do
+  test "the form suggests the makes and models of the catalog" do
     get new_boat_equipment_path(@boat)
 
-    assert_select "select[name='equipment[catalog_product_id]'] optgroup[label='Yanmar · moteurs'] option", "Yanmar 3YM30 · 29\u00A0ch · in-bord"
-    assert_select "select[name='equipment[catalog_product_id]'] optgroup[label='Max-Prop · hélices'] option", "Max-Prop Easy"
+    assert_select "input[name='equipment[brand]'][list=catalog-brands]"
+    assert_select "datalist#catalog-brands option[value=?]", "Yanmar"
+    assert_select "datalist#catalog-brands option[value=?]", "Max-Prop"
+    assert_select "datalist#catalog-models option[value=?]", "3YM30"
+    assert_select ".catalog-offer[hidden] input[name='equipment[apply_catalog_plan]'][disabled]"
   end
 
-  test "create an engine from the catalog copies its manufacturer plans" do
+  test "create an engine of a make and model of the catalog applies its manufacturer plans" do
     assert_difference -> { MaintenancePlan.count }, 3 do
       post boat_equipment_index_path(@boat), params: { equipment: {
-        name: "", parent_id: equipment(:propulsion).id, catalog_product_id: catalog_products(:yanmar_3ym30).id
+        name: "Moteur", parent_id: equipment(:propulsion).id, brand: " yanmar ", model_ref: "3ym30", apply_catalog_plan: "1"
       } }
     end
 
@@ -135,5 +138,38 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to boat_equipment_path(@boat, engine)
     assert_equal "Moteur ajouté avec 3 opérations d'entretien du constructeur.", flash[:notice]
     assert_equal "Yanmar 3YM30", engine.make_and_model
+    assert_equal catalog_products(:yanmar_3ym30), engine.catalog_product
+  end
+
+  test "the plan is not applied when unchecked, nor for a make and model out of the catalog" do
+    assert_no_difference -> { MaintenancePlan.count } do
+      post boat_equipment_index_path(@boat), params: { equipment: { name: "Moteur", brand: "Yanmar", model_ref: "3YM30", apply_catalog_plan: "0" } }
+      post boat_equipment_index_path(@boat), params: { equipment: { name: "Moteur", brand: "Beta Marine", model_ref: "25", apply_catalog_plan: "1" } }
+    end
+
+    assert_equal "Beta Marine 25", @boat.equipment.reorder(:id).last.make_and_model
+    assert_nil @boat.equipment.reorder(:id).last.catalog_product
+  end
+
+  test "the form offers the plan when the make and model are already those of the catalog" do
+    get edit_boat_equipment_path(@boat, equipment(:port_engine))
+
+    assert_select ".catalog-offer:not([hidden]) label", "Appliquer le plan d'entretien constructeur du Yanmar 3YM30"
+    assert_select ".catalog-offer input[name='equipment[apply_catalog_plan]'][checked]:not([disabled])"
+  end
+
+  test "editing an engine into a model of the catalog applies its plans once" do
+    engine = equipment(:starboard_engine)
+
+    assert_difference -> { engine.maintenance_plans.count }, 3 do
+      patch boat_equipment_path(@boat, engine), params: { equipment: { model_ref: "3YM30", apply_catalog_plan: "1" } }
+    end
+    assert_equal "Équipement enregistré, avec 3 opérations d'entretien du Yanmar 3YM30.", flash[:notice]
+
+    assert_no_difference -> { engine.maintenance_plans.count } do
+      patch boat_equipment_path(@boat, engine), params: { equipment: { name: "Moteur", apply_catalog_plan: "1" } }
+    end
+    get edit_boat_equipment_path(@boat, engine)
+    assert_select ".catalog-offer", 0
   end
 end

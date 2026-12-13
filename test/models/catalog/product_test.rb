@@ -69,4 +69,10 @@ class Catalog::ProductTest < ActiveSupport::TestCase
     assert engine.invalid?
     assert_raises(ActiveRecord::StatementInvalid) { engine.save!(validate: false) }
   end
+
+  test "matching finds a product by make and model, whatever the case and the spaces" do
+    assert_equal catalog_products(:volvo_d2_40), Catalog::Product.matching(" volvo  penta ", "d2-40")
+    assert_nil Catalog::Product.matching("Volvo Penta", "D2-55")
+    assert_nil Catalog::Product.matching("", "D2-40")
+  end
 end
