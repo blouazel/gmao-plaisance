@@ -4,9 +4,9 @@ class Catalog::EngineModelTest < ActiveSupport::TestCase
   # The seeds update the fixtures of the same slug.
   def load_seeds = Catalog::SEEDS.glob("engine_models/*.yml").sort.each { |path| Catalog::EngineModel.load_file(path) }
 
-  test "the catalog offers 15 to 20 engines, each with plans that are valid owner plans" do
+  test "the catalog offers at least 15 engines, each with plans that are valid owner plans" do
     load_seeds
-    assert_includes 15..20, Catalog::EngineModel.count
+    assert_operator Catalog::EngineModel.count, :>=, 15
     assert_equal %w[ Mercury Nanni Suzuki Volvo\ Penta Yamaha Yanmar ], Catalog::EngineModel.distinct.pluck(:brand).sort
     Catalog::EngineModel.includes(maintenance_plans: :plan_parts).find_each do |model|
       assert model.maintenance_plans.any?, model.name

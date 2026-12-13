@@ -144,3 +144,100 @@ engines:
       - *volvo_coolant
       - *volvo_wintering
       - *volvo_recommissioning
+
+  # Série 2000 : manuel d'instructions 2001, 2002, 2003, 2003T (7746295, 09-1998), fourni par Briac.
+  # Contrôles quotidiens (niveaux) et tous les quinze jours (huile d'inverseur, courroie) non repris ;
+  # huile de l'inverseur MS2 ou de l'embase 120S : plan de l'équipement Inverseur ou Embase.
+  - &volvo_2000
+    slug: volvo-penta-2001
+    brand: Volvo Penta
+    model_ref: "2001"
+    propulsion: inboard
+    power_hp: 9
+    oil_capacity_liters: 1.4
+    source: Manuel d'instructions Volvo Penta 2001, 2002, 2003, 2003T (réf. 7746295, 1998). Puissance d'après la documentation commerciale.
+    plans: &volvo_2000_plans
+      - &v2_oil
+        key: oil
+        title: Vidange huile moteur
+        interval_hours: 100
+        interval_months: 12
+        instructions: Moteur à température, aspirer l'huile par le trou de la jauge, refaire le niveau. Huile CD, SAE 15W-40.
+        parts:
+          - { name: Huile moteur 15W-40 CD, unit: liter, quantity: oil_capacity_liters }
+      - &v2_oil_filter
+        key: oil_filter
+        title: Remplacement du filtre à huile
+        interval_hours: 200
+        interval_months: 24
+        instructions: Une vidange sur deux, et la première fois après 20 h. Huiler le joint, visser au contact puis un demi-tour seulement. Contrôler l'absence de fuite moteur tournant.
+        parts:
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - &v2_impeller
+        key: impeller
+        title: Contrôle de la turbine de pompe à eau de mer
+        interval_hours: 100
+        interval_months: 12
+        instructions: Fermer la vanne d'eau de mer, déposer le couvercle, remplacer la turbine si elle est endommagée. Remonter avec un joint neuf.
+        parts:
+          - { name: "Turbine de pompe à eau de mer %{model}", unit: piece, quantity: 1 }
+      - &v2_silencer
+        key: intake_silencer
+        title: Nettoyage du silencieux d'admission
+        interval_months: 12
+        instructions: Une fois par saison. Le laver dans de l'essence minérale et bien le rincer.
+      - &v2_valves
+        key: valve_clearance
+        title: Contrôle du jeu aux culbuteurs
+        interval_hours: 100
+        interval_months: 12
+        instructions: Par un atelier agréé. Jeu à chaud de 0,30 mm à l'admission et à l'échappement.
+      - &v2_vacuum
+        key: vacuum_valve
+        title: Nettoyage de la valve à dépression
+        interval_months: 12
+        instructions: Au moins une fois par an. Nettoyer la membrane, la remplacer si elle est déformée. Remonter valve en bas, couvercle serré à 2 Nm.
+      - &v2_wintering
+        key: wintering
+        title: Hivernage du moteur
+        season: wintering
+        instructions: Vidanger moteur et inverseur, remplacer les filtres à huile et à carburant, purger l'alimentation. Faire passer un mélange moitié eau douce, moitié glycol dans le circuit d'eau de mer, déposer la turbine et la garder au sec, recharger la batterie.
+        parts:
+          - { name: "Filtre à carburant %{model}", unit: piece, quantity: 1 }
+      - &v2_recommissioning
+        key: recommissioning
+        title: Remise en service du moteur
+        season: recommissioning
+        instructions: Remonter la turbine, ouvrir la vanne d'eau de mer, vérifier les niveaux et l'absence de fuite, contrôler la sortie d'eau à l'échappement au premier démarrage.
+
+  - <<: *volvo_2000
+    slug: volvo-penta-2002
+    model_ref: "2002"
+    power_hp: 18
+    oil_capacity_liters: 2.75
+
+  - <<: *volvo_2000
+    slug: volvo-penta-2003
+    model_ref: "2003"
+    power_hp: 28
+    oil_capacity_liters: 4.1
+
+  - <<: *volvo_2000
+    slug: volvo-penta-2003t
+    model_ref: 2003T
+    power_hp: 43
+    oil_capacity_liters: 4.3
+    plans:
+      - *v2_oil
+      - *v2_oil_filter
+      - *v2_impeller
+      - key: intake_silencer
+        title: Remplacement du silencieux d'admission
+        interval_months: 24
+        instructions: Sur le 2003T, le silencieux d'admission se remplace toutes les deux saisons au lieu d'être nettoyé.
+        parts:
+          - { name: "Silencieux d'admission %{model}", unit: piece, quantity: 1 }
+      - *v2_valves
+      - *v2_vacuum
+      - *v2_wintering
+      - *v2_recommissioning
