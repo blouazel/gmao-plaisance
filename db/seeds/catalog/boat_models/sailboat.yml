@@ -102,7 +102,20 @@ equipment:
           - { key: reefing_line_3, name: Bosse de ris 3, preselected: false }
           - { key: tack_reefing_line, name: Bosse d'empointure }
       - { key: furler, name: Enrouleur de génois }
-      - { key: winches, name: Winchs }
+      - key: winches
+        name: Winchs
+        children:
+          - key: halyard_winches
+            name: Winchs de piano
+            children:
+              - { key: halyard_winch_port, name: Winch de piano bâbord }
+              - { key: halyard_winch_starboard, name: Winch de piano tribord }
+          - key: genoa_winches
+            name: Winchs d'écoutes de génois
+            children:
+              - { key: genoa_winch_port, name: Winch d'écoute de génois bâbord }
+              - { key: genoa_winch_starboard, name: Winch d'écoute de génois tribord }
+          - { key: mast_winch, name: Winch de pied de mât }
       - { key: clutches, name: Bloqueurs }
       - { key: blocks, name: Poulies et renvois }
       - { key: genoa_tracks, name: Rails et chariots de génois }
