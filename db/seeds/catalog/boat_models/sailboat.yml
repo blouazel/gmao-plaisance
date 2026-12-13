@@ -88,7 +88,12 @@ equipment:
           - { key: solent_halyard, name: Drisse de solent, preselected: false }
           - { key: topping_lift, name: Balancine de GV }
           - { key: pole_topping_lift, name: Balancine de tangon }
-      - { key: sheets, name: Écoutes }
+      - key: sheets
+        name: Écoutes
+        children:
+          - { key: mainsheet, name: Écoute de GV }
+          - { key: genoa_sheets, name: Écoutes de génois }
+          - { key: spinnaker_sheets, name: Écoutes de spi }
       - { key: reefing_lines, name: Bosses de ris }
       - { key: furler, name: Enrouleur de génois }
       - { key: winches, name: Winchs }
