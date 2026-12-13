@@ -41,6 +41,17 @@ class Equipment < ApplicationRecord
     port? || starboard? ? "#{name} #{self.class.human_attribute_name("side.#{side}").downcase}" : name
   end
 
+  # Whether a manufacturer plan of the catalog can be copied onto it: an
+  # engine not linked to the catalog yet. An engine is one with an hour
+  # meter, the engine of a boat template, or one named so ("Moteur
+  # tribord", "Hors-bord"), even when its hour meter was left unchecked.
+  def engine_fittable?
+    return false if catalog_engine_model_id
+
+    tracks_hours? || catalog_equipment_model&.key == Boat::Outfitting::ENGINE_KEY ||
+      name.to_s.match?(/\A(moteur|hors-bord)\b/i)
+  end
+
   def make_and_model
     [ brand, model_ref ].compact.join(" ").presence
   end

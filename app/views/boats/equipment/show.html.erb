@@ -93,7 +93,7 @@
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_maintenance_plan_path(@boat, @equipment)).with_content(t(".add_plan")) %>
   </div>
-  <% if @equipment.tracks_hours? && @equipment.catalog_engine_model.nil? %>
+  <% if @equipment.engine_fittable? %>
     <%= form_with scope: :engine_fitting, url: boat_equipment_engine_fitting_path(@boat, @equipment), class: "card form engine-fitting" do |form| %>
       <div class="field">
         <%= form.label :engine_model_id, t(".engine_model") %>

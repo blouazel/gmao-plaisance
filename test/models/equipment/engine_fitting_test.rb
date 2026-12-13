@@ -26,17 +26,16 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
     assert_not engine.tracks_hours?
   end
 
-  test "fills the make, the model and the hour meter, and names an unnamed engine" do
+  test "fills the make and the model, and names an unnamed engine" do
     engine = fit(new_engine(name: "", brand: "Ianmar")).equipment
 
     assert_equal "Moteur", engine.name
     assert_equal [ "Yanmar", "3YM30" ], [ engine.brand, engine.model_ref ]
-    assert engine.tracks_hours?
     assert_equal catalog_engine_models(:yanmar_3ym30), engine.catalog_engine_model
   end
 
   test "copies the manufacturer plans with their catalog link and opens their tasks" do
-    engine = fit(new_engine(installed_on: Date.new(2026, 5, 1))).equipment
+    engine = fit(new_engine(installed_on: Date.new(2026, 5, 1), tracks_hours: true)).equipment
 
     plans = engine.maintenance_plans.reorder(:id).to_a
     assert_equal [ "Vidange huile moteur", "Remplacement du filtre à huile", "Hivernage du moteur" ], plans.map(&:title)
@@ -52,6 +51,22 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
     assert_equal Date.new(2027, 10, 15), plans.last.open_task.due_on
   end
 
+  test "without an hour meter, the plans keep their calendar or season, a plan in hours alone is left out" do
+    catalog_engine_models(:yanmar_3ym30).maintenance_plans.create!(key: "hours_only", title: "Contrôle des injecteurs", interval_hours: 1000)
+    engine = fit(new_engine(installed_on: Date.new(2026, 5, 1))).equipment
+
+    assert_not engine.tracks_hours?
+    plans = engine.maintenance_plans.reorder(:id).to_a
+    assert_equal [ "Vidange huile moteur", "Remplacement du filtre à huile", "Hivernage du moteur" ], plans.map(&:title)
+    assert_equal [ [ nil, 12 ], [ nil, 12 ], [ nil, nil ] ], plans.map { [ it.interval_hours, it.interval_months ] }
+
+    oil_change = plans.first.open_task
+    assert_equal [ Date.new(2027, 5, 1), nil ], [ oil_change.due_on, oil_change.due_hours ]
+    assert_equal :upcoming, oil_change.deadline.status
+    travel_to Date.new(2027, 5, 2)
+    assert_equal :overdue, oil_change.reload.deadline.status
+  end
+
   test "an engine with readings counts its plans from today and its current hours" do
     engine = equipment(:port_engine)
     engine.maintenance_plans.destroy_all
@@ -64,7 +79,7 @@ class Equipment::EngineFittingTest < ActiveSupport::TestCase
   end
 
   test "reuses a part of the stock with the same reference and adds the others to the common stock" do
-    engine = new_engine
+    engine = new_engine(tracks_hours: true)
 
     assert_difference -> { @user.parts.count }, 1 do
       fit(engine)
