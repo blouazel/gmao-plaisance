@@ -201,7 +201,7 @@ equipment:
     children:
       - { key: liferaft, name: Radeau de survie }
       - { key: lifejackets, name: Gilets de sauvetage }
-      - { key: harnesses, name: Harnais et longes }
+      - { key: harnesses, name: Harnais }
       - { key: flares, name: Feux à main et fusées }
       - { key: fire_extinguishers, name: Extincteurs }
       - { key: fire_blanket, name: Couverture anti-feu }
