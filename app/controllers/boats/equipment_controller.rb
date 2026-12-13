@@ -11,10 +11,12 @@ class Boats::EquipmentController < ApplicationController
     @equipment = @boat.equipment.new(parent: parent_from_params)
   end
 
-  # With a product of the catalog (engine, propeller), its manufacturer plans are copied too.
+  # When the make and model typed are those of a product of the catalog
+  # (engine, propeller) and the owner keeps "apply the plan" checked, its
+  # manufacturer plans are copied too.
   def create
     @equipment = @boat.equipment.new(equipment_params)
-    fitting = Equipment::CatalogFitting.new(@equipment, product_id: params.dig(:equipment, :catalog_product_id))
+    fitting = Equipment::CatalogFitting.new(@equipment, product_id: product_to_apply&.id)
 
     if fitting.save
       redirect_to fitting.product ? boat_equipment_path(@boat, @equipment) : @boat,
@@ -28,8 +30,12 @@ class Boats::EquipmentController < ApplicationController
   end
 
   def update
-    if @equipment.update(equipment_params)
-      redirect_to boat_equipment_path(@boat, @equipment), notice: t(".success")
+    @equipment.assign_attributes(equipment_params)
+    fitting = Equipment::CatalogFitting.new(@equipment, product_id: product_to_apply&.id)
+
+    if fitting.save
+      redirect_to boat_equipment_path(@boat, @equipment),
+        notice: fitting.product ? t(".success_with_plans", name: fitting.product.name, count: @equipment.maintenance_plans.size) : t(".success")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -43,6 +49,12 @@ class Boats::EquipmentController < ApplicationController
   private
     def set_equipment
       @equipment = @boat.equipment.find(params[:id])
+    end
+
+    def product_to_apply
+      return if @equipment.catalog_product_id || params.dig(:equipment, :apply_catalog_plan) != "1"
+
+      Catalog::Product.matching(@equipment.brand, @equipment.model_ref)
     end
 
     def parent_from_params

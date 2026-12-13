@@ -17,6 +17,14 @@ class Catalog::Product < ApplicationRecord
 
   scope :ordered, -> { order(:position, :id) }
 
+  # The product of this make and model, whatever the case and the spaces:
+  # what the owner typed in the equipment form.
+  def self.matching(brand, model_ref)
+    return if brand.blank? || model_ref.blank?
+
+    find_by("lower(brand) = ? AND lower(model_ref) = ?", brand.squish.downcase, model_ref.squish.downcase)
+  end
+
   def name = "#{brand} #{model_ref}"
 
   # Creates or updates the products described in +path+, of the file's kind

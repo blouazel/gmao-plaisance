@@ -559,8 +559,9 @@ fr:
         no_category: "Aucune"
         category_hint: "Laissée vide, elle reprend celle de l'équipement parent."
         documents_hint: "Manuel, garantie, schéma : PDF ou photo, %{size} Mo au maximum par fichier."
-        no_product: "Aucun (équipement libre)"
-        catalog_product_hint: "Pour un moteur ou une hélice : la marque, le modèle et le plan d'entretien du constructeur sont remplis pour vous, et ses pièces ajoutées au stock. Sans compteur d'heures, le plan suit le calendrier seul."
+        brand_hint: "Les marques et modèles du catalogue sont suggérés ; sinon, saisissez-les librement."
+        apply_catalog_plan: "Appliquer le plan d'entretien constructeur du %{name}"
+        apply_catalog_plan_hint: "%{count} opérations du manuel, copiées avec leurs pièces dans votre stock. Sans compteur d'heures, le plan suit le calendrier seul."
         submit_new: "Ajouter l'équipement"
         submit_edit: "Enregistrer"
       create:
@@ -570,6 +571,9 @@ fr:
           other: "%{name} ajouté avec %{count} opérations d'entretien du constructeur."
       update:
         success: "Équipement enregistré."
+        success_with_plans:
+          one: "Équipement enregistré, avec 1 opération d'entretien du %{name}."
+          other: "Équipement enregistré, avec %{count} opérations d'entretien du %{name}."
       destroy:
         success: "%{name} supprimé."
       documents:

@@ -11,6 +11,12 @@ module CatalogProductsHelper
     grouped_options_for_select(groups, selected)
   end
 
+  # Makes and models of the catalog, for the suggestions of the equipment form.
+  def catalog_products_for_suggestions
+    Catalog::Product.ordered.left_joins(:maintenance_plans).group(:id).select("catalog_products.*, count(catalog_maintenance_plans.id) AS plans_count")
+      .map { |product| { brand: product.brand, model: product.model_ref, name: product.name, plans: product.plans_count } }
+  end
+
   def catalog_product_label(product)
     [ product.name, (t("catalog_products.power", value: product.power_hp) if product.power_hp),
       (t("catalog_products.propulsion.#{product.propulsion}") if product.propulsion) ].compact.join(" · ")
