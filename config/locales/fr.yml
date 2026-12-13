@@ -559,7 +559,7 @@ fr:
         no_category: "Aucune"
         category_hint: "Laissée vide, elle reprend celle de l'équipement parent."
         documents_hint: "Manuel, garantie, schéma : PDF ou photo, %{size} Mo au maximum par fichier."
-        brand_hint: "Les marques et modèles du catalogue sont suggérés ; sinon, saisissez-les librement."
+        brand_hint: "La suite proposée en gris vient du catalogue : touchez-la, ou appuyez sur Tab, pour l'accepter. Sinon, saisissez librement."
         apply_catalog_plan: "Appliquer le plan d'entretien constructeur du %{name}"
         apply_catalog_plan_hint: "%{count} opérations du manuel, copiées avec leurs pièces dans votre stock. Sans compteur d'heures, le plan suit le calendrier seul."
         submit_new: "Ajouter l'équipement"

@@ -337,3 +337,19 @@ a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .parts-extra .field:first-child { flex: 1 1 auto; }
 .parts-extra__quantity { flex: 0 0 7.5rem; }
 .plan-source { margin-top: var(--space-2); }
+
+/* Complétion en ligne (marque, modèle) : la suite proposée s'affiche en gris
+   derrière la saisie ; Tab, flèche droite, Entrée ou un toucher l'acceptent. */
+.autocomplete { position: relative; }
+.autocomplete__ghost {
+  position: absolute; inset: 0;
+  display: flex; align-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  font: 400 15px/22px var(--font-sans);
+  white-space: pre; overflow: hidden;
+  pointer-events: none;
+}
+.autocomplete__typed { visibility: hidden; }
+.autocomplete__rest { color: var(--ink-muted); pointer-events: auto; cursor: pointer; }
+.autocomplete__rest:empty { pointer-events: none; }

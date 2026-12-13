@@ -120,10 +120,11 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
   test "the form suggests the makes and models of the catalog" do
     get new_boat_equipment_path(@boat)
 
-    assert_select "input[name='equipment[brand]'][list=catalog-brands]"
-    assert_select "datalist#catalog-brands option[value=?]", "Yanmar"
-    assert_select "datalist#catalog-brands option[value=?]", "Max-Prop"
-    assert_select "datalist#catalog-models option[value=?]", "3YM30"
+    assert_select ".autocomplete input[name='equipment[brand]'][data-catalog-match-target=brand]"
+    assert_select ".autocomplete input[name='equipment[model_ref]'][data-catalog-match-target=model]"
+    products = JSON.parse(css_select("[data-controller=catalog-match]").first["data-catalog-match-products-value"])
+    assert_includes products, { "brand" => "Volvo Penta", "model" => "D2-40", "name" => "Volvo Penta D2-40", "plans" => 1 }
+    assert_includes products.map { it["brand"] }, "Max-Prop"
     assert_select ".catalog-offer[hidden] input[name='equipment[apply_catalog_plan]'][disabled]"
   end
 
