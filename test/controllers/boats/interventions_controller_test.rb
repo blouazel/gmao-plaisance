@@ -35,7 +35,8 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "select[name='intervention[maintenance_task_id]'] option[selected]", 0
     assert_select "select[name='intervention[maintenance_task_id]'] optgroup[label='Moteur bâbord'] option", 2
-    assert_select "select[name='intervention[equipment_id]'] option[selected][value='#{equipment(:port_engine).id}']"
+    assert_select "input[type=hidden][name='intervention[equipment_id]'][value='#{equipment(:port_engine).id}']"
+    assert_select "select#intervention_equipment_id_1 option[selected]", "Moteur bâbord" # Propulsion > Moteur bâbord
     assert_select "input[name='intervention[performed_on]'][value='2026-12-12']"
     assert_select "input[name='intervention[hours]'][value='1248']"
   end
@@ -222,7 +223,8 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     intervention = Intervention.last
 
     get edit_boat_intervention_path(@boat, intervention)
-    assert_select "select[name='intervention[equipment_id]']", 0
+    assert_select "input[name='intervention[equipment_id]']", 0
+    assert_select ".gb-cascade", 0
     assert_select ".field__hint", "Équipement : Moteur bâbord (celui de la tâche)."
 
     patch boat_intervention_path(@boat, intervention), params: { intervention: {

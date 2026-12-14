@@ -2,10 +2,7 @@
 <%= form_with model: [ boat, task ], class: "form" do |form| %>
   <%= render "shared/form_errors", record: task %>
 
-  <div class="field">
-    <%= form.label :equipment_id %>
-    <%= form.select :equipment_id, equipment_tree_options(boat.equipment), { include_blank: true }, required: true %>
-  </div>
+  <%= render Gb::EquipmentPickerComponent.new(form: form, equipment: boat.equipment) %>
   <div class="field">
     <%= form.label :title, t(".title") %>
     <%= form.text_field :title, required: true, maxlength: 100, placeholder: t(".title_placeholder"), autofocus: task.new_record? %>

@@ -20,9 +20,8 @@
             data: ({ conditional_target: "part", conditional_when: "present" } if creating) %>
     <% end %>
     <% unless intervention.closes_task? %>
-      <div class="field" data-conditional-target="part" data-conditional-when="blank">
-        <%= form.label :equipment_id %>
-        <%= form.select :equipment_id, equipment_tree_options(boat.equipment), { include_blank: true }, required: true %>
+      <div data-conditional-target="part" data-conditional-when="blank">
+        <%= render Gb::EquipmentPickerComponent.new(form: form, equipment: boat.equipment) %>
       </div>
     <% end %>
     <div class="field">
