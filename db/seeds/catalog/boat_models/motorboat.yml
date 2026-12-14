@@ -68,7 +68,8 @@ equipment:
       - key: deck
         name: Pont
         children:
-          - { key: hatches, name: Hublots et panneaux de pont }
+          - { key: hatches, name: Hublots }
+          - { key: deck_hatches, name: Panneaux de pont }
           - { key: rails, name: Balcons et mains courantes }
           - { key: cleats, name: Taquets }
           - { key: canopy, name: Taud et bimini }

@@ -149,12 +149,13 @@ equipment:
       - key: deck
         name: Pont
         children:
-          - { key: hatches, name: Hublots et panneaux de pont }
+          - { key: hatches, name: Hublots }
+          - { key: deck_hatches, name: Panneaux de pont }
           - { key: stanchions, name: Chandeliers et filières }
           - { key: pulpits, name: Balcons }
-          - { key: cleats, name: Taquets }
-          - { key: sprayhood, name: Capote de descente }
           - { key: bimini, name: Bimini, preselected: false }
+          - { key: sprayhood, name: Capote de descente }
+          - { key: cleats, name: Taquets }
 
   - key: steering
     name: Barre
