@@ -37,7 +37,8 @@ class Gb::EquipmentPickerComponentTest < ViewComponent::TestCase
     assert_equal [ [ equipment(:port_engine).id, "Moteur bâbord" ], [ equipment(:starboard_engine).id, "Moteur tribord" ] ],
       tree[equipment(:propulsion).id.to_s]
     assert_equal [ [ equipment(:impeller).id, "Turbine" ] ], tree[equipment(:port_engine).id.to_s]
-    assert_selector "template[data-equipment-picker-target=template]", visible: false
+    template = rendered_content[%r{<template data-equipment-picker-target="template">(.*)</template>}m, 1]
+    assert_equal [ "Aucun en particulier" ], template.scan(%r{<option[^>]*>([^<]*)</option>}).flatten # the controller adds the children
   end
 
   private

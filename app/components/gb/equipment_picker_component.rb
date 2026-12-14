@@ -56,15 +56,16 @@ module Gb
         tag.div(class: "field", data: { equipment_picker_target: ("level" if index) }) do
           safe_join([
             label_tag(id, top ? @form.object.class.human_attribute_name(@attribute) : t("gb.equipment_picker.sub_equipment")),
-            select_tag(nil, options(parent_id, chosen, top), id: id, required: top && @required,
+            select_tag(nil, options(parent_id, chosen, top, listed: !index.nil?), id: id, required: top && @required,
               data: { action: "equipment-picker#choose" })
           ])
         end
       end
 
-      def options(parent_id, chosen, top)
+      # The template lists no item: the controller adds the children of the choice.
+      def options(parent_id, chosen, top, listed:)
         blank = content_tag(:option, top ? "" : t("gb.equipment_picker.none"), value: "")
-        items = Array(@by_parent[parent_id]).map { |item| [ item.display_name, item.id ] }
+        items = listed ? Array(@by_parent[parent_id]).map { |item| [ item.display_name, item.id ] } : []
         safe_join([ blank, options_for_select(items, chosen) ])
       end
 
