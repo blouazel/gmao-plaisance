@@ -54,14 +54,23 @@ equipment:
     name: Coque et pont
     category: hull_and_deck
     children:
-      - { key: antifouling, name: Carène }
-      - { key: seacocks, name: Vannes et passe-coques }
-      - { key: trim_tabs, name: Flaps }
-      - { key: hatches, name: Hublots et panneaux de pont }
-      - { key: rails, name: Balcons et mains courantes }
-      - { key: cleats, name: Taquets }
-      - { key: swim_platform, name: Plateforme de bain et échelle }
-      - { key: canopy, name: Taud et bimini }
+      - key: underwater_hull
+        name: Œuvres vives
+        children:
+          - { key: antifouling, name: Carène }
+          - { key: seacocks, name: Vannes et passe-coques }
+          - { key: trim_tabs, name: Flaps }
+      - key: topsides
+        name: Œuvres mortes
+        children:
+          - { key: swim_platform, name: Plateforme de bain et échelle }
+      - key: deck
+        name: Pont
+        children:
+          - { key: hatches, name: Hublots et panneaux de pont }
+          - { key: rails, name: Balcons et mains courantes }
+          - { key: cleats, name: Taquets }
+          - { key: canopy, name: Taud et bimini }
 
   - key: steering
     name: Barre

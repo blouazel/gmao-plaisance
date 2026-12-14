@@ -138,14 +138,21 @@ equipment:
     name: Coque et pont
     category: hull_and_deck
     children:
-      - { key: antifouling, name: Carène }
-      - { key: seacocks, name: Vannes et passe-coques }
-      - { key: hatches, name: Hublots et panneaux de pont }
-      - { key: stanchions, name: Chandeliers et filières }
-      - { key: pulpits, name: Balcons }
-      - { key: cleats, name: Taquets }
-      - { key: sprayhood, name: Capote de descente }
-      - { key: bimini, name: Bimini, preselected: false }
+      - key: underwater_hull
+        name: Œuvres vives
+        children:
+          - { key: antifouling, name: Carène }
+          - { key: seacocks, name: Vannes et passe-coques }
+      - { key: topsides, name: Œuvres mortes }
+      - key: deck
+        name: Pont
+        children:
+          - { key: hatches, name: Hublots et panneaux de pont }
+          - { key: stanchions, name: Chandeliers et filières }
+          - { key: pulpits, name: Balcons }
+          - { key: cleats, name: Taquets }
+          - { key: sprayhood, name: Capote de descente }
+          - { key: bimini, name: Bimini, preselected: false }
 
   - key: steering
     name: Barre
