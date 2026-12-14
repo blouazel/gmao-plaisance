@@ -46,7 +46,7 @@ class BoatsController < ApplicationController
 
     def boat_params
       attributes = params.expect(boat: [ :kind, :name, :builder, :model_label, :year, :length_m, :registration, :home_port,
-        :wintering_on, :recommissioning_on, :photo, :remove_photo ])
+        :wintering_on, :recommissioning_on, :reminders_enabled, :photo, :remove_photo ])
       keep_attachments(@boat, attributes, one: :photo)
     end
 

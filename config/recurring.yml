@@ -10,6 +10,14 @@
 #     schedule: at 5am every day
 
 production:
+  # Email reminders and weekly digest: every hour, each account is handled from
+  # 7 am in its own time zone; replaying them never sends twice.
+  reminder_scan:
+    class: ReminderScanJob
+    schedule: every hour at minute 5
+  weekly_digest:
+    class: WeeklyDigestJob
+    schedule: every hour at minute 10
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

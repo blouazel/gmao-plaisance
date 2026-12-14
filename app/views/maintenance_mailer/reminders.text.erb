@@ -1,0 +1,13 @@
+<%= t(".title", count: @tasks.size) %>
+
+<%= t(".intro", count: @tasks.size) %>
+<% @tasks.each do |task| %>
+
+- <%= task.title %> : <%= mail_status_text(task, today: @today) %>
+  <%= mail_task_context(task) %>
+  <%= boat_maintenance_task_url(task.boat, task) %>
+<% end %>
+
+<%= t(".open") %> : <%= root_url %>
+
+<%= t("maintenance_mailer.footer.why") %> <%= t("maintenance_mailer.footer.settings") %> : <%= edit_reminder_settings_url %>

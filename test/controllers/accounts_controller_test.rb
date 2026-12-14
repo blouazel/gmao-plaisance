@@ -3,6 +3,16 @@ require "test_helper"
 class AccountsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:one) }
 
+  test "show sums up the email reminders and links to their settings" do
+    get account_path
+    assert_select "p", /30 et 7 jours avant une échéance/
+    assert_select "a[href=?]", edit_reminder_settings_path, "Régler les rappels"
+
+    users(:one).update!(reminders_enabled: false)
+    get account_path
+    assert_select "p", /Suspendus/
+  end
+
   test "show requires a signed-in user" do
     sign_out
     get account_path

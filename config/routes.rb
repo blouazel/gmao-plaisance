@@ -38,6 +38,13 @@ Rails.application.routes.draw do
     end
   end
 
+  # Email reminders of the account: delays, hours threshold, weekly digest, boats.
+  resource :reminder_settings, only: %i[ edit update ] do
+    scope module: :reminder_settings do
+      resource :test_email, only: :create
+    end
+  end
+
   # The spare parts stock, shared by the boats of the account.
   resources :parts do
     scope module: :parts do

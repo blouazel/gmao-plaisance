@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -283,6 +283,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
     t.check_constraint "quantity > 0::numeric", name: "plan_parts_quantity_positive"
   end
 
+  create_table "reminder_deliveries", force: :cascade do |t|
+    t.bigint "maintenance_task_id", null: false
+    t.integer "kind", null: false
+    t.integer "days_before", default: 0, null: false
+    t.datetime "sent_at", null: false
+    t.index ["maintenance_task_id", "kind", "days_before"], name: "index_reminder_deliveries_idempotence", unique: true
+    t.check_constraint "days_before >= 0", name: "reminder_deliveries_days_before_positive"
+    t.check_constraint "kind = ANY (ARRAY[0, 1, 2])", name: "reminder_deliveries_kind_known"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -320,6 +330,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
     t.datetime "updated_at", null: false
     t.boolean "weekly_digest", default: false, null: false
     t.integer "theme", default: 0, null: false
+    t.boolean "reminders_enabled", default: true, null: false
+    t.date "weekly_digest_sent_on"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.check_constraint "hours_threshold_pct >= 1 AND hours_threshold_pct <= 100", name: "users_hours_threshold_pct_range"
     t.check_constraint "theme = ANY (ARRAY[0, 1, 2])", name: "users_theme_known"
@@ -352,6 +364,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
   add_foreign_key "plan_parts", "catalog_plan_parts", on_delete: :nullify
   add_foreign_key "plan_parts", "maintenance_plans"
   add_foreign_key "plan_parts", "parts"
+  add_foreign_key "reminder_deliveries", "maintenance_tasks", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "stock_movements", "interventions", on_delete: :cascade
   add_foreign_key "stock_movements", "parts"

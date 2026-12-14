@@ -1,0 +1,67 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+<p class="muted"><%= t(".intro", email: @user.email_address) %></p>
+
+<div class="card">
+  <%= form_with model: @user, url: reminder_settings_path, method: :patch, class: "form" do |form| %>
+    <%= render "shared/form_errors", record: @user %>
+
+    <div class="field field--check">
+      <%= form.check_box :reminders_enabled, aria: { describedby: "reminders-hint" } %>
+      <%= form.label :reminders_enabled, t(".reminders_enabled") %>
+      <small class="field__hint" id="reminders-hint"><%= t(".reminders_hint") %></small>
+    </div>
+
+    <fieldset class="fieldset">
+      <legend><%= t(".days_legend") %></legend>
+      <p class="field__hint" id="days-hint"><%= t(".days_hint") %></p>
+      <div class="field-row field-row--3">
+        <% days = @user.reminder_days.first(ReminderSettingsController::REMINDER_SLOTS) %>
+        <% %w[first second third].first(ReminderSettingsController::REMINDER_SLOTS).each_with_index do |slot, index| %>
+          <div class="field">
+            <%= form.label "reminder_days_#{index}", t(".day_slot.#{slot}") %>
+            <%= form.number_field :reminder_days, multiple: true, id: "user_reminder_days_#{index}", value: days[index],
+                  min: 1, max: 365, inputmode: "numeric", class: "input--data", aria: { describedby: "days-hint" } %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <%= form.label :hours_threshold_pct, t(".hours_threshold_pct") %>
+      <%= form.number_field :hours_threshold_pct, min: 1, max: 100, required: true, inputmode: "numeric", class: "input--data",
+            aria: { describedby: "hours-hint" } %>
+      <small class="field__hint" id="hours-hint"><%= t(".hours_hint") %></small>
+    </div>
+
+    <div class="field field--check">
+      <%= form.check_box :weekly_digest, aria: { describedby: "digest-hint" } %>
+      <%= form.label :weekly_digest, t(".weekly_digest") %>
+      <small class="field__hint" id="digest-hint"><%= t(".digest_hint") %></small>
+    </div>
+
+    <% if @boats.any? %>
+      <fieldset class="fieldset">
+        <legend><%= t(".boats_legend") %></legend>
+        <%= hidden_field_tag "user[boat_ids][]", "", id: nil %>
+        <% @boats.each do |boat| %>
+          <div class="field field--check">
+            <%= check_box_tag "user[boat_ids][]", boat.id, boat.reminders_enabled?, id: "boat_#{boat.id}_reminders" %>
+            <%= label_tag "boat_#{boat.id}_reminders", boat.name %>
+          </div>
+        <% end %>
+      </fieldset>
+    <% end %>
+
+    <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".submit")) %>
+  <% end %>
+</div>
+
+<section class="section section-gap" aria-labelledby="test-email-title">
+  <h2 id="test-email-title"><%= t(".test_title") %></h2>
+  <p class="muted small"><%= t(".test_hint") %></p>
+  <%= button_to t(".test_submit"), reminder_settings_test_email_path, class: "gb-btn gb-btn--secondary" %>
+</section>
+
+<p class="links"><%= link_to t("app.back"), root_path %></p>

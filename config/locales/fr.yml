@@ -14,6 +14,7 @@ fr:
     cancel: "Annuler"
     optional: "facultatif"
     new_intervention: "Intervention"
+    reminder_settings: "Rappels par e-mail"
 
   # Espace insécable (la fine U+202F manque au sous-ensemble latin d'Inter) : « 1 248 h » ne se coupe jamais.
   number:
@@ -200,6 +201,7 @@ fr:
         reminder_days: "Jours de rappel"
         hours_threshold_pct: "Seuil d'heures moteur (%)"
         weekly_digest: "Résumé hebdomadaire"
+        reminders_enabled: "Rappels par e-mail"
         theme: "Thème"
       user/theme:
         auto: "Automatique"
@@ -528,6 +530,7 @@ fr:
       submit_edit: "Enregistrer"
       seasons: "Saisons"
       seasons_hint: "Dates des tâches d'hivernage et de remise en service, chaque année."
+      reminders_hint: "Un e-mail avant chaque échéance de ce bateau, selon vos réglages de rappels."
       day: "Jour"
       month: "Mois"
       photo_hint: "JPEG, PNG, WebP ou HEIC, %{size} Mo au maximum."
@@ -803,6 +806,10 @@ fr:
       title: "Compte"
       signed_in_as: "Connecté avec %{email}."
       preferences: "Préférences"
+      reminders: "Rappels par e-mail"
+      reminders_on: "Activés : %{days} jours avant une échéance, et quand il reste %{pct}\u00A0% des heures."
+      reminders_off: "Suspendus pour tout le compte."
+      reminders_edit: "Régler les rappels"
       theme_hint: "Automatique suit le réglage de l'appareil : clair le jour, sombre la nuit s'il est ainsi réglé."
       time_zone_hint: "Il est %{time} dans ce fuseau. Il sert aux échéances et aux rappels : une tâche passe en retard à minuit, heure du fuseau."
       common_time_zones: "Fréquents"
@@ -888,6 +895,61 @@ fr:
       submit: "Enregistrer"
     update:
       success: "Mot de passe modifié : vous pouvez vous reconnecter."
+
+  reminder_settings:
+    edit:
+      title: "Rappels par e-mail"
+      intro: "Les rappels partent à 7 h, à l'adresse %{email}. Un même rappel n'est jamais envoyé deux fois."
+      reminders_enabled: "Recevoir les rappels par e-mail"
+      reminders_hint: "Décochez pour tout suspendre, sans perdre vos réglages."
+      days_legend: "Rappels avant une date"
+      days_hint: "Nombre de jours avant l'échéance. Laissez vide pour ne pas l'utiliser. Le premier délai sert aussi pour « bientôt » dans l'échéancier."
+      day_slot:
+        first: "1er rappel"
+        second: "2e rappel"
+        third: "3e rappel"
+      hours_threshold_pct: "Rappel en heures moteur (% restant)"
+      hours_hint: "Un e-mail quand il reste moins de ce pourcentage de l'intervalle : 10\u00A0% d'une vidange toutes les 200\u00A0h, c'est 20\u00A0h avant."
+      weekly_digest: "Résumé chaque lundi"
+      digest_hint: "Le lundi à 7 h : ce qui est en retard et à faire bientôt, bateau par bateau."
+      boats_legend: "Bateaux concernés"
+      submit: "Enregistrer"
+      test_title: "Vérifier l'envoi"
+      test_hint: "Envoie un e-mail d'essai à votre adresse, pour vérifier qu'il arrive bien (pensez aux indésirables)."
+      test_submit: "Envoyer un e-mail d'essai"
+    update:
+      success: "Réglages des rappels enregistrés."
+    test_emails:
+      create:
+        success: "E-mail d'essai envoyé à %{email}. Il arrive en général en moins d'une minute."
+        rate_limited: "Trop d'e-mails d'essai : réessayez dans quelques minutes."
+
+  maintenance_mailer:
+    footer:
+      why: "Vous recevez cet e-mail car les rappels sont activés sur votre compte."
+      settings: "Régler les rappels"
+    reminders:
+      subject_one: "%{boat} : %{title}, %{status}"
+      subject_other: "Entretien : %{count} échéances à surveiller"
+      title:
+        one: "Une échéance à surveiller"
+        other: "%{count} échéances à surveiller"
+      intro:
+        one: "Cette tâche approche de son échéance ou vient de la dépasser."
+        other: "Ces tâches approchent de leur échéance ou viennent de la dépasser."
+      open: "Ouvrir l'échéancier"
+    weekly_digest:
+      subject: "Entretien : le point de la semaine (%{date})"
+      title: "Le point de la semaine"
+      intro: "Où en est l'entretien au %{date}."
+      counts: "%{overdue} en retard · %{due_soon} bientôt · %{upcoming} à venir"
+      all_clear: "Rien en retard ni à faire bientôt."
+      to_buy_title: "À acheter"
+      open: "Ouvrir l'échéancier"
+    test_message:
+      subject: "GMAO Plaisance : e-mail d'essai"
+      title: "L'envoi d'e-mails fonctionne"
+      body: "Si vous lisez ce message, les rappels d'entretien et la récupération du mot de passe arriveront bien à cette adresse."
 
   passwords_mailer:
     reset:

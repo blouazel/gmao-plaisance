@@ -36,6 +36,12 @@
   </div>
 </section>
 
+<section class="section" aria-labelledby="reminders-title">
+  <h2 id="reminders-title"><%= t(".reminders") %></h2>
+  <p class="muted"><%= t(@user.reminders_enabled? ? ".reminders_on" : ".reminders_off", days: @user.reminder_days.to_sentence, pct: @user.hours_threshold_pct) %></p>
+  <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_reminder_settings_path).with_content(t(".reminders_edit")) %>
+</section>
+
 <section class="section" aria-labelledby="export-title">
   <h2 id="export-title"><%= t(".export") %></h2>
   <p class="muted"><%= t(".export_hint") %></p>

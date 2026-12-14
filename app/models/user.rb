@@ -21,9 +21,16 @@ class User < ApplicationRecord
 
   # Default first reminder delay, when none is set.
   DUE_SOON_DAYS = 30
+  # Reminders and the weekly digest go from this hour, in the account's time zone.
+  REMINDER_HOUR = 7
 
   def today
     Time.current.in_time_zone(time_zone).to_date
+  end
+
+  # Whether the reminders can go out at +now+: from 7 am, the account's time.
+  def reminder_time?(now = Time.current)
+    now.in_time_zone(time_zone).hour >= REMINDER_HOUR
   end
 
   # A task due within this many days is "due soon": the first reminder delay.

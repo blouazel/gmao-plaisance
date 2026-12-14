@@ -35,6 +35,14 @@ GMAO_PLAISANCE_DATABASE_PASSWORD=$password
 RAILS_MASTER_KEY=
 # Adresse de l'app dans les liens des e-mails.
 APP_HOST=gmao.local:$PORT
+APP_PROTOCOL=http
+# Envoi des e-mails (rappels, mot de passe oublié) par Brevo : identifiant et clé SMTP
+# (Brevo > SMTP & API > SMTP), expéditeur vérifié dans Brevo.
+SMTP_ADDRESS=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_USERNAME=
+SMTP_PASSWORD=
+MAILER_FROM=
 # Copie des sauvegardes hors du Pi : remote rclone du compte Proton dédié (rclone config).
 BACKUP_REMOTE=protondrive-gmao:GMAO-Plaisance
 CONF
