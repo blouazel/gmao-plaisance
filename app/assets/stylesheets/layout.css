@@ -5,10 +5,12 @@
  */
 *, *::before, *::after { box-sizing: border-box; }
 
-/* Largeur maximale du corps de page : au-delà seulement (tablette, ordinateur),
-   il se centre. En dessous, il occupe tout l'écran avec la même gouttière que
-   l'en-tête, y compris quand le zoom du navigateur élargit la fenêtre. */
-:root { --content-max: 720px; }
+/* Gouttière latérale commune à l'en-tête, au corps de page et aux éléments
+   fixés : le corps occupe toujours la même largeur que l'en-tête. Elle
+   s'élargit sur grand écran. Les formulaires gardent une largeur de saisie
+   confortable (--form-max). */
+:root { --gutter: var(--space-5); --form-max: 720px; }
+@media (min-width: 1024px) { :root { --gutter: var(--space-8); } }
 
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
@@ -52,7 +54,7 @@ p { margin: 0 0 var(--space-4); }
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--gutter);
   background: var(--surface-raised);
   border-bottom: 1px solid var(--line);
 }
@@ -69,7 +71,9 @@ p { margin: 0 0 var(--space-4); }
 .app-header__nav { display: flex; align-items: center; gap: var(--space-2); }
 .app-header__nav form { margin: 0; }
 
-.app-main { max-width: var(--content-max); margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); }
+.app-main { padding: var(--space-6) var(--gutter) var(--space-8); }
+/* Formulaires : pas plus larges que --form-max, alignés à gauche sous le titre. */
+.app-main > .card:has(> form), .app-main > form { max-width: var(--form-max); }
 
 .card {
   padding: var(--space-4);
@@ -274,7 +278,7 @@ a.gb-task:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 /* Bouton flottant « + Intervention » : en bas à droite, à portée de pouce. */
 .fab-dock {
   position: fixed;
-  right: max(var(--space-5), calc((100vw - var(--content-max)) / 2 + var(--space-5)));
+  right: var(--gutter);
   bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   z-index: 10;
 }
@@ -417,7 +421,7 @@ a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .offline-banner {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--marine-fill); color: var(--on-marine-fill);
   font: var(--text-label);
 }
