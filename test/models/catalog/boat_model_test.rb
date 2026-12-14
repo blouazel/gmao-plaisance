@@ -29,6 +29,22 @@ class Catalog::BoatModelTest < ActiveSupport::TestCase
     assert_includes engine.children.map(&:name), "Circuit de refroidissement"
   end
 
+  test "the hull and deck are split into underwater hull, topsides and deck" do
+    Catalog.load
+
+    { "sailboat" => [ [ "Carène", "Quille", "Vannes", "Passe-coques" ],
+        [ "Hublots", "Panneaux de pont", "Chandeliers et filières", "Balcons", "Bimini", "Capote de descente" ] ],
+      "motorboat" => [ [ "Carène", "Vannes", "Passe-coques", "Flaps" ],
+        [ "Hublots", "Panneaux de pont", "Balcons et mains courantes", "Taquets", "Taud et bimini" ] ] }.each do |slug, (below, on_deck)|
+      model = Catalog::BoatModel.find_by!(slug: slug)
+      hull = model.equipment_models.find_by!(key: "hull_and_deck")
+      assert_equal [ "Œuvres vives", "Œuvres mortes", "Pont" ], hull.children.map(&:name), slug
+      assert_equal below, model.equipment_models.find_by!(key: "underwater_hull").children.map(&:name), slug
+      assert_equal on_deck, model.equipment_models.find_by!(key: "deck").children.map(&:name), slug
+    end
+    assert_equal "running_rigging", Catalog::EquipmentModel.joins(:boat_model).find_by!(key: "cleats", boat_model: { slug: "sailboat" }).parent.key
+  end
+
   test "loading updates items by key and removes the ones no longer listed" do
     model = catalog_boat_models(:sailboat)
     copied = users(:one).boats.create!(name: "Kraken", kind: :sailboat).equipment.create!(

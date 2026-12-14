@@ -118,6 +118,7 @@ equipment:
           - { key: mast_winch, name: Winch de pied de mât }
       - { key: clutches, name: Bloqueurs }
       - { key: blocks, name: Poulies et renvois }
+      - { key: cleats, name: Taquets }
       - { key: genoa_tracks, name: Rails et chariots de génois }
       - { key: mainsheet_traveller, name: Rail d'écoute de grand-voile }
       - { key: vang, name: Hale-bas }
@@ -138,14 +139,23 @@ equipment:
     name: Coque et pont
     category: hull_and_deck
     children:
-      - { key: antifouling, name: Carène }
-      - { key: seacocks, name: Vannes et passe-coques }
-      - { key: hatches, name: Hublots et panneaux de pont }
-      - { key: stanchions, name: Chandeliers et filières }
-      - { key: pulpits, name: Balcons }
-      - { key: cleats, name: Taquets }
-      - { key: sprayhood, name: Capote de descente }
-      - { key: bimini, name: Bimini, preselected: false }
+      - key: underwater_hull
+        name: Œuvres vives
+        children:
+          - { key: antifouling, name: Carène }
+          - { key: keel, name: Quille }
+          - { key: seacocks, name: Vannes }
+          - { key: through_hulls, name: Passe-coques }
+      - { key: topsides, name: Œuvres mortes }
+      - key: deck
+        name: Pont
+        children:
+          - { key: hatches, name: Hublots }
+          - { key: deck_hatches, name: Panneaux de pont }
+          - { key: stanchions, name: Chandeliers et filières }
+          - { key: pulpits, name: Balcons }
+          - { key: bimini, name: Bimini, preselected: false }
+          - { key: sprayhood, name: Capote de descente }
 
   - key: steering
     name: Barre
