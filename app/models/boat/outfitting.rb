@@ -6,6 +6,9 @@
 # the per-engine items (engine, gearbox, shaft line, propeller) are copied
 # twice, port and starboard, with everything under them.
 #
+# When an engine of the catalog is chosen, each engine copied gets its
+# manufacturer plans (see Equipment::CatalogFitting).
+#
 #   outfitting = Boat::Outfitting.new(boat, boat_model_id: 1, equipment_model_ids: [ 3, 4 ], engine_count: 2)
 #   outfitting.save # => true
 class Boat::Outfitting
@@ -13,10 +16,13 @@ class Boat::Outfitting
   include ActiveModel::Attributes
 
   ENGINE_COUNTS = [ 1, 2 ].freeze
+  # The template item that receives the engine of the catalog.
+  ENGINE_KEY = "engine"
 
   attribute :boat_model_id, :integer
   attribute :equipment_model_ids
   attribute :engine_count, :integer, default: 1
+  attribute :engine_model_id, :integer
 
   attr_reader :boat
 
@@ -31,6 +37,10 @@ class Boat::Outfitting
     @boat = boat
     super(attributes)
     self.engine_count = 1 unless ENGINE_COUNTS.include?(engine_count)
+  end
+
+  def engine_model
+    @engine_model ||= Catalog::Product.engine.find_by(id: engine_model_id) if engine_model_id
   end
 
   def boat_model
@@ -81,10 +91,11 @@ class Boat::Outfitting
 
     def copy(item, under:)
       sides_for(item, under).each do |side|
-        equipment = boat.equipment.create!(
+        equipment = boat.equipment.new(
           catalog_equipment_model: item, parent: under, name: item.name, category: item.category,
           tracks_hours: item.tracks_hours, side: side, position: item.position
         )
+        Equipment::CatalogFitting.new(equipment, product_id: (engine_model&.id if item.key == ENGINE_KEY)).save!
         copy_children_of(item.id, under: equipment)
       end
     end

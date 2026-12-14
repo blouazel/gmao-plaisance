@@ -1,0 +1,66 @@
+# Moteurs Nanni : plans d'entretien des manuels d'utilisation (format : voir 01_volvo_penta.yml).
+kind: engine
+position: 3
+
+products:
+  - &nanni
+    slug: nanni-n3-30
+    brand: Nanni
+    model_ref: N3.30
+    propulsion: inboard
+    power_hp: 29
+    source: Manuel d'utilisation Nanni (entretien toutes les 100 h ou au moins une fois par an). Intervalle de vidange et capacité d'huile à vérifier sur votre manuel.
+    plans:
+      - key: oil_and_filter
+        title: Vidange huile moteur et filtre à huile
+        interval_hours: 100
+        interval_months: 12
+        instructions: Moteur chaud, aspirer l'huile par la jauge, remplacer le filtre, remplir au niveau. Contrôler aussi le niveau d'huile de l'inverseur.
+        parts:
+          - { name: "Filtre à huile %{model}", unit: piece, quantity: 1 }
+      - key: fuel_filter
+        title: Remplacement du filtre à gasoil
+        interval_hours: 100
+        interval_months: 12
+        instructions: Remplacer le filtre, purger l'eau du préfiltre et le circuit d'alimentation.
+        parts:
+          - { name: "Filtre à gasoil %{model}", unit: piece, quantity: 1 }
+      - key: air_filter
+        title: Nettoyage du filtre à air
+        interval_hours: 100
+        interval_months: 12
+        instructions: Nettoyer, remplacer si nécessaire.
+      - key: belt
+        title: Contrôle de la courroie d'alternateur
+        interval_hours: 100
+        interval_months: 12
+        instructions: Vérifier l'état et la tension, remplacer si nécessaire.
+      - key: zinc_anode
+        title: Contrôle des anodes du moteur
+        interval_hours: 100
+        interval_months: 12
+        instructions: Remplacer les anodes quand elles sont rongées de moitié.
+        parts:
+          - { name: "Anode de moteur %{model}", unit: piece, quantity: 1 }
+      - key: impeller
+        title: Contrôle de la turbine de pompe à eau de mer
+        interval_months: 12
+        instructions: Déposer le couvercle de la pompe, remplacer la turbine si une pale est fendue, déformée ou durcie.
+        parts:
+          - { name: "Turbine de pompe à eau de mer %{model}", unit: piece, quantity: 1 }
+      - key: coolant
+        title: Remplacement du liquide de refroidissement
+        interval_months: 24
+      - key: wintering
+        title: Hivernage du moteur
+        season: wintering
+        instructions: Rincer le circuit d'eau de mer à l'eau douce puis à l'antigel, faire le plein de gasoil, débrancher les batteries, obturer les entrées d'air et d'échappement.
+      - key: recommissioning
+        title: Remise en service du moteur
+        season: recommissioning
+        instructions: Ouvrir la vanne d'eau de mer, vérifier les niveaux, les colliers et l'absence de fuite, contrôler la sortie d'eau à l'échappement au premier démarrage.
+
+  - <<: *nanni
+    slug: nanni-n4-38
+    model_ref: N4.38
+    power_hp: 37

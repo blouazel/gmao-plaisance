@@ -8,9 +8,9 @@
 </div>
 
 <% if @equipment.tracks_hours? %>
-  <section class="section" aria-label="<%= Equipment.human_attribute_name(:tracks_hours) %>">
-    <%= render Gb::HourMeterComponent.new(equipment: @equipment) %>
-  </section>
+  <div class="section">
+    <%= render Gb::HourMeterComponent.new(equipment: @equipment, heading: :h2) %>
+  </div>
 <% end %>
 
 <section class="section" aria-labelledby="details-title">
@@ -28,6 +28,9 @@
       <% if (value = @equipment.public_send(attribute)) %>
         <div><dt><%= Equipment.human_attribute_name(attribute) %></dt><dd class="data"><%= l(value) %></dd></div>
       <% end %>
+    <% end %>
+    <% if (product = @equipment.catalog_product) %>
+      <div><dt><%= Equipment.human_attribute_name(:catalog_product) %></dt><dd><%= product.name %></dd></div>
     <% end %>
     <% if @equipment.side %>
       <div><dt><%= Equipment.human_attribute_name(:side) %></dt><dd><%= Equipment.human_attribute_name("side.#{@equipment.side}") %></dd></div>
@@ -82,11 +85,26 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="muted"><%= t(".no_plans") %></p>
+    <%= render Gb::EmptyStateComponent.new(icon: :calendar).with_content(t(".no_plans")) %>
+  <% end %>
+  <% if (product = @equipment.catalog_product) %>
+    <p class="field__hint plan-source"><%= t(".plans_source", name: product.name, source: product.source) %></p>
   <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_maintenance_plan_path(@boat, @equipment)).with_content(t(".add_plan")) %>
   </div>
+  <% if @equipment.catalog_fittable? %>
+    <%= form_with scope: :catalog_fitting, url: boat_equipment_catalog_fitting_path(@boat, @equipment), class: "card form catalog-fitting" do |form| %>
+      <% kind = @equipment.catalog_kind %>
+      <div class="field">
+        <%= form.label :product_id, t(".catalog_product") %>
+        <%= form.select :product_id, catalog_product_options(kind: kind), { include_blank: t(".choose_product.#{kind}") },
+              required: true, aria: { describedby: "catalog-fitting-hint" } %>
+        <small class="field__hint" id="catalog-fitting-hint"><%= t(".catalog_product_hint.#{kind}") %></small>
+      </div>
+      <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".copy_plans")) %>
+    <% end %>
+  <% end %>
 </section>
 
 <% if @equipment.children.any? %>

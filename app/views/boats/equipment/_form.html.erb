@@ -15,15 +15,37 @@
           { include_blank: t(".no_category") }, aria: { describedby: "category-hint" } %>
     <small class="field__hint" id="category-hint"><%= t(".category_hint") %></small>
   </div>
-  <div class="field-row">
-    <div class="field">
-      <%= form.label :brand %>
-      <%= form.text_field :brand, placeholder: "Yanmar" %>
+  <%# Marque et modèle : suggestions du catalogue, saisie libre ; plan constructeur proposé quand ils y figurent. %>
+  <% products = catalog_products_for_suggestions %>
+  <% match = Catalog::Product.matching(equipment.brand, equipment.model_ref) if equipment.catalog_product_id.nil? %>
+  <div class="fieldset" data-controller="catalog-match"
+       data-catalog-match-products-value="<%= products.to_json %>"
+       data-catalog-match-label-value="<%= t(".apply_catalog_plan", name: "%{name}") %>"
+       data-catalog-match-hint-value="<%= t(".apply_catalog_plan_hint", count: "%{count}") %>">
+    <div class="field-row">
+      <% { brand: [ "brand", "Yanmar" ], model_ref: [ "model", "3YM30" ] }.each do |attribute, (target, placeholder)| %>
+        <div class="field">
+          <%= form.label attribute %>
+          <div class="autocomplete">
+            <%= form.text_field attribute, placeholder: placeholder, autocomplete: "off", autocorrect: "off", spellcheck: false,
+                  aria: { describedby: "brand-hint" },
+                  data: { catalog_match_target: target, action: "input->catalog-match#update keydown->catalog-match#accept" } %>
+            <div class="autocomplete__ghost" aria-hidden="true">
+              <span class="autocomplete__typed"></span><span class="autocomplete__rest" data-action="click->catalog-match#take"></span>
+            </div>
+          </div>
+        </div>
+      <% end %>
     </div>
-    <div class="field">
-      <%= form.label :model_ref %>
-      <%= form.text_field :model_ref, placeholder: "3YM30" %>
-    </div>
+    <small class="field__hint" id="brand-hint"><%= t(".brand_hint") %></small>
+    <% if equipment.catalog_product_id.nil? %>
+      <div class="field field--check catalog-offer" data-catalog-match-target="offer" <%= "hidden" unless match %>>
+        <%= check_box_tag "equipment[apply_catalog_plan]", "1", params.dig(:equipment, :apply_catalog_plan) != "0",
+              id: "equipment_apply_catalog_plan", disabled: match.nil?, aria: { describedby: "apply-catalog-plan-hint" } %>
+        <label for="equipment_apply_catalog_plan" data-catalog-match-target="label"><%= t(".apply_catalog_plan", name: match.name) if match %></label>
+        <small class="field__hint" id="apply-catalog-plan-hint" data-catalog-match-target="hint"><%= t(".apply_catalog_plan_hint", count: match.maintenance_plans.size) if match %></small>
+      </div>
+    <% end %>
   </div>
   <div class="field">
     <%= form.label :serial_number %>

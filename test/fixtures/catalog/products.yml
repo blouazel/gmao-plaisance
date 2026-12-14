@@ -1,0 +1,29 @@
+yanmar_3ym30:
+  slug: yanmar-3ym30
+  brand: Yanmar
+  model_ref: 3YM30
+  kind: engine
+  propulsion: inboard
+  power_hp: 29
+  oil_capacity_liters: 2.8
+  source: Manuel d'utilisation Yanmar 2YM15, 3YM20, 3YM30.
+  position: 0
+
+volvo_d2_40:
+  slug: volvo-penta-d2-40
+  brand: Volvo Penta
+  model_ref: D2-40
+  kind: engine
+  propulsion: inboard
+  power_hp: 38
+  oil_capacity_liters: 6.5
+  source: Manuel d'utilisation Volvo Penta D1/D2.
+  position: 1
+
+max_prop_easy:
+  slug: max-prop-easy
+  kind: propeller
+  brand: Max-Prop
+  model_ref: Easy
+  source: Notice Max-Prop Easy / Whisper & Boomerang.
+  position: 1000

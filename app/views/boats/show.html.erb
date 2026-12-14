@@ -21,7 +21,7 @@
       </ul>
     <% end %>
   <% else %>
-    <p class="muted"><%= t(".no_tasks") %></p>
+    <%= render Gb::EmptyStateComponent.new(icon: :calendar).with_content(t(".no_tasks")) %>
   <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: boat_maintenance_tasks_path(@boat)).with_content(t(".open_schedule")) %>
@@ -38,7 +38,7 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="muted"><%= t(".no_interventions") %></p>
+    <%= render Gb::EmptyStateComponent.new(icon: :log).with_content(t(".no_interventions")) %>
   <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: boat_interventions_path(@boat)).with_content(t(".open_journal")) %>
@@ -63,7 +63,7 @@
       <%= render "boats/equipment/tree", boat: @boat, by_parent: @boat.equipment.group_by(&:parent_id), parent_id: nil %>
     </div>
   <% else %>
-    <p class="muted"><%= t(".no_equipment") %></p>
+    <%= render Gb::EmptyStateComponent.new(icon: :tree).with_content(t(".no_equipment")) %>
   <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_path(@boat)).with_content(t(".add_equipment")) %>

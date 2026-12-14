@@ -18,7 +18,25 @@ body {
 }
 
 a { color: var(--primary); }
-a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Anneau de focus clavier sur tout élément interactif (2 px plein + 2 px d'écart). */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+.app-main:focus { outline: none; }
+
+/* Lien d'évitement : premier arrêt de la tabulation, visible seulement au focus. */
+.skip-link {
+  position: absolute; left: var(--space-2); top: var(--space-2); z-index: 20;
+  display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-4);
+  background: var(--surface-raised); color: var(--primary);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  font: var(--text-label);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
 
 h1 { margin: 0 0 var(--space-6); font: var(--text-title-lg); }
 h2 { margin: 0 0 var(--space-4); font: var(--text-title-md); }
@@ -337,3 +355,68 @@ a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .parts + .parts-extra, .parts + .parts + .parts-extra { margin-top: var(--space-3); }
 .parts-extra .field:first-child { flex: 1 1 auto; }
 .parts-extra__quantity { flex: 0 0 7.5rem; }
+.plan-source { margin-top: var(--space-2); }
+
+/* Complétion en ligne (marque, modèle) : la suite proposée s'affiche en gris
+   derrière la saisie ; Tab, flèche droite, Entrée ou un toucher l'acceptent. */
+.autocomplete { position: relative; }
+.autocomplete__ghost {
+  position: absolute; inset: 0;
+  display: flex; align-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  font: 400 15px/22px var(--font-sans);
+  white-space: pre; overflow: hidden;
+  pointer-events: none;
+}
+.autocomplete__typed { visibility: hidden; }
+.autocomplete__rest { color: var(--ink-muted); pointer-events: auto; cursor: pointer; }
+.autocomplete__rest:empty { pointer-events: none; }
+
+/* Compte : préférences, export, suppression */
+.segmented__hint { grid-column: 1 / -1; }
+.stretch form, .stretch .gb-btn { width: 100%; margin: 0; }
+.field__error { font: var(--text-body-sm); color: var(--danger); }
+.field input[aria-invalid="true"] { border-color: var(--danger); }
+.download-list { margin: 0; padding: 0; list-style: none; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.download-list li + li { border-top: 1px solid var(--line); }
+.download-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--touch-min); padding: var(--space-3) var(--space-4);
+  color: var(--ink); text-decoration: none;
+}
+.download-row svg { flex: none; color: var(--primary); }
+.download-row:hover .download-row__title { text-decoration: underline; }
+.download-row:focus-visible { outline-offset: -2px; }
+.download-row__text { display: grid; min-width: 0; }
+.download-row__title { font: var(--text-body); }
+.download-row__meta { font: var(--text-body-sm); color: var(--ink-muted); }
+
+/* État vide : ce qui manque, puis quoi faire. */
+.empty-state {
+  display: grid; justify-items: start; gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface-raised);
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-md);
+}
+.empty-state svg { color: var(--ink-muted); }
+.empty-state p { margin: 0; }
+.empty-state__title { font: var(--text-label); }
+.empty-state__text { color: var(--ink-muted); }
+.empty-state .gb-btn { width: 100%; }
+
+/* Bandeau hors connexion, collé en bas de l'écran. */
+.offline-banner {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--marine-fill); color: var(--on-marine-fill);
+  font: var(--text-label);
+}
+.offline-banner svg { flex: none; }
+.offline-banner p { margin: 0; }
+.offline-banner__detail { display: block; font: var(--text-body-sm); }
+.is-offline .fab-dock { bottom: calc(var(--space-5) + 72px + env(safe-area-inset-bottom, 0px)); }
+.is-offline .app-main { padding-bottom: calc(var(--space-8) + 72px); }
+.first-steps { margin: var(--space-6) 0 0; padding-left: var(--space-5); color: var(--ink-muted); }
+.first-steps li + li { margin-top: var(--space-2); }

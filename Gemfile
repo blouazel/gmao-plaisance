@@ -70,3 +70,5 @@ end
 gem "rails-i18n", "~> 8.1"
 
 gem "view_component", "~> 4.25"
+# CSV export of the account (a bundled gem since Ruby 3.4)
+gem "csv"

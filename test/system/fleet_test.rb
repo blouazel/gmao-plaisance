@@ -86,4 +86,25 @@ class FleetTest < ApplicationSystemTestCase
     assert_selector ".tree__name", text: "Moteur bâbord"
     assert_selector ".tree__name", text: "Moteur tribord"
   end
+
+  test "typing a make and model of the catalog offers its manufacturer plan" do
+    visit new_boat_equipment_path(boats(:other_users_boat))
+    fill_in "Nom", with: "Moteur"
+    fill_in "Marque", with: "y"
+    assert_selector ".autocomplete__rest", text: "anmar"
+    find_field("Marque").send_keys(:tab)
+    assert_field "Marque", with: "Yanmar"
+
+    fill_in "Modèle", with: "3YM99"
+    assert_no_field "Appliquer le plan d'entretien constructeur du Yanmar 3YM30"
+
+    fill_in "Modèle", with: "3y"
+    find(".autocomplete__rest", text: "M30").click
+    assert_field "Modèle", with: "3YM30"
+    assert_field "Appliquer le plan d'entretien constructeur du Yanmar 3YM30", checked: true
+    click_on "Ajouter l'équipement"
+
+    assert_text "Moteur ajouté avec 3 opérations d'entretien du constructeur."
+    assert_text "Remplacement du filtre à huile"
+  end
 end

@@ -30,17 +30,33 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Grand-voile", "Moteur bâbord", "Moteur tribord", "Propulsion", "Voiles" ], boat.equipment.map(&:display_name).sort
   end
 
+  test "create from a template with an engine of the catalog" do
+    items = %i[sailboat_propulsion sailboat_engine].map { |name| catalog_equipment_models(name).id }
+    post boats_path, params: {
+      boat: { kind: "sailboat", name: "Kraken" },
+      outfitting: { boat_model_id: catalog_boat_models(:sailboat).id, engine_count: "1",
+        engine_model_id: catalog_products(:volvo_d2_40).id, equipment_model_ids: [ "", *items ] }
+    }
+
+    engine = users(:one).boats.find_by!(name: "Kraken").equipment.find_by!(name: "Moteur")
+    assert_equal "Volvo Penta D2-40", engine.make_and_model
+    assert_equal [ "Vidange huile moteur et filtre à huile" ], engine.maintenance_plans.map(&:title)
+  end
+
   test "create with errors keeps the template choice" do
+    engine_model = catalog_products(:volvo_d2_40)
     item = catalog_equipment_models(:sailboat_spinnaker).id
     post boats_path, params: {
       boat: { kind: "sailboat", name: "" },
-      outfitting: { boat_model_id: catalog_boat_models(:sailboat).id, engine_count: "2", equipment_model_ids: [ "", item ] }
+      outfitting: { boat_model_id: catalog_boat_models(:sailboat).id, engine_count: "2", engine_model_id: engine_model.id,
+        equipment_model_ids: [ "", item ] }
     }
 
     assert_response :unprocessable_entity
     assert_select "input[type=checkbox][value='#{item}'][checked]"
     assert_select "input[type=checkbox][value='#{catalog_equipment_models(:sailboat_mainsail).id}']:not([checked])"
     assert_select "input[type=radio][name='outfitting[engine_count]'][value='2'][checked]"
+    assert_select "select[name='outfitting[engine_model_id]'] option[selected][value='#{engine_model.id}']"
   end
 
   test "create" do

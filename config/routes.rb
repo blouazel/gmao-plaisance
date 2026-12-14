@@ -3,6 +3,13 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resources :passwords, param: :token
 
+  # The account page: preferences, data export, sign out and account deletion.
+  resource :account, only: %i[ show destroy ]
+  namespace :account do
+    resource :preferences, only: :update
+    resources :exports, only: :show, constraints: { id: /interventions|tasks|equipment|parts/ }
+  end
+
   # "+ Intervention" from the dashboard: picks the boat first when there are several.
   get "interventions/new", to: "interventions#new", as: :new_intervention
 
@@ -15,6 +22,7 @@ Rails.application.routes.draw do
         end
         scope module: :equipment do
           resources :documents, only: :destroy
+          resource :catalog_fitting, only: :create
         end
       end
       resources :maintenance_tasks, except: :destroy do
@@ -45,6 +53,10 @@ Rails.application.routes.draw do
   end
 
   get "up" => "rails/health#show", as: :rails_health_check
+
+  # Progressive web app: the service worker shows a clear page when the boat has no network.
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
   root "home#show"
 end

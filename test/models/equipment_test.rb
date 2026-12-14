@@ -107,4 +107,19 @@ class EquipmentTest < ActiveSupport::TestCase
       equipment(:propulsion).subtree_ids.sort
     assert_equal [ equipment(:rigging).id ], equipment(:rigging).subtree_ids
   end
+
+  test "catalog_kind and catalog_fittable?: engines and propellers not linked to the catalog yet" do
+    boat = boats(:alize)
+    assert_equal "engine", equipment(:port_engine).catalog_kind
+    assert_equal "engine", boat.equipment.new(name: "Moteur").catalog_kind
+    assert_equal "engine", boat.equipment.new(name: "Hors-bord Yamaha").catalog_kind
+    assert_equal "engine", boat.equipment.new(name: "Pompe", catalog_equipment_model: catalog_equipment_models(:sailboat_engine)).catalog_kind
+    assert_equal "propeller", boat.equipment.new(name: "Hélice tripale").catalog_kind
+    assert_equal "propeller", boat.equipment.new(name: "Max", catalog_equipment_model: catalog_equipment_models(:sailboat_propeller)).catalog_kind
+    assert_nil boat.equipment.new(name: "Guindeau").catalog_kind
+
+    assert boat.equipment.new(name: "Hélice").catalog_fittable?
+    assert_not boat.equipment.new(name: "Guindeau").catalog_fittable?
+    assert_not boat.equipment.new(name: "Moteur", catalog_product: catalog_products(:yanmar_3ym30)).catalog_fittable?
+  end
 end

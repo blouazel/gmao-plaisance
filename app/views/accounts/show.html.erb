@@ -1,0 +1,87 @@
+<% content_for :title, t(".title") %>
+
+<div class="page-head">
+  <h1><%= t(".title") %></h1>
+  <p class="muted"><%= t(".signed_in_as", email: @user.email_address) %></p>
+</div>
+
+<section class="section" aria-labelledby="preferences-title">
+  <h2 id="preferences-title"><%= t(".preferences") %></h2>
+  <div class="card">
+    <%# Rechargement complet : le thème est posé sur <html>, que Turbo ne remplace pas. %>
+    <%= form_with model: @user, url: account_preferences_path, method: :patch, class: "form", data: { turbo: false } do |form| %>
+      <% if (errors = @user.errors.select { |error| error.attribute.in?(%i[ theme time_zone ]) }).any? %>
+        <div class="form-errors" role="alert">
+          <ul><% errors.each do |error| %><li><%= error.full_message %></li><% end %></ul>
+        </div>
+      <% end %>
+
+      <fieldset class="field segmented segmented--3" aria-describedby="theme-hint">
+        <legend><%= User.human_attribute_name(:theme) %></legend>
+        <% User.themes.each_key do |theme| %>
+          <%= form.radio_button :theme, theme %>
+          <%= form.label :theme, User.human_attribute_name("theme.#{theme}"), value: theme %>
+        <% end %>
+        <small class="field__hint segmented__hint" id="theme-hint"><%= t(".theme_hint") %></small>
+      </fieldset>
+
+      <div class="field">
+        <%= form.label :time_zone %>
+        <%= form.select :time_zone, time_zone_options(@user.time_zone), {}, aria: { describedby: "time-zone-hint" } %>
+        <small class="field__hint" id="time-zone-hint"><%= t(".time_zone_hint", time: l(Time.current.in_time_zone(@user.time_zone_in_database), format: :hour)) %></small>
+      </div>
+
+      <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".save")) %>
+    <% end %>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="reminders-title">
+  <h2 id="reminders-title"><%= t(".reminders") %></h2>
+  <p class="muted"><%= t(@user.reminders_enabled? ? ".reminders_on" : ".reminders_off", days: @user.reminder_days.to_sentence, pct: @user.hours_threshold_pct) %></p>
+  <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_reminder_settings_path).with_content(t(".reminders_edit")) %>
+</section>
+
+<section class="section" aria-labelledby="export-title">
+  <h2 id="export-title"><%= t(".export") %></h2>
+  <p class="muted"><%= t(".export_hint") %></p>
+  <ul class="download-list" role="list">
+    <% User::Export::KINDS.each do |kind| %>
+      <li>
+        <%= link_to account_export_path(kind, format: :csv), class: "download-row", download: "" do %>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="download-row__text">
+            <span class="download-row__title"><%= t("exports.#{kind}.title") %></span>
+            <span class="download-row__meta"><%= t("exports.#{kind}.description") %></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="session-title">
+  <h2 id="session-title"><%= t(".session") %></h2>
+  <div class="stretch">
+    <%= button_to t("app.sign_out"), session_path, method: :delete, class: "gb-btn gb-btn--secondary" %>
+  </div>
+</section>
+
+<section class="section danger-zone" aria-labelledby="delete-title">
+  <h2 id="delete-title"><%= t(".delete") %></h2>
+  <p class="muted small"><%= @user.boats.any? ? t(".delete_hint", boats: t(".boats", count: @user.boats.size)) : t(".delete_hint_empty") %></p>
+  <%= form_with url: account_path, method: :delete, class: "form",
+        data: { turbo_confirm: t(".delete_confirm") } do |form| %>
+    <div class="field">
+      <%= form.label :password, t(".delete_password"), for: "delete-password" %>
+      <%= form.password_field :password, id: "delete-password", required: true, autocomplete: "current-password",
+            aria: { describedby: ("delete-password-error" if @user.errors.include?(:password)), invalid: @user.errors.include?(:password) || nil } %>
+      <% if @user.errors.include?(:password) %>
+        <small class="field__error" id="delete-password-error" role="alert"><%= @user.errors.full_messages_for(:password).first %></small>
+      <% end %>
+    </div>
+    <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t(".delete_submit")) %>
+  <% end %>
+</section>
+
+<p class="links"><%= link_to t("app.back"), root_path %></p>

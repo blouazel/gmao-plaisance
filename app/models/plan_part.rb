@@ -7,6 +7,7 @@
 class PlanPart < ApplicationRecord
   belongs_to :maintenance_plan
   belongs_to :part
+  belongs_to :catalog_plan_part, class_name: "Catalog::PlanPart", optional: true, inverse_of: :copies
 
   attribute :new_part_name, :string
   attribute :new_part_unit, :string

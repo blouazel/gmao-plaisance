@@ -51,6 +51,6 @@ class BoatsController < ApplicationController
     end
 
     def outfitting_params
-      params.fetch(:outfitting, {}).permit(:boat_model_id, :engine_count, equipment_model_ids: [])
+      params.fetch(:outfitting, {}).permit(:boat_model_id, :engine_count, :engine_model_id, equipment_model_ids: [])
     end
 end

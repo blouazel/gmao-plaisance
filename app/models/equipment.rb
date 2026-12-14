@@ -3,6 +3,7 @@ class Equipment < ApplicationRecord
 
   belongs_to :boat
   belongs_to :catalog_equipment_model, class_name: "Catalog::EquipmentModel", optional: true, inverse_of: :equipment
+  belongs_to :catalog_product, class_name: "Catalog::Product", optional: true, inverse_of: :equipment
   belongs_to :parent, class_name: "Equipment", optional: true, inverse_of: :children
   has_many :children, -> { in_tree_order }, class_name: "Equipment", foreign_key: :parent_id,
     dependent: :destroy, inverse_of: :parent
@@ -38,6 +39,24 @@ class Equipment < ApplicationRecord
   # "Moteur" on the port side reads "Moteur bâbord".
   def display_name
     port? || starboard? ? "#{name} #{self.class.human_attribute_name("side.#{side}").downcase}" : name
+  end
+
+  # The kind of catalog products it can be: an engine has an hour meter,
+  # comes from the engine of a boat template or is named so ("Moteur
+  # tribord", "Hors-bord"), even when its hour meter was left unchecked; a
+  # propeller comes from a template's propeller or is named "Hélice…".
+  def catalog_kind
+    if tracks_hours? || catalog_equipment_model&.key == "engine" || name.to_s.match?(/\A(moteur|hors-bord)\b/i)
+      "engine"
+    elsif catalog_equipment_model&.key == "propeller" || name.to_s.match?(/\Ahélice\b/i)
+      "propeller"
+    end
+  end
+
+  # Whether a manufacturer plan of the catalog can be copied onto it: one
+  # of the products of its kind, when it is not linked to the catalog yet.
+  def catalog_fittable?
+    catalog_product_id.nil? && catalog_kind.present?
   end
 
   def make_and_model

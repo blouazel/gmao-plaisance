@@ -12,7 +12,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get root_path
     assert_response :success
-    assert_match users(:one).email_address, response.body
+    assert_select "h1", "Tableau de bord"
   end
 
   test "lists the user's boats only" do
@@ -95,5 +95,14 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     users(:one).boats.destroy_all
     get root_path
     assert_select ".fab-dock", 0
+  end
+
+  test "a new account is welcomed with what to do first" do
+    sign_in_as User.create!(email_address: "nouveau@example.com", password: "motdepasse")
+    get root_path
+
+    assert_select ".empty-state .empty-state__title", "Bienvenue à bord"
+    assert_select ".empty-state a.gb-btn--primary[href=?]", new_boat_path, "Ajouter un bateau"
+    assert_select ".first-steps li", 3
   end
 end

@@ -24,6 +24,12 @@
         <% end %>
       </div>
       <small class="field__hint" id="engine-count-hint"><%= t(".engine_count_hint") %></small>
+      <div class="field">
+        <%= fields.label :engine_model_id, t(".engine_model") %>
+        <%= fields.select :engine_model_id, catalog_product_options(kind: "engine", selected: outfitting.engine_model_id),
+              { include_blank: t(".no_engine_model") }, aria: { describedby: "engine-model-hint" } %>
+        <small class="field__hint" id="engine-model-hint"><%= t(".engine_model_hint") %></small>
+      </div>
     </div>
 
     <%= hidden_field_tag "outfitting[equipment_model_ids][]", "", id: nil %>

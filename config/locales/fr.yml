@@ -4,6 +4,11 @@ fr:
     sign_out: "Se déconnecter"
     toggle_theme: "Changer de thème"
     account_nav: "Compte"
+    account: "Compte et préférences"
+    skip_to_content: "Aller au contenu"
+    offline:
+      title: "Hors connexion : le serveur ne répond pas."
+      detail: "Rien n'est enregistré pour l'instant. Réessayez quand le réseau revient."
     back: "Retour"
     edit: "Modifier"
     cancel: "Annuler"
@@ -88,6 +93,8 @@ fr:
         side: "Position à bord"
         category: "Catégorie"
         documents: "Documents"
+        catalog_product: "Modèle du catalogue"
+        catalog_product_id: "Modèle du catalogue"
       equipment/category:
         propulsion: "Propulsion"
         standing_rigging: "Gréement dormant"
@@ -195,6 +202,11 @@ fr:
         hours_threshold_pct: "Seuil d'heures moteur (%)"
         weekly_digest: "Résumé hebdomadaire"
         reminders_enabled: "Rappels par e-mail"
+        theme: "Thème"
+      user/theme:
+        auto: "Automatique"
+        light: "Clair"
+        dark: "Sombre"
     errors:
       messages:
         content_type: "%{filename} : format non accepté, envoyez une photo (JPEG, PNG, WebP, HEIC) ou un PDF"
@@ -202,6 +214,10 @@ fr:
         too_many: "%{count} fichiers au maximum"
         not_an_amount: "n'est pas un montant : saisissez par exemple 120 ou 120,50"
       models:
+        user:
+          attributes:
+            password:
+              incorrect: "incorrect : saisissez celui qui vous sert à vous connecter"
         part:
           attributes:
             name:
@@ -259,6 +275,10 @@ fr:
               below_previous: "inférieures au relevé précédent (%{hours} le %{read_on}) : saisissez une valeur plus élevée"
               above_next: "supérieures au relevé suivant (%{hours} le %{read_on}) : vérifiez la date ou la valeur"
 
+  time:
+    formats:
+      hour: "%-H h %M"
+
   date:
     formats:
       day_month: "%-d %B"
@@ -302,8 +322,13 @@ fr:
       fleet: "Ma flotte"
       no_tasks: "Aucun entretien planifié. Ajoutez un plan depuis la fiche d'un équipement : « Vidange huile moteur », tous les 12 mois ou 200 h."
       no_tasks_filtered: "Aucune tâche ouverte pour ce filtre."
-      signed_in_as: "Connecté en tant que %{email}."
-      empty: "Aucun bateau pour l'instant. Commencez par décrire le vôtre."
+      no_tasks_title: "Rien à faire pour l'instant"
+      empty_title: "Bienvenue à bord"
+      empty: "Aucun bateau pour l'instant. Commencez par décrire le vôtre : un gabarit de voilier ou de bateau à moteur propose ses équipements."
+      first_steps:
+        - "Décrivez votre bateau et cochez ses équipements."
+        - "Choisissez le modèle de vos moteurs : leurs plans d'entretien sont repris du manuel."
+        - "Après chaque entretien, touchez « Intervention » : l'échéance suivante se recalcule."
       new_boat: "Ajouter un bateau"
       stock: "Pièces à acheter"
       stock_ok: "Rien à racheter : le stock couvre les seuils et les entretiens proches."
@@ -444,6 +469,21 @@ fr:
       destroy:
         success: "Mouvement supprimé, stock corrigé."
 
+  catalog_products:
+    power: "%{value}\u00A0ch"
+    propulsion:
+      inboard: "in-bord"
+      outboard: "hors-bord"
+    kinds:
+      engine: "moteurs"
+      propeller: "hélices"
+
+  equipment:
+    catalog_fitting:
+      default_name:
+        engine: "Moteur"
+        propeller: "Hélice"
+
   boats:
     show:
       schedule: "Entretien"
@@ -472,6 +512,9 @@ fr:
         one: "1 moteur"
         other: "%{count} moteurs"
       engine_count_hint: "Avec deux moteurs, les éléments marqués « par moteur » sont créés à bâbord et à tribord."
+      engine_model: "Moteur du catalogue"
+      no_engine_model: "Je le choisirai plus tard"
+      engine_model_hint: "Le plan d'entretien du constructeur (vidanges, filtres, turbine…) est copié sur chaque moteur, et ses pièces dans votre stock."
       check_all: "Tout cocher"
       uncheck_all: "Tout décocher"
       per_engine: "par moteur"
@@ -516,6 +559,15 @@ fr:
         no_history: "Aucune intervention sur cet équipement."
         all_history: "Voir tout l'historique"
         report_fault: "Signaler une panne"
+        plans_source: "Plans copiés du catalogue (%{name}). Source : %{source}"
+        catalog_product: "Plan d'entretien constructeur"
+        choose_product:
+          engine: "Choisir le moteur…"
+          propeller: "Choisir l'hélice…"
+        catalog_product_hint:
+          engine: "Copie les opérations du manuel (vidanges, filtres, turbine…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui et des heures relevées ; sans compteur d'heures, le calendrier seul compte."
+          propeller: "Copie les opérations du manuel (graissage, anode…) et ajoute leurs pièces à votre stock. Les échéances partent d'aujourd'hui."
+        copy_plans: "Copier le plan constructeur"
       new:
         title: "Nouvel équipement"
       edit:
@@ -533,17 +585,32 @@ fr:
         no_category: "Aucune"
         category_hint: "Laissée vide, elle reprend celle de l'équipement parent."
         documents_hint: "Manuel, garantie, schéma : PDF ou photo, %{size} Mo au maximum par fichier."
+        brand_hint: "La suite proposée en gris vient du catalogue : touchez-la, ou appuyez sur Tab, pour l'accepter. Sinon, saisissez librement."
+        apply_catalog_plan: "Appliquer le plan d'entretien constructeur du %{name}"
+        apply_catalog_plan_hint: "%{count} opérations du manuel, copiées avec leurs pièces dans votre stock. Sans compteur d'heures, le plan suit le calendrier seul."
         submit_new: "Ajouter l'équipement"
         submit_edit: "Enregistrer"
       create:
         success: "%{name} ajouté."
+        success_with_plans:
+          one: "%{name} ajouté avec 1 opération d'entretien du constructeur."
+          other: "%{name} ajouté avec %{count} opérations d'entretien du constructeur."
       update:
         success: "Équipement enregistré."
+        success_with_plans:
+          one: "Équipement enregistré, avec 1 opération d'entretien du %{name}."
+          other: "Équipement enregistré, avec %{count} opérations d'entretien du %{name}."
       destroy:
         success: "%{name} supprimé."
       documents:
         destroy:
           success: "Document retiré : %{name}."
+      catalog_fittings:
+        create:
+          success:
+            one: "Plan du %{name} copié : 1 opération d'entretien."
+            other: "Plan du %{name} copié : %{count} opérations d'entretien."
+          no_product: "Choisissez un modèle du catalogue."
 
     maintenance_plans:
       new:
@@ -733,6 +800,85 @@ fr:
     create:
       success: "Bienvenue à bord."
       rate_limited: "Trop de tentatives : réessayez dans quelques minutes."
+
+  accounts:
+    show:
+      title: "Compte"
+      signed_in_as: "Connecté avec %{email}."
+      preferences: "Préférences"
+      reminders: "Rappels par e-mail"
+      reminders_on: "Activés : %{days} jours avant une échéance, et quand il reste %{pct}\u00A0% des heures."
+      reminders_off: "Suspendus pour tout le compte."
+      reminders_edit: "Régler les rappels"
+      theme_hint: "Automatique suit le réglage de l'appareil : clair le jour, sombre la nuit s'il est ainsi réglé."
+      time_zone_hint: "Il est %{time} dans ce fuseau. Il sert aux échéances et aux rappels : une tâche passe en retard à minuit, heure du fuseau."
+      common_time_zones: "Fréquents"
+      other_time_zones: "Tous les fuseaux"
+      save: "Enregistrer les préférences"
+      export: "Exporter mes données"
+      export_hint: "Fichiers CSV à ouvrir dans un tableur (Excel, Numbers, LibreOffice). Les photos et factures restent dans l'application."
+      session: "Session"
+      delete: "Supprimer le compte"
+      delete_hint: "Supprime définitivement %{boats}, leurs équipements, plans, tâches, le journal d'interventions avec photos et factures, et le stock de pièces. Rien ne pourra être récupéré : exportez vos données avant."
+      delete_hint_empty: "Supprime définitivement votre compte et votre stock de pièces. Rien ne pourra être récupéré."
+      boats:
+        one: "votre bateau"
+        other: "vos %{count} bateaux"
+      delete_password: "Mot de passe, pour confirmer"
+      delete_submit: "Supprimer définitivement le compte"
+      delete_confirm: "Supprimer le compte et toutes ses données ? Cette action est définitive."
+    destroy:
+      success: "Compte supprimé, avec toutes ses données. Bon vent."
+      rate_limited: "Trop de tentatives : réessayez dans quelques minutes."
+    time_zones:
+      Europe_Paris: "France métropolitaine"
+      America_Guadeloupe: "Guadeloupe, Saint-Martin, Saint-Barthélemy"
+      America_Martinique: "Martinique"
+      America_Cayenne: "Guyane"
+      Indian_Reunion: "La Réunion"
+      Indian_Mayotte: "Mayotte"
+      Pacific_Noumea: "Nouvelle-Calédonie"
+      Pacific_Tahiti: "Polynésie française"
+      America_Miquelon: "Saint-Pierre-et-Miquelon"
+      Europe_London: "Royaume-Uni, îles Anglo-Normandes"
+      Europe_Lisbon: "Portugal"
+      Atlantic_Canary: "Canaries"
+      Atlantic_Azores: "Açores"
+
+  account:
+    preferences:
+      update:
+        success: "Préférences enregistrées."
+
+  exports:
+    interventions:
+      title: "Journal d'interventions"
+      description: "Date, bateau, équipement, heures, coûts, pièces utilisées."
+      filename: "journal"
+      headers: [ "Date", "Bateau", "Équipement", "Opération", "Heures", "Réalisée par", "Professionnel", "Main d'œuvre (€)", "Pièces (€)", "Pièces utilisées", "Notes" ]
+    tasks:
+      title: "Échéancier"
+      description: "Tâches ouvertes, de la plus urgente à la moins urgente."
+      filename: "echeancier"
+      headers: [ "Bateau", "Équipement", "Tâche", "Type", "Priorité", "Statut", "Échéance (date)", "Échéance (heures)", "Heures actuelles", "Description" ]
+      kinds:
+        preventive: "Entretien planifié"
+        corrective: "Panne signalée"
+      statuses:
+        overdue: "En retard"
+        due_soon: "Bientôt"
+        upcoming: "À venir"
+    equipment:
+      title: "Équipements"
+      description: "Arborescence de chaque bateau, marques, modèles, numéros de série."
+      filename: "equipements"
+      headers: [ "Bateau", "Dans", "Équipement", "Système", "Marque", "Modèle", "N° de série", "Installé le", "Garantie jusqu'au", "Heures" ]
+    parts:
+      title: "Stock de pièces"
+      description: "Quantités, seuils d'alerte, prix unitaires, emplacements."
+      filename: "stock"
+      headers: [ "Pièce", "Référence", "Bateau", "Emplacement", "En stock", "Unité", "Seuil d'alerte", "Prix unitaire (€)" ]
+      shared_stock: "Stock commun"
 
   passwords:
     invalid_token: "Le lien de réinitialisation est invalide ou a expiré : demandez-en un nouveau."
