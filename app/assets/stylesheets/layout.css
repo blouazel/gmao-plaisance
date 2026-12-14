@@ -5,13 +5,10 @@
  */
 *, *::before, *::after { box-sizing: border-box; }
 
-/* Colonne de contenu : largeur maximale et gouttière communes à l'en-tête,
-   au corps de page et aux éléments fixés, pour qu'ils restent alignés même
-   quand l'écran (ou le zoom du navigateur) dépasse la colonne. */
-:root {
-  --content-max: 480px;
-  --content-gutter: max(var(--space-5), calc((100% - var(--content-max)) / 2 + var(--space-5)));
-}
+/* Largeur maximale du corps de page : au-delà seulement (tablette, ordinateur),
+   il se centre. En dessous, il occupe tout l'écran avec la même gouttière que
+   l'en-tête, y compris quand le zoom du navigateur élargit la fenêtre. */
+:root { --content-max: 720px; }
 
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
@@ -55,7 +52,7 @@ p { margin: 0 0 var(--space-4); }
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--content-gutter);
+  padding: var(--space-2) var(--space-5);
   background: var(--surface-raised);
   border-bottom: 1px solid var(--line);
 }
@@ -420,7 +417,7 @@ a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .offline-banner {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-3) var(--content-gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--marine-fill); color: var(--on-marine-fill);
   font: var(--text-label);
 }
