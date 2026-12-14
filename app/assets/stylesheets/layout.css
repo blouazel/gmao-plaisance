@@ -6,11 +6,18 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 /* Gouttière latérale commune à l'en-tête, au corps de page et aux éléments
-   fixés : le corps occupe toujours la même largeur que l'en-tête. Elle
-   s'élargit sur grand écran. Les formulaires gardent une largeur de saisie
-   confortable (--form-max). */
-:root { --gutter: var(--space-5); --form-max: 720px; }
-@media (min-width: 1024px) { :root { --gutter: var(--space-8); } }
+   fixés : le corps occupe toujours la même largeur que l'en-tête. Sur grand
+   écran, elle grandit pour garder une colonne d'au plus --content-max,
+   centrée. Les formulaires gardent une largeur de saisie confortable
+   (--form-max). Les % se rapportent à la largeur de la page. */
+:root {
+  --content-max: 1040px;
+  --form-max: 720px;
+  --gutter: var(--space-5);
+}
+@media (min-width: 1024px) {
+  :root { --gutter: max(var(--space-8), calc((100% - var(--content-max)) / 2)); }
+}
 
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
