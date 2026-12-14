@@ -4,7 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // (rendues par Gb::EquipmentPickerComponent). Choisir un équipement qui a des
 // sous-équipements ajoute une liste « Sous-équipement » ; changer un niveau
 // retire les listes en dessous. Le champ caché reçoit le dernier niveau
-// choisi : une liste laissée vide garde le niveau au-dessus.
+// choisi : une liste laissée vide garde le niveau au-dessus. Chaque choix
+// émet « equipment-picker:change » avec l'id retenu.
 export default class extends Controller {
   static targets = ["value", "level", "template"]
   static values = { tree: Object }
@@ -17,6 +18,7 @@ export default class extends Controller {
     const chosen = event.target.value
     this.valueTarget.value = chosen || this.valueAbove(index)
     if (chosen && this.treeValue[chosen]) this.addLevel(index + 1, chosen)
+    this.dispatch("change", { detail: { id: this.valueTarget.value } })
   }
 
   // The choice of the list above, "" at the top level.
