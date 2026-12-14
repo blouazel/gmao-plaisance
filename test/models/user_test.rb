@@ -63,4 +63,37 @@ class UserTest < ActiveSupport::TestCase
       assert_equal Date.new(2026, 12, 31), build_user(time_zone: "America/Martinique").today
     end
   end
+
+  test "theme follows the device by default and can be forced" do
+    assert User.new.theme_auto?
+    assert build_user(theme: "dark").theme_dark?
+    assert_not build_user(theme: "sepia").valid?
+  end
+
+  test "destroy_with_password keeps the account when the password is wrong" do
+    user = users(:one)
+
+    assert_no_difference -> { User.count } do
+      assert_not user.destroy_with_password("mauvais")
+      assert_not user.destroy_with_password(nil)
+    end
+    assert_equal [ "Mot de passe incorrect : saisissez celui qui vous sert à vous connecter" ], user.errors.full_messages
+  end
+
+  test "destroy_with_password deletes the account and everything in it" do
+    user = users(:one)
+    boat_ids = user.boats.ids
+
+    user.destroy_with_password("password")
+
+    assert_not User.exists?(user.id)
+    assert_empty Boat.where(id: boat_ids)
+    assert_empty Equipment.where(boat_id: boat_ids)
+    assert_empty MaintenanceTask.where(boat_id: boat_ids)
+    assert_empty Intervention.where(boat_id: boat_ids)
+    assert_empty Part.where(user_id: user.id)
+    assert_empty Session.where(user_id: user.id)
+    assert User.exists?(users(:two).id), "the other account is untouched"
+    assert Boat.exists?(boats(:other_users_boat).id)
+  end
 end

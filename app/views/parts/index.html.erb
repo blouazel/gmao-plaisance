@@ -41,7 +41,7 @@
       </ul>
     <% end %>
   <% else %>
-    <div class="card"><p class="muted"><%= t(".empty") %></p></div>
+    <%= render Gb::EmptyStateComponent.new(icon: :box).with_content(t(".empty")) %>
   <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(href: new_part_path(boat_id: @boat&.id)).with_content(t(".new_part")) %>

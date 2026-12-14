@@ -8,9 +8,9 @@
 </div>
 
 <% if @equipment.tracks_hours? %>
-  <section class="section" aria-label="<%= Equipment.human_attribute_name(:tracks_hours) %>">
-    <%= render Gb::HourMeterComponent.new(equipment: @equipment) %>
-  </section>
+  <div class="section">
+    <%= render Gb::HourMeterComponent.new(equipment: @equipment, heading: :h2) %>
+  </div>
 <% end %>
 
 <section class="section" aria-labelledby="details-title">
@@ -85,7 +85,7 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="muted"><%= t(".no_plans") %></p>
+    <%= render Gb::EmptyStateComponent.new(icon: :calendar).with_content(t(".no_plans")) %>
   <% end %>
   <% if (product = @equipment.catalog_product) %>
     <p class="field__hint plan-source"><%= t(".plans_source", name: product.name, source: product.source) %></p>
