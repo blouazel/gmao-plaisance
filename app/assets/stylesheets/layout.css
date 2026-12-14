@@ -5,6 +5,14 @@
  */
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Colonne de contenu : largeur maximale et gouttière communes à l'en-tête,
+   au corps de page et aux éléments fixés, pour qu'ils restent alignés même
+   quand l'écran (ou le zoom du navigateur) dépasse la colonne. */
+:root {
+  --content-max: 480px;
+  --content-gutter: max(var(--space-5), calc((100% - var(--content-max)) / 2 + var(--space-5)));
+}
+
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
 
@@ -47,7 +55,7 @@ p { margin: 0 0 var(--space-4); }
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--content-gutter);
   background: var(--surface-raised);
   border-bottom: 1px solid var(--line);
 }
@@ -64,7 +72,7 @@ p { margin: 0 0 var(--space-4); }
 .app-header__nav { display: flex; align-items: center; gap: var(--space-2); }
 .app-header__nav form { margin: 0; }
 
-.app-main { max-width: 480px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); }
+.app-main { max-width: var(--content-max); margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); }
 
 .card {
   padding: var(--space-4);
@@ -269,7 +277,7 @@ a.gb-task:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 /* Bouton flottant « + Intervention » : en bas à droite, à portée de pouce. */
 .fab-dock {
   position: fixed;
-  right: max(var(--space-5), calc((100vw - 480px) / 2 + var(--space-5)));
+  right: max(var(--space-5), calc((100vw - var(--content-max)) / 2 + var(--space-5)));
   bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   z-index: 10;
 }
@@ -412,7 +420,7 @@ a.gb-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .offline-banner {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-3) var(--content-gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--marine-fill); color: var(--on-marine-fill);
   font: var(--text-label);
 }
