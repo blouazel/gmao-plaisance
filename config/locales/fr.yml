@@ -285,6 +285,9 @@ fr:
       short_month: "%b"
 
   gb:
+    equipment_picker:
+      sub_equipment: "Sous-équipement"
+      none: "Aucun en particulier"
     hour_meter:
       record: "Relever les heures"
       record_for: "Relever les heures : %{equipment}"

@@ -47,7 +47,8 @@ class Boats::MaintenanceTasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Signaler une panne"
-    assert_select "select[name='maintenance_task[equipment_id]'] option[selected][value='#{equipment(:impeller).id}']"
+    assert_select "input[type=hidden][name='maintenance_task[equipment_id]'][value='#{equipment(:impeller).id}']"
+    assert_select "select#maintenance_task_equipment_id_2 option[selected]", "Turbine" # Propulsion > Moteur bâbord > Turbine
     assert_select "input[name='maintenance_task[priority]'][value='normal'][checked]"
   end
 
