@@ -5,9 +5,10 @@ module Gb
   #
   #   render Gb::HourMeterComponent.new(equipment: engine)
   #   render Gb::HourMeterComponent.new(equipment: engine, show_boat: true)
+  #   render Gb::HourMeterComponent.new(equipment: engine, heading: :h2) # seule sous le titre de page
   class HourMeterComponent < ViewComponent::Base
-    def initialize(equipment:, show_boat: false)
-      @equipment, @show_boat = equipment, show_boat
+    def initialize(equipment:, show_boat: false, heading: :h3)
+      @equipment, @show_boat, @heading = equipment, show_boat, heading
       @reading = equipment.latest_reading
       @task = equipment.maintenance_tasks.select { |task| task.open? && task.due_hours }.min_by(&:due_hours)
     end
@@ -22,7 +23,7 @@ module Gb
       def top
         tag.div(class: "gb-hours__top") do
           safe_join([
-            tag.h3(title, id: title_id, class: "gb-hours__eq"),
+            content_tag(@heading, title, id: title_id, class: "gb-hours__eq"),
             tag.div(value, class: "gb-hours__v")
           ])
         end

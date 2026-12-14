@@ -6,6 +6,9 @@ class User < ApplicationRecord
   # After the boats: their interventions give back what they used first.
   has_many :parts, -> { alphabetical }, dependent: :destroy
 
+  # Theme of the interface: auto follows the device (prefers-color-scheme).
+  enum :theme, { auto: 0, light: 1, dark: 2 }, prefix: true, default: :auto, validate: true
+
   normalizes :email_address, with: ->(email) { email.strip.downcase }
   normalizes :reminder_days, with: ->(days) { Array(days).compact_blank.map(&:to_i).uniq.sort.reverse }
 
@@ -26,6 +29,18 @@ class User < ApplicationRecord
   # A task due within this many days is "due soon": the first reminder delay.
   def due_soon_days
     reminder_days.max || DUE_SOON_DAYS
+  end
+
+  # Deletes the account and everything in it, once its password is confirmed.
+  # Returns false, with an error on :password, when the password is wrong.
+  def destroy_with_password(password)
+    if authenticate(password.to_s)
+      destroy!
+    else
+      errors.delete(:password)
+      errors.add(:password, :incorrect)
+      false
+    end
   end
 
   private

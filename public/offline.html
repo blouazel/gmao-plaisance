@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Hors connexion · GMAO Plaisance</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    /* Page statique, servie sans l'application : couleurs des tokens « Instrument de bord » (design/tokens.json). */
+    :root { --surface: #f4f6f9; --surface-raised: #ffffff; --line: #dde3ea; --ink: #0a1c30; --ink-muted: #52606f; --primary: #0b3b6a; --primary-hover: #082d52; --on-primary: #ffffff; --focus: #1f6fd1; }
+    @media (prefers-color-scheme: dark) {
+      :root { --surface: #06182b; --surface-raised: #0d2440; --line: #1d3656; --ink: #eaf1f8; --ink-muted: #9fb0c4; --primary: #8cc0f0; --primary-hover: #a9d1f5; --on-primary: #06182b; --focus: #8cc0f0; }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; background: var(--surface); color: var(--ink); font: 400 15px/22px "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { display: flex; align-items: center; min-height: 61px; padding: 8px 20px; background: var(--surface-raised); border-bottom: 1px solid var(--line); font: 700 18px/24px "Inter", system-ui, sans-serif; }
+    main { max-width: 480px; margin: 0 auto; padding: 32px 20px; }
+    svg { display: block; margin-bottom: 16px; color: var(--ink-muted); }
+    h1 { margin: 0 0 8px; font: 700 26px/32px "Inter", system-ui, sans-serif; }
+    p { margin: 0 0 24px; color: var(--ink-muted); }
+    .code { margin: 0 0 4px; font: 500 14px/20px "JetBrains Mono", ui-monospace, Menlo, monospace; }
+    a.button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; background: var(--primary); color: var(--on-primary); border-radius: 8px; font: 600 14px/20px "Inter", system-ui, sans-serif; text-decoration: none; }
+    a.button:hover { background: var(--primary-hover); }
+    a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header>GMAO Plaisance</header>
+  <main>
+    <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.3-1.6"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M22 8.8A15 15 0 0 0 11 5"/><path d="M12 20h.01"/></svg>
+    <h1>Hors connexion</h1>
+    <p>Le serveur de GMAO Plaisance ne répond pas : pas de réseau à bord, ou serveur éteint. Rien n'a été enregistré depuis cet écran. Réessayez quand le réseau revient.</p>
+    <a class="button" href="">Réessayer</a>
+  </main>
+</body>
+</html>

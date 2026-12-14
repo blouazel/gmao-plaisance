@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -319,8 +319,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_210000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "weekly_digest", default: false, null: false
+    t.integer "theme", default: 0, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.check_constraint "hours_threshold_pct >= 1 AND hours_threshold_pct <= 100", name: "users_hours_threshold_pct_range"
+    t.check_constraint "theme = ANY (ARRAY[0, 1, 2])", name: "users_theme_known"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

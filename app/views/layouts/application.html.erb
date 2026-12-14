@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<% theme = authenticated? ? Current.user.theme_in_database : nil %>
+<html lang="fr" data-theme="<%= theme.in?(%w[ light dark ]) ? theme : "light" %>" <%= tag.attributes(data: { theme_preference: theme }) if theme %>>
   <head>
     <title><%= content_for(:title) || t("app.name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,18 +11,28 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%# Pose data-theme avant le premier rendu : choix enregistré, sinon prefers-color-scheme. %>
+    <%# Pose data-theme avant le premier rendu : thème du compte s'il est forcé,
+        sinon (déconnecté) le choix de l'appareil, sinon prefers-color-scheme. %>
     <%= javascript_tag nonce: true do %>
       (function () {
+        var root = document.documentElement;
+        var preference = root.dataset.themePreference;
+        if (preference === "light" || preference === "dark") return;
         var stored = null;
-        try { stored = localStorage.getItem("theme"); } catch (e) {}
-        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = stored || (prefersDark ? "dark" : "light");
+        if (!preference) { try { stored = localStorage.getItem("theme"); } catch (e) {} }
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
+        root.dataset.theme = stored || (media.matches ? "dark" : "light");
+        if (stored) return;
+        media.addEventListener("change", function (event) {
+          if (root.dataset.themePreference === "auto" || !root.dataset.themePreference) root.dataset.theme = event.matches ? "dark" : "light";
+        });
       })();
     <% end %>
 
     <%= yield :head %>
 
+    <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
+    <meta name="theme-color" content="#0b3b6a">
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -32,32 +43,40 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= yield :body_class %>">
+  <body class="<%= yield :body_class %>" data-controller="connection"
+        data-action="online@window->connection#online offline@window->connection#offline turbo:fetch-request-error@document->connection#offline turbo:load@document->connection#loaded">
+    <a class="skip-link" href="#main"><%= t("app.skip_to_content") %></a>
     <header class="app-header">
       <%= link_to t("app.name"), root_path, class: "app-header__brand" %>
       <nav class="app-header__nav" aria-label="<%= t("app.account_nav") %>">
         <%= render Gb::ButtonComponent.new(variant: :secondary, icon_only: true,
               title: t("app.toggle_theme"), aria: { label: t("app.toggle_theme") },
-              data: { controller: "theme", action: "theme#toggle" }) do %>
+              data: { controller: "theme", action: "theme#toggle", theme_url_value: (account_preferences_path if authenticated?) }) do %>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
         <% end %>
         <% if authenticated? %>
-          <%= form_with url: session_path, method: :delete do %>
-            <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit, icon_only: true,
-                  title: t("app.sign_out"), aria: { label: t("app.sign_out") }) do %>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-            <% end %>
+          <%= render Gb::ButtonComponent.new(variant: :secondary, icon_only: true, href: account_path,
+                title: t("app.account"), aria: { label: t("app.account"), current: ("page" if current_page?(account_path)) }) do %>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <% end %>
         <% end %>
       </nav>
     </header>
 
-    <main class="app-main">
+    <main class="app-main" id="main" tabindex="-1">
       <% flash.each do |type, message| %>
         <%= tag.p message, class: "flash flash--#{type}", role: (type == "alert" ? "alert" : "status") %>
       <% end %>
 
       <%= yield %>
     </main>
+
+    <div class="offline-banner" role="status" data-connection-target="banner" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.3-1.6"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M22 8.8A15 15 0 0 0 11 5"/><path d="M12 20h.01"/></svg>
+      <p>
+        <span><%= t("app.offline.title") %></span>
+        <span class="offline-banner__detail"><%= t("app.offline.detail") %></span>
+      </p>
+    </div>
   </body>
 </html>

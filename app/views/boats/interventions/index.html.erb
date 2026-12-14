@@ -27,8 +27,8 @@
     </section>
   <% end %>
 <% else %>
-  <div class="card section">
-    <p class="muted"><%= t(@equipment ? ".empty_equipment" : ".empty") %></p>
+  <div class="section">
+    <%= render Gb::EmptyStateComponent.new(icon: :log).with_content(t(@equipment ? ".empty_equipment" : ".empty")) %>
   </div>
 <% end %>
 

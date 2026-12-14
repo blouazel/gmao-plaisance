@@ -18,8 +18,12 @@
     <%= render "maintenance_tasks/group", status: :upcoming, tasks: @schedule.upcoming, schedule: @schedule, show_boat: show_boat,
           limit: (HomeController::UPCOMING_PREVIEW unless @all_upcoming), more_path: root_path(filters.merge(upcoming: "all", anchor: "upcoming")) %>
   <% else %>
-    <div class="card section">
-      <p class="muted"><%= t(@category || @boat ? ".no_tasks_filtered" : ".no_tasks") %></p>
+    <div class="section">
+      <% if @category || @boat %>
+        <div class="card"><p class="muted"><%= t(".no_tasks_filtered") %></p></div>
+      <% else %>
+        <%= render Gb::EmptyStateComponent.new(icon: :calendar, title: t(".no_tasks_title")).with_content(t(".no_tasks")) %>
+      <% end %>
     </div>
   <% end %>
 
@@ -44,7 +48,11 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="muted"><%= t(Current.user.parts.exists? ? ".stock_ok" : ".stock_empty") %></p>
+      <% if Current.user.parts.exists? %>
+        <p class="muted"><%= t(".stock_ok") %></p>
+      <% else %>
+        <%= render Gb::EmptyStateComponent.new(icon: :box).with_content(t(".stock_empty")) %>
+      <% end %>
     <% end %>
     <div class="actions">
       <%= render Gb::ButtonComponent.new(variant: :secondary, href: parts_path(boat_id: @boat&.id, anchor: ("to-buy" if @shopping_list.any?))).with_content(
@@ -69,15 +77,16 @@
     </div>
   </section>
 <% else %>
-  <div class="card">
-    <p><%= t(".empty") %></p>
-  </div>
-  <div class="actions">
-    <%= render Gb::ButtonComponent.new(href: new_boat_path).with_content(t(".new_boat")) %>
-  </div>
+  <%= render Gb::EmptyStateComponent.new(icon: :boat, title: t(".empty_title"), action: [ t(".new_boat"), new_boat_path ], primary: true) do %>
+    <%= t(".empty") %>
+  <% end %>
+  <ol class="first-steps">
+    <% t(".first_steps").each do |step| %>
+      <li><%= step %></li>
+    <% end %>
+  </ol>
 <% end %>
 
-<p class="muted small"><%= t(".signed_in_as", email: Current.user.email_address) %></p>
 
 <% if @boats.any? %>
   <%= render "shared/fab", href: @boat ? new_boat_intervention_path(@boat) : new_intervention_path %>
