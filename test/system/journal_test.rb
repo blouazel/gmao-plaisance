@@ -14,9 +14,10 @@ class JournalTest < ApplicationSystemTestCase
     click_on "Alizé"
     assert_selector "h1", text: "Enregistrer une intervention"
 
-    select "Vidange huile moteur", from: "Tâche close par cette intervention"
-    assert_no_select "Équipement" # the task's
-    assert_field "Opération", with: "Vidange huile moteur"
+    select "Propulsion", from: "Équipement"
+    select "Moteur bâbord", from: "Sous-équipement"
+    select "Vidange huile moteur", from: "Opération"
+    assert_field "Intitulé", with: "Vidange huile moteur"
     fill_in "Heures relevées", with: "1260"
     choose "Un professionnel", allow_label_click: true
     fill_in "Nom du professionnel", with: "Chantier du port"
@@ -39,7 +40,9 @@ class JournalTest < ApplicationSystemTestCase
     click_on "Intervention"
 
     assert_no_field "Huile 15W40" # no task chosen yet
-    select "Vidange huile moteur", from: "Tâche close par cette intervention"
+    select "Propulsion", from: "Équipement"
+    select "Moteur bâbord", from: "Sous-équipement"
+    select "Vidange huile moteur", from: "Opération"
     assert_field "Filtre à huile", with: "1"
     assert_field "Huile 15W40", with: "5.5"
     fill_in "Huile 15W40", with: "3"
@@ -107,21 +110,44 @@ class JournalTest < ApplicationSystemTestCase
     within(".breadcrumb") { assert_link "Moteur bâbord" } # the intermediate level, kept
   end
 
-  test "a free intervention's equipment is chosen level by level, hidden while a task is chosen" do
+  test "a new intervention starts from the equipment: its planned operations, those of its parents, or another one" do
     visit new_boat_intervention_path(boats(:alize))
     assert_selector "h1", text: "Enregistrer une intervention"
+    assert_no_select "Opération" # no equipment chosen yet
 
     select "Propulsion", from: "Équipement"
-    assert_equal [ "Aucun en particulier", "Moteur bâbord", "Moteur tribord" ], find_field("Sous-équipement").all("option").map(&:text)
-    select "Moteur tribord", from: "Sous-équipement"
-    select "Vidange huile moteur", from: "Tâche close par cette intervention"
-    assert_no_select "Équipement" # the task's
-    select "Aucune : intervention libre", from: "Tâche close par cette intervention"
-    assert_select "Sous-équipement", selected: "Moteur tribord" # kept while hidden
+    assert_no_select "Opération" # nothing planned on Propulsion itself
+    select "Moteur bâbord", from: "Sous-équipement"
+    assert_equal [ "Vidange huile moteur", "Hivernage moteur", "Autre (non prévue)" ], find_field("Opération").all("option").map(&:text)
+    assert_select "Opération", selected: "Autre (non prévue)"
+    select "Vidange huile moteur", from: "Opération"
+    assert_field "Intitulé", with: "Vidange huile moteur"
+    assert_field "Huile 15W40", with: "5.5" # the plan's parts
 
-    fill_in "Opération", with: "Contrôle de l'alternateur"
+    select "Turbine", from: "intervention_equipment_id_2"
+    assert_equal [ "Vidange huile moteur · Moteur bâbord", "Hivernage moteur · Moteur bâbord", "Autre (non prévue)" ],
+      find_field("Opération").all("option").map(&:text) # the engine's tasks, named after it
+    assert_select "Opération", selected: "Vidange huile moteur · Moteur bâbord" # kept
+
+    select "Gréement", from: "Équipement"
+    assert_equal [ "Contrôle gréement dormant", "Autre (non prévue)" ], find_field("Opération").all("option").map(&:text)
+    assert_select "Opération", selected: "Autre (non prévue)" # the engine's task is dropped, and its title
+    assert_field "Intitulé", with: ""
+    assert_no_field "Huile 15W40"
+
+    fill_in "Intitulé", with: "Contrôle des ridoirs"
     click_on "Enregistrer l'intervention"
-    assert_selector "h1", text: "Contrôle de l'alternateur"
-    assert_text "Moteur tribord"
+    assert_selector "h1", text: "Contrôle des ridoirs"
+    assert_text "Gréement"
+    assert maintenance_tasks(:rigging_check).reload.open?
+  end
+
+  test "from a task, the equipment and the operation are filled in" do
+    visit new_boat_intervention_path(boats(:alize), maintenance_task_id: maintenance_tasks(:oil_change).id)
+
+    assert_select "Équipement", selected: "Propulsion"
+    assert_select "Sous-équipement", selected: "Moteur bâbord"
+    assert_select "Opération", selected: "Vidange huile moteur"
+    assert_field "Intitulé", with: "Vidange huile moteur"
   end
 end

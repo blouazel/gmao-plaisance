@@ -4,31 +4,30 @@
 <%= form_with model: [ boat, intervention ], class: "form" do |form| %>
   <%= render "shared/form_errors", record: intervention %>
 
-  <div data-controller="conditional prefill" class="form">
+  <div data-controller="conditional prefill operations" class="form"
+       data-action="equipment-picker:change->operations#filter">
     <% open_tasks = creating ? open_tasks(boat) : [] %>
+    <% if intervention.closes_task? && !creating %>
+      <%= tag.p t(".equipment_of_task", equipment: task.equipment.display_name), class: "field__hint" %>
+    <% else %>
+      <%= render Gb::EquipmentPickerComponent.new(form: form, equipment: boat.equipment) %>
+    <% end %>
+
     <% if open_tasks.any? %>
-      <div class="field">
-        <%= form.label :maintenance_task_id %>
-        <%= form.select :maintenance_task_id, open_task_options(boat, task&.id), { include_blank: t(".no_task") },
-              data: { conditional_target: "source", action: "conditional#update prefill#fill" }, aria: { describedby: "task-hint" } %>
+      <div class="field" data-operations-target="field">
+        <%= form.label :maintenance_task_id, t(".operation") %>
+        <%= form.select :maintenance_task_id, operation_options(boat, task&.id), {},
+              data: { conditional_target: "source", operations_target: "select", action: "conditional#update prefill#fill" },
+              aria: { describedby: "task-hint" } %>
         <small class="field__hint" id="task-hint"><%= t(".task_hint") %></small>
       </div>
     <% end %>
 
-    <% if task %>
-      <%= tag.p t(".equipment_of_task", equipment: task.equipment.display_name), class: "field__hint",
-            data: ({ conditional_target: "part", conditional_when: "present" } if creating) %>
-    <% end %>
-    <% unless intervention.closes_task? %>
-      <div data-conditional-target="part" data-conditional-when="blank">
-        <%= render Gb::EquipmentPickerComponent.new(form: form, equipment: boat.equipment) %>
-      </div>
-    <% end %>
     <div class="field">
-      <%= form.label :title %>
+      <%= form.label :title, (t(".title_label") if open_tasks.any?) %>
       <%= form.text_field :title, required: true, maxlength: 100, placeholder: t(".title_placeholder"),
-            data: { prefill_target: "field" }, aria: { describedby: ("title-hint" if creating) } %>
-      <% if creating %>
+            data: { prefill_target: "field" }, aria: { describedby: ("title-hint" if open_tasks.any?) } %>
+      <% if open_tasks.any? %>
         <small class="field__hint" id="title-hint"><%= t(".title_hint") %></small>
       <% end %>
     </div>

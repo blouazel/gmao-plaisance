@@ -33,8 +33,10 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     get new_boat_intervention_path(@boat, equipment_id: equipment(:port_engine).id)
 
     assert_response :success
-    assert_select "select[name='intervention[maintenance_task_id]'] option[selected]", 0
-    assert_select "select[name='intervention[maintenance_task_id]'] optgroup[label='Moteur bâbord'] option", 2
+    assert_select "select[name='intervention[maintenance_task_id]'] option[selected][value='']", "Autre (non prévue)"
+    assert_select "select[name='intervention[maintenance_task_id]'] option[value!='']", 3 # all the open tasks, filtered by the browser
+    assert_select "option[value='#{maintenance_tasks(:oil_change).id}'][data-equipment='Moteur bâbord']" \
+      "[data-equipment-ids='#{[ equipment(:port_engine).id, equipment(:impeller).id ].to_json}']"
     assert_select "input[type=hidden][name='intervention[equipment_id]'][value='#{equipment(:port_engine).id}']"
     assert_select "select#intervention_equipment_id_1 option[selected]", "Moteur bâbord" # Propulsion > Moteur bâbord
     assert_select "input[name='intervention[performed_on]'][value='2026-12-12']"

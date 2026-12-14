@@ -18,12 +18,18 @@ module InterventionsHelper
     intervention.professional? && intervention.provider_name ? t("interventions.provider", name: intervention.provider_name) : label
   end
 
-  # Open tasks of a boat for the "closes the task" select, grouped by equipment.
-  def open_task_options(boat, selected)
-    groups = open_tasks(boat).group_by(&:equipment).map do |equipment, list|
-      [ equipment.display_name, list.map { |task| [ task.title, task.id, { data: { title: task.title } } ] } ]
+  # The "Opération" select of a new intervention: the open tasks of the
+  # boat, most urgent first, then "Autre (non prévue)". Each task carries the
+  # equipment it applies to (its own and everything below it), so that the
+  # operations controller lists only those of the chosen equipment.
+  def operation_options(boat, selected)
+    below = boat.equipment.group_by(&:parent_id)
+    subtree = ->(id) { [ id, *Array(below[id]).flat_map { |child| subtree.(child.id) } ] }
+    tasks = open_tasks(boat).map do |task|
+      data = { title: task.title, equipment: task.equipment.display_name, equipment_ids: subtree.(task.equipment_id).to_json }
+      [ task.title, task.id, { data: data } ]
     end
-    grouped_options_for_select(groups, selected)
+    options_for_select(tasks + [ [ t("boats.interventions.form.unplanned"), "" ] ], selected.to_s)
   end
 
   # Open tasks of a boat, most urgent first.
