@@ -53,7 +53,7 @@ Le design system de GMAO Plaisance, la GMAO pour plaisanciers : sobre et dense c
 
 ## Composants
 
-Button, StatusPill, StatTile, HourMeter, TaskRow, LogEntry, TabBar. Chaque composant est une classe CSS `gb-…` de `components/bundle.css`, alimentée par les tokens. Aucun logo ni icône n'est livré : à ajouter dans `assets/` quand ils existeront.
+Button, StatusPill, StatTile, HourMeter, TaskRow, LogEntry, TabBar. Chaque composant est une classe CSS `gb-…` de `components/bundle.css`, alimentée par les tokens. Le logo (une ancre dont la barre est une clé mixte, sur une pastille `marine-fill`) est dans `assets/logo.svg`. Aucune icône n'est livrée.
 
 ## Utiliser le design system dans Rails
 
