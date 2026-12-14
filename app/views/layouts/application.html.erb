@@ -33,9 +33,9 @@
 
     <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
     <meta name="theme-color" content="#0b3b6a">
-    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <%= preload_link_tag "inter-latin-400-normal.woff2", crossorigin: "anonymous" %>
     <%= preload_link_tag "inter-latin-700-normal.woff2", crossorigin: "anonymous" %>
 
@@ -47,7 +47,10 @@
         data-action="online@window->connection#online offline@window->connection#offline turbo:fetch-request-error@document->connection#offline turbo:load@document->connection#loaded">
     <a class="skip-link" href="#main"><%= t("app.skip_to_content") %></a>
     <header class="app-header">
-      <%= link_to t("app.name"), root_path, class: "app-header__brand" %>
+      <%= link_to root_path, class: "app-header__brand" do %>
+        <%= render Gb::LogoComponent.new(size: 32) %>
+        <span><%= t("app.name") %></span>
+      <% end %>
       <nav class="app-header__nav" aria-label="<%= t("app.account_nav") %>">
         <%= render Gb::ButtonComponent.new(variant: :secondary, icon_only: true,
               title: t("app.toggle_theme"), aria: { label: t("app.toggle_theme") },

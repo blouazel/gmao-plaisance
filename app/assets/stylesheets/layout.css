@@ -74,7 +74,13 @@ p { margin: 0 0 var(--space-4); }
   font: var(--text-title-md);
   white-space: nowrap;
   text-decoration: none;
+  gap: var(--space-2);
 }
+.app-header__brand span { overflow: hidden; text-overflow: ellipsis; }
+.gb-logo { flex: none; display: block; }
+.gb-logo__tile { fill: var(--marine-fill); }
+.gb-logo__fill { fill: var(--on-marine-fill); }
+.gb-logo__stroke { stroke: var(--on-marine-fill); }
 .app-header__nav { display: flex; align-items: center; gap: var(--space-2); }
 .app-header__nav form { margin: 0; }
 
