@@ -118,6 +118,7 @@ equipment:
           - { key: mast_winch, name: Winch de pied de mât }
       - { key: clutches, name: Bloqueurs }
       - { key: blocks, name: Poulies et renvois }
+      - { key: cleats, name: Taquets }
       - { key: genoa_tracks, name: Rails et chariots de génois }
       - { key: mainsheet_traveller, name: Rail d'écoute de grand-voile }
       - { key: vang, name: Hale-bas }
@@ -155,7 +156,6 @@ equipment:
           - { key: pulpits, name: Balcons }
           - { key: bimini, name: Bimini, preselected: false }
           - { key: sprayhood, name: Capote de descente }
-          - { key: cleats, name: Taquets }
 
   - key: steering
     name: Barre
