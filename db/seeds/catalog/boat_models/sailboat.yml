@@ -142,7 +142,9 @@ equipment:
         name: Œuvres vives
         children:
           - { key: antifouling, name: Carène }
-          - { key: seacocks, name: Vannes et passe-coques }
+          - { key: keel, name: Quille }
+          - { key: seacocks, name: Vannes }
+          - { key: through_hulls, name: Passe-coques }
       - { key: topsides, name: Œuvres mortes }
       - key: deck
         name: Pont

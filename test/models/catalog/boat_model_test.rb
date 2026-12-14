@@ -32,11 +32,12 @@ class Catalog::BoatModelTest < ActiveSupport::TestCase
   test "the hull and deck are split into underwater hull, topsides and deck" do
     Catalog.load
 
-    { "sailboat" => [ "Carène", "Hublots et panneaux de pont" ], "motorboat" => [ "Flaps", "Taud et bimini" ] }.each do |slug, (below, on_deck)|
+    { "sailboat" => [ [ "Carène", "Quille", "Vannes", "Passe-coques" ], "Hublots et panneaux de pont" ],
+      "motorboat" => [ [ "Carène", "Vannes", "Passe-coques", "Flaps" ], "Taud et bimini" ] }.each do |slug, (below, on_deck)|
       model = Catalog::BoatModel.find_by!(slug: slug)
       hull = model.equipment_models.find_by!(key: "hull_and_deck")
       assert_equal [ "Œuvres vives", "Œuvres mortes", "Pont" ], hull.children.map(&:name), slug
-      assert_includes model.equipment_models.find_by!(key: "underwater_hull").children.map(&:name), below
+      assert_equal below, model.equipment_models.find_by!(key: "underwater_hull").children.map(&:name), slug
       assert_includes model.equipment_models.find_by!(key: "deck").children.map(&:name), on_deck
     end
   end

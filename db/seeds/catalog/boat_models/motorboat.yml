@@ -58,7 +58,8 @@ equipment:
         name: Œuvres vives
         children:
           - { key: antifouling, name: Carène }
-          - { key: seacocks, name: Vannes et passe-coques }
+          - { key: seacocks, name: Vannes }
+          - { key: through_hulls, name: Passe-coques }
           - { key: trim_tabs, name: Flaps }
       - key: topsides
         name: Œuvres mortes
