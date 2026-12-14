@@ -103,4 +103,21 @@ class JournalTest < ApplicationSystemTestCase
     assert_text "Panne signalée : Fumée noire."
     within(".breadcrumb") { assert_link "Moteur bâbord" } # the intermediate level, kept
   end
+
+  test "a free intervention's equipment is chosen level by level, hidden while a task is chosen" do
+    visit new_boat_intervention_path(boats(:alize))
+    assert_selector "h1", text: "Enregistrer une intervention"
+
+    select "Propulsion", from: "Équipement"
+    select "Moteur tribord", from: "Sous-équipement"
+    select "Vidange huile moteur", from: "Tâche close par cette intervention"
+    assert_no_select "Équipement" # the task's
+    select "Aucune : intervention libre", from: "Tâche close par cette intervention"
+    assert_select "Sous-équipement", selected: "Moteur tribord" # kept while hidden
+
+    fill_in "Opération", with: "Contrôle de l'alternateur"
+    click_on "Enregistrer l'intervention"
+    assert_selector "h1", text: "Contrôle de l'alternateur"
+    assert_text "Moteur tribord"
+  end
 end
