@@ -88,10 +88,13 @@ class JournalTest < ApplicationSystemTestCase
     assert_no_selector "option", text: "Moteur bâbord" # only the top level at first
 
     select "Propulsion", from: "Équipement"
+    assert_equal [ "Aucun en particulier", "Moteur bâbord", "Moteur tribord" ],
+      find_field("Sous-équipement").all("option").map(&:text) # the children of Propulsion only
     select "Moteur tribord", from: "Sous-équipement"
     assert_no_field "maintenance_task_equipment_id_2" # the starboard engine has no sub-equipment
     select "Moteur bâbord", from: "Sous-équipement"
     assert_field "maintenance_task_equipment_id_2", with: ""
+    assert_equal [ "Aucun en particulier", "Turbine" ], find_field("maintenance_task_equipment_id_2").all("option").map(&:text)
 
     select "Gréement", from: "Équipement"
     assert_no_field "Sous-équipement" # changing a level drops the lists below it
@@ -109,6 +112,7 @@ class JournalTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Enregistrer une intervention"
 
     select "Propulsion", from: "Équipement"
+    assert_equal [ "Aucun en particulier", "Moteur bâbord", "Moteur tribord" ], find_field("Sous-équipement").all("option").map(&:text)
     select "Moteur tribord", from: "Sous-équipement"
     select "Vidange huile moteur", from: "Tâche close par cette intervention"
     assert_no_select "Équipement" # the task's
