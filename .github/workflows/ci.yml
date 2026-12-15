@@ -150,3 +150,23 @@ jobs:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots
           if-no-files-found: ignore
+
+  # Once every check has passed on main, moves the production branch to this commit. The Pi
+  # pulls production every 5 minutes and deploys it (bin/auto-deploy). Not forced: an older
+  # run finishing after a newer one cannot move production back.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ scan_ruby, scan_js, lint, test, system-test ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Release to the production branch
+        run: git push origin "$GITHUB_SHA:refs/heads/production"

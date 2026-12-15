@@ -1,0 +1,28 @@
+#!/bin/sh
+# Brings the running app up to date with the code checked out in ~/gmao-plaisance, on the
+# Pi: Ruby from .ruby-version, gems, migrations, catalog, assets, service restart. Called
+# once the new code is in place, by bin/auto-deploy (gmao-plaisance-deploy.timer) and by
+# bin/deploy (from the Mac):
+#   bin/update-pi
+# Writes the deployed commit to tmp/deployed-revision once everything went through.
+set -eu
+cd "$(dirname "$0")/.."
+# mise and its shims: missing from the PATH of a systemd service and of a plain ssh session.
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
+# One update at a time (the timer and bin/deploy from the Mac could meet).
+exec 9> tmp/deploy.lock
+flock 9
+
+# Local to this folder (mise.toml, not in Git): CoachOpti keeps its own Ruby.
+mise use -q "ruby@$(sed "s/^ruby-//" .ruby-version)"
+set -a; . "${GMAO_PLAISANCE_ENV_FILE:-$HOME/.config/gmao-plaisance/env}"; set +a
+bundle config set --local deployment true
+bundle config set --local without "development test"
+bundle install --quiet
+bin/rails db:prepare
+bin/rails catalog:load
+bin/rails assets:precompile > /dev/null
+sudo systemctl restart gmao-plaisance-web
+git rev-parse HEAD > tmp/deployed-revision
+echo "Déployé sur le Pi : $(git log --oneline -1)"

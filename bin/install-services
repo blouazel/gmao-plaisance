@@ -2,9 +2,11 @@
 # Installs (or updates) the systemd services of GMAO Plaisance, on the Pi:
 #   bin/install-services
 # gmao-plaisance-web starts with the Pi and restarts by itself; gmao-plaisance-backup.timer
-# backs up every night. On failure, CoachOpti's alert unit (coachopti-alert@) warns the
+# backs up every night; gmao-plaisance-deploy.timer deploys what CI has released
+# (bin/auto-deploy). On failure, CoachOpti's alert unit (coachopti-alert@) warns the
 # administrator on Telegram.
 #   journalctl -u gmao-plaisance-web -f
+#   journalctl -u gmao-plaisance-deploy
 #   sudo systemctl restart gmao-plaisance-web
 set -eu
 cd "$(dirname "$0")/.."
@@ -12,5 +14,5 @@ cd "$(dirname "$0")/.."
 chmod 700 storage
 sudo install -m 644 config/systemd/gmao-plaisance-*.service config/systemd/gmao-plaisance-*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now gmao-plaisance-web gmao-plaisance-backup.timer
-systemctl --no-pager --lines=0 status gmao-plaisance-web gmao-plaisance-backup.timer
+sudo systemctl enable --now gmao-plaisance-web gmao-plaisance-backup.timer gmao-plaisance-deploy.timer
+systemctl --no-pager --lines=0 status gmao-plaisance-web gmao-plaisance-backup.timer gmao-plaisance-deploy.timer
