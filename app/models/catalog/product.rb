@@ -51,15 +51,6 @@ class Catalog::Product < ApplicationRecord
   end
 
   def load_plans(items, quantities: {})
-    kept = items.each_with_index.map do |item, index|
-      plan = maintenance_plans.find_or_initialize_by(key: item.fetch(:key))
-      plan.update!(
-        position: index, title: item.fetch(:title).gsub("%{model}", name), instructions: item[:instructions],
-        interval_months: item[:interval_months], interval_hours: item[:interval_hours], season: item[:season]
-      )
-      plan.load_parts(item.fetch(:parts, []), quantities: quantities)
-      plan.id
-    end
-    maintenance_plans.where.not(id: kept).destroy_all
+    Catalog::MaintenancePlan.load_list(self, items, quantities: quantities)
   end
 end

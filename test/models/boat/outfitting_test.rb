@@ -124,4 +124,17 @@ class Boat::OutfittingTest < ActiveSupport::TestCase
     end
     assert_empty @boat.equipment.find_by!(name: "Pompe à eau de mer").maintenance_plans
   end
+
+  test "gives each item copied the plans of its template item" do
+    catalog_equipment_models(:sailboat_mainsail).maintenance_plans.create!(key: "service", title: "Révision de la GV", interval_months: 24)
+
+    travel_to Date.new(2026, 12, 15) do
+      outfit(boat_model_id: catalog_boat_models(:sailboat).id, equipment_model_ids: ids(:sailboat_sails, :sailboat_mainsail))
+    end
+
+    plan = @boat.equipment.find_by!(name: "Grand-voile").maintenance_plans.sole
+    assert_equal [ "Révision de la GV", 24 ], [ plan.title, plan.interval_months ]
+    assert_equal Date.new(2028, 12, 15), plan.open_task.due_on
+    assert_empty @boat.equipment.find_by!(name: "Voiles").maintenance_plans
+  end
 end

@@ -6,8 +6,9 @@
 # the per-engine items (engine, gearbox, shaft line, propeller) are copied
 # twice, port and starboard, with everything under them.
 #
-# When an engine of the catalog is chosen, each engine copied gets its
-# manufacturer plans (see Equipment::CatalogFitting).
+# Each item copied gets the plans of its template item (the life raft's
+# service every three years), and when an engine of the catalog is chosen,
+# each engine copied gets its manufacturer plans (see Equipment::PlanCopy).
 #
 #   outfitting = Boat::Outfitting.new(boat, boat_model_id: 1, equipment_model_ids: [ 3, 4 ], engine_count: 2)
 #   outfitting.save # => true
@@ -80,7 +81,7 @@ class Boat::Outfitting
 
   private
     def by_parent
-      @by_parent ||= boat_model.equipment_models.to_a.group_by(&:parent_id)
+      @by_parent ||= boat_model.equipment_models.includes(maintenance_plans: :plan_parts).to_a.group_by(&:parent_id)
     end
 
     def copy_children_of(parent_model_id, under:)
@@ -96,6 +97,7 @@ class Boat::Outfitting
           tracks_hours: item.tracks_hours, side: side, position: item.position
         )
         Equipment::CatalogFitting.new(equipment, product_id: (engine_model&.id if item.key == ENGINE_KEY)).save!
+        Equipment::PlanCopy.new(equipment).copy(item.maintenance_plans)
         copy_children_of(item.id, under: equipment)
       end
     end

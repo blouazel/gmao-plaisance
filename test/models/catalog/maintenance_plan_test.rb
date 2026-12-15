@@ -20,4 +20,18 @@ class Catalog::MaintenancePlanTest < ActiveSupport::TestCase
   test "keys are unique per engine" do
     assert plan(key: "oil", interval_months: 12).invalid?
   end
+
+  test "belongs to a product or to a template item, not both" do
+    item = catalog_equipment_models(:sailboat_mainsail)
+    assert item.maintenance_plans.new(key: "x", title: "Révision", interval_months: 36).valid?
+    assert Catalog::MaintenancePlan.new(key: "x", title: "Révision", interval_months: 36).invalid?
+    assert plan(interval_months: 36, equipment_model: item).invalid?
+    assert_raises(ActiveRecord::StatementInvalid) { plan(interval_months: 36, equipment_model: item).save!(validate: false) }
+  end
+
+  test "keys are unique per template item, and may repeat across owners" do
+    item = catalog_equipment_models(:sailboat_mainsail)
+    item.maintenance_plans.create!(key: "oil", title: "Révision", interval_months: 36)
+    assert item.maintenance_plans.new(key: "oil", title: "Révision", interval_months: 36).invalid?
+  end
 end

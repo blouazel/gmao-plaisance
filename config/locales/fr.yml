@@ -265,6 +265,10 @@ fr:
               no_hour_meter: "demandent un compteur d'heures sur l'équipement : cochez « Compteur d'heures » dans sa fiche"
             last_done_on:
               in_future: "ne peut pas être dans le futur"
+        catalog/maintenance_plan:
+          attributes:
+            base:
+              one_owner: "Rattachez l'opération à un produit ou à un élément de gabarit, pas aux deux."
         hour_meter_reading:
           attributes:
             equipment:
