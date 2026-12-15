@@ -8,6 +8,11 @@
 #   per_engine: true    copié une fois par moteur (bâbord et tribord s'il y en a deux)
 #   tracks_hours: true  compteur d'heures
 #   preselected: false  proposé mais décoché par défaut
+#   plans:              opérations calendaires copiées avec l'élément (mêmes champs
+#                       que les plans des produits : key, title, interval_months,
+#                       season, instructions). Une opération ajoutée ici rejoint
+#                       aussi les équipements déjà copiés de l'élément au
+#                       prochain chargement du catalogue.
 slug: sailboat
 name: Voilier
 kind: sailboat
@@ -209,7 +214,16 @@ equipment:
     name: Sécurité
     category: safety
     children:
-      - { key: liferaft, name: Radeau de survie }
+      - key: liferaft
+        name: Radeau de survie
+        plans:
+          - key: service
+            title: Révision du radeau de survie
+            interval_months: 36
+            instructions: >-
+              À confier à une station agréée par le fabricant du radeau, avec l'armement de survie
+              (fusées, eau, piles) remplacé s'il est périmé. Raccourcir l'intervalle si le fabricant
+              ou la certification du radeau en demande un plus court.
       - { key: lifejackets, name: Gilets de sauvetage }
       - { key: harnesses, name: Harnais }
       - { key: flares, name: Feux à main et fusées }

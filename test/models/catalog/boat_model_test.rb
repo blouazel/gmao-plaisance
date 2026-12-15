@@ -29,6 +29,22 @@ class Catalog::BoatModelTest < ActiveSupport::TestCase
     assert_includes engine.children.map(&:name), "Circuit de refroidissement"
   end
 
+  test "every template plans the life raft's service every three years" do
+    Catalog.load
+    counts = -> { [ Catalog::MaintenancePlan.count, MaintenancePlan.count ] }
+    before = counts.()
+
+    Catalog.load
+
+    assert_equal before, counts.()
+    %w[sailboat motorboat].each do |slug|
+      liferaft = Catalog::BoatModel.find_by!(slug: slug).equipment_models.find_by!(key: "liferaft")
+      plan = liferaft.maintenance_plans.sole
+      assert_equal [ "Révision du radeau de survie", 36, nil ], [ plan.title, plan.interval_months, plan.season ], slug
+      assert plan.valid?, slug
+    end
+  end
+
   test "the hull and deck are split into underwater hull, topsides and deck" do
     Catalog.load
 

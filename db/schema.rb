@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -96,7 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_160000) do
   end
 
   create_table "catalog_maintenance_plans", force: :cascade do |t|
-    t.bigint "product_id", null: false
+    t.bigint "product_id"
     t.string "key", null: false
     t.string "title", null: false
     t.text "instructions"
@@ -106,10 +106,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_160000) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "equipment_model_id"
+    t.index ["equipment_model_id", "key"], name: "index_catalog_maintenance_plans_on_equipment_model_id_and_key", unique: true
     t.index ["product_id", "key"], name: "index_catalog_maintenance_plans_on_product_id_and_key", unique: true
     t.index ["product_id"], name: "index_catalog_maintenance_plans_on_product_id"
     t.check_constraint "interval_hours > 0", name: "catalog_maintenance_plans_interval_hours_positive"
     t.check_constraint "interval_months > 0", name: "catalog_maintenance_plans_interval_months_positive"
+    t.check_constraint "num_nonnulls(product_id, equipment_model_id) = 1", name: "catalog_maintenance_plans_one_owner"
     t.check_constraint "season = ANY (ARRAY[0, 1])", name: "catalog_maintenance_plans_season_known"
     t.check_constraint "season IS NULL AND (interval_months IS NOT NULL OR interval_hours IS NOT NULL) OR season IS NOT NULL AND interval_months IS NULL AND interval_hours IS NULL", name: "catalog_maintenance_plans_one_trigger"
   end
@@ -343,6 +346,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_160000) do
   add_foreign_key "boats", "users"
   add_foreign_key "catalog_equipment_models", "catalog_boat_models", column: "boat_model_id", on_delete: :cascade
   add_foreign_key "catalog_equipment_models", "catalog_equipment_models", column: "parent_id", on_delete: :cascade
+  add_foreign_key "catalog_maintenance_plans", "catalog_equipment_models", column: "equipment_model_id", on_delete: :cascade
   add_foreign_key "catalog_maintenance_plans", "catalog_products", column: "product_id", on_delete: :cascade
   add_foreign_key "catalog_plan_parts", "catalog_maintenance_plans", column: "maintenance_plan_id", on_delete: :cascade
   add_foreign_key "equipment", "boats"

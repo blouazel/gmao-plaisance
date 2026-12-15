@@ -15,7 +15,8 @@ class Catalog::BoatModel < ApplicationRecord
 
   # Creates or updates the template described in +path+. Replayable: items are
   # matched on their key, and items no longer listed are removed (equipment
-  # already copied from them stays, without its catalog link).
+  # already copied from them stays, without its catalog link). Items may carry
+  # calendar plans (see Catalog::EquipmentModel#load_plans).
   def self.load_file(path)
     data = YAML.safe_load_file(path).deep_symbolize_keys
     transaction do
@@ -46,6 +47,7 @@ class Catalog::BoatModel < ApplicationRecord
         tracks_hours: item.fetch(:tracks_hours, false), per_engine: item.fetch(:per_engine, false),
         preselected: item.fetch(:preselected, true)
       )
+      record.load_plans(item.fetch(:plans, []))
       [ record.id, *load_equipment(item.fetch(:children, []), parent: record) ]
     end
   end
