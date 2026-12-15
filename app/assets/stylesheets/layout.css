@@ -56,15 +56,23 @@ h1 { margin: 0 0 var(--space-6); font: var(--text-title-lg); }
 h2 { margin: 0 0 var(--space-4); font: var(--text-title-md); }
 p { margin: 0 0 var(--space-4); }
 
+/* En-tête collé en haut : Safari (iOS 26) repère un élément fixe au bord
+   supérieur et prolonge sa couleur sous la barre d'état, au lieu de flouter
+   ce qui passe dessous. */
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--gutter);
+  padding: var(--space-3) var(--gutter);
   background: var(--surface-raised);
   border-bottom: 1px solid var(--line);
 }
+.app-header .gb-btn--icon { width: var(--touch-comfort); min-height: var(--touch-comfort); }
+.app-header .gb-btn--icon svg { width: 22px; height: 22px; }
 .app-header__brand {
   display: inline-flex;
   align-items: center;
