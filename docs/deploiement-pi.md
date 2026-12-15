@@ -39,7 +39,35 @@ Sur le Mac, depuis `~/code/blouazel/gmao-plaisance` :
 6. Sur le Pi : `bin/install-services`. L'app répond sur `http://gmao.local:3001`.
 7. Créer le compte : ouvrir l'app et s'inscrire.
 
-Ensuite, chaque mise en production se fait par `bin/deploy` depuis le Mac.
+Ensuite, les mises en production se font toutes seules (section suivante).
+
+## Mises en production
+
+Le Pi se met à jour seul depuis GitHub, sans passer par le Mac et sans ouvrir de port :
+
+1. Une pull request est fusionnée dans `main`.
+2. La CI GitHub Actions passe sur `main` (style, sécurité, tests, tests système). Si tout est vert, son dernier job, `release`, avance la branche `production` sur ce commit. Si un contrôle échoue, `production` ne bouge pas et rien n'est déployé.
+3. Sur le Pi, `gmao-plaisance-deploy.timer` lance `bin/auto-deploy` toutes les 5 minutes : il récupère `production` avec la *deploy key* et, s'il y a du nouveau, avance `main` du Pi dessus puis lance `bin/update-pi` (Ruby, gems, migrations, catalogue, assets, redémarrage de `gmao-plaisance-web`).
+
+Une fusion est donc en ligne environ 10 à 15 minutes après, le temps de la CI puis du prochain passage du timer.
+
+- Suivre : `journalctl -u gmao-plaisance-deploy` sur le Pi ; le commit en ligne est dans `~/gmao-plaisance/tmp/deployed-revision`.
+- En cas d'échec, `coachopti-alert@` prévient sur Telegram. Le commit en échec n'est pas retenté à chaque passage (pas d'alerte toutes les 5 minutes) ; le commit suivant sur `production` l'est. Pour retenter le même : `FORCE=1 bin/auto-deploy` sur le Pi.
+- GitHub injoignable : rien ne se passe, nouvel essai au passage suivant, sans alerte.
+- Forcer tout de suite, depuis le Mac à la maison : `bin/deploy` (vérifications locales, puis `git pull` et `bin/update-pi` sur le Pi). Le timer voit ensuite que ce commit est déjà en ligne.
+
+### Mise en place (une fois)
+
+Sur le Pi, depuis `~/gmao-plaisance`, après la fusion qui apporte ce mécanisme et une fois la CI passée sur `main` (la branche `production` existe alors) :
+
+```sh
+git pull --ff-only
+bin/install-services
+sudo systemctl start gmao-plaisance-deploy
+journalctl -u gmao-plaisance-deploy
+```
+
+Le premier passage redéploie le commit courant (aucun `tmp/deployed-revision` encore), puis les suivants ne font rien tant que `production` ne bouge pas.
 
 ## Adresses de l'app
 

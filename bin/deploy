@@ -1,9 +1,9 @@
 #!/bin/sh
-# Deploys the main branch, as it is on GitHub, to the Raspberry Pi. Run from the Mac once
-# the work is committed and pushed:
+# Deploys the main branch, as it is on GitHub, to the Raspberry Pi, right away. Run from the
+# Mac, at home, once the work is committed and pushed:
 #   bin/deploy
-# Checks style, security and tests first; then, on the Pi: git pull, Ruby from
-# .ruby-version, gems, migrations, assets, service restart.
+# Usually not needed: the Pi deploys main by itself once CI passes (bin/auto-deploy).
+# Checks style, security and tests first; then, on the Pi: git pull and bin/update-pi.
 # The Pi is shared with CoachOpti (same user, same mise): see docs/deploiement-pi.md.
 set -eu
 cd "$(dirname "$0")/.."
@@ -24,17 +24,6 @@ bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
 bin/rails test
 
 ssh "$HOST" 'set -eu
-export PATH="$HOME/.local/share/mise/shims:$PATH"
 cd ~/gmao-plaisance
 git pull --ff-only -q
-# Local to this folder (mise.toml, not in Git): CoachOpti keeps its own Ruby.
-mise use -q "ruby@$(sed "s/^ruby-//" .ruby-version)"
-set -a; . ~/.config/gmao-plaisance/env; set +a
-bundle config set --local deployment true
-bundle config set --local without "development test"
-bundle install --quiet
-bin/rails db:prepare
-bin/rails catalog:load
-bin/rails assets:precompile > /dev/null
-sudo systemctl restart gmao-plaisance-web
-echo "Déployé sur le Pi : $(git log --oneline -1)"'
+bin/update-pi'

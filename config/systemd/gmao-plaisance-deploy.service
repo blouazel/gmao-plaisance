@@ -1,0 +1,16 @@
+# GMAO Plaisance: deploys the production branch once CI has released it (bin/auto-deploy),
+# started by gmao-plaisance-deploy.timer. Installed by bin/install-services.
+[Unit]
+Description=GMAO Plaisance, déploiement depuis GitHub
+After=network-online.target postgresql.service
+Wants=network-online.target
+OnFailure=coachopti-alert@%n.service
+
+[Service]
+Type=oneshot
+User=coach
+WorkingDirectory=/home/coach/gmao-plaisance
+ExecStart=/home/coach/gmao-plaisance/bin/auto-deploy
+# Gems and assets can take a while to build on the Pi.
+TimeoutStartSec=30min
+# No NoNewPrivileges here: bin/update-pi restarts gmao-plaisance-web through sudo.

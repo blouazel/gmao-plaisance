@@ -1,0 +1,37 @@
+#!/bin/sh
+# Deploys, on the Pi, what GitHub Actions has released: every 5 minutes
+# (gmao-plaisance-deploy.timer), or by hand:
+#   bin/auto-deploy
+# The CI workflow moves the production branch to main once all its checks pass on main
+# (style, security, tests): a merged pull request reaches the Pi within minutes of its
+# green CI, without the Mac. Nothing to open on the Pi: it pulls from GitHub itself, with its
+# read-only deploy key.
+# - Nothing new on production: silent, nothing done.
+# - GitHub unreachable: says so, tries again at the next run (no alert for a network blip).
+# - Deploy failed: the alert goes to Telegram (OnFailure), and that commit is not tried
+#   again on every run; the next commit on production is. To retry the same one:
+#   FORCE=1 bin/auto-deploy
+set -eu
+cd "$(dirname "$0")/.."
+FAILED=tmp/deploy-failed
+
+if ! git fetch -q origin production; then
+  echo "GitHub injoignable ou branche production absente : nouvel essai au prochain passage."
+  exit 0
+fi
+target=$(git rev-parse FETCH_HEAD)
+deployed=$(cat tmp/deployed-revision 2> /dev/null || true)
+
+if git merge-base --is-ancestor "$target" HEAD && [ "$deployed" = "$(git rev-parse HEAD)" ]; then
+  exit 0
+fi
+if [ -z "${FORCE:-}" ] && [ "$(cat "$FAILED" 2> /dev/null || true)" = "$target" ]; then
+  exit 0
+fi
+
+echo "Déploiement de $(git log --oneline -1 "$target")"
+echo "$target" > "$FAILED"
+git merge --ff-only -q "$target"
+# A separate script, read after the merge: the steps of the new version are the ones run.
+bin/update-pi
+rm -f "$FAILED"
