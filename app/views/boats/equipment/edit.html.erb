@@ -1,4 +1,5 @@
 <% content_for :title, t(".title") %>
+<% content_for :sidebar, render("boats/sidebar", boat: @boat, current: @equipment) %>
 
 <div class="page-head">
   <h1><%= t(".title") %></h1>

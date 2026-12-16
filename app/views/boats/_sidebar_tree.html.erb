@@ -1,0 +1,24 @@
+<ul class="tree" role="list">
+  <% by_parent.fetch(parent_id, []).each do |item| %>
+    <% children_id = "sidebar_children_#{item.id}" %>
+    <% open = open_ids.include?(item.id) %>
+    <li>
+      <div class="sidebar__row">
+        <%= link_to boat_equipment_path(boat, item), class: "tree__item", aria: { current: ("page" if item == current) } do %>
+          <span class="tree__name"><%= item.display_name %></span>
+        <% end %>
+        <% if by_parent.key?(item.id) %>
+          <button type="button" class="sidebar__toggle" aria-expanded="<%= open %>" aria-controls="<%= children_id %>" data-action="sidebar#toggle">
+            <span class="visually-hidden"><%= t("boats.sidebar.toggle", name: item.display_name) %></span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        <% end %>
+      </div>
+      <% if by_parent.key?(item.id) %>
+        <%= tag.div id: children_id, hidden: !open do %>
+          <%= render "boats/sidebar_tree", boat: boat, by_parent: by_parent, parent_id: item.id, current: current, open_ids: open_ids %>
+        <% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

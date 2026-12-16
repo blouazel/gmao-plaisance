@@ -1,4 +1,5 @@
 <% content_for :title, @boat.name %>
+<% content_for :sidebar, render("boats/sidebar", boat: @boat) %>
 
 <% if @boat.photo.attached? && @boat.photo.variable? %>
   <%= image_tag @boat.photo.variant(:cover), alt: t(".photo_alt", name: @boat.name), class: "boat-cover", width: 960, height: 540 %>
@@ -56,7 +57,8 @@
   </section>
 <% end %>
 
-<section class="section" aria-labelledby="equipment-title">
+<%# Sur grand écran, l'arborescence est déjà dans la colonne latérale. %>
+<section class="section section--sidebar-duplicate" aria-labelledby="equipment-title">
   <h2 id="equipment-title"><%= t(".equipment") %></h2>
   <% if @boat.equipment.any? %>
     <div class="card card--flush">

@@ -547,6 +547,12 @@ fr:
       success: "Bateau enregistré."
     destroy:
       success: "%{name} a été supprimé."
+    sidebar:
+      label: "Équipements de %{name}"
+      title: "Équipements"
+      empty: "Aucun équipement."
+      add_equipment: "Ajouter un équipement"
+      toggle: "Sous-équipements de %{name}"
     equipment:
       show:
         details: "Fiche"
