@@ -105,8 +105,8 @@ fr:
         motorboat: "Bateau à moteur"
       equipment:
         name: "Nom"
-        parent: "Rangé dans"
-        parent_id: "Rangé dans"
+        parent: "Équipement parent"
+        parent_id: "Équipement parent"
         brand: "Marque"
         model_ref: "Modèle"
         serial_number: "N° de série"
