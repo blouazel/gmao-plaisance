@@ -29,11 +29,12 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     assert engine.category_propulsion?
   end
 
-  test "the form offers the 13 categories" do
+  test "the form offers the 14 categories" do
     get new_boat_equipment_path(@boat)
 
-    assert_select "select[name='equipment[category]'] option", 14 # blank + 13
+    assert_select "select[name='equipment[category]'] option", 15 # blank + 14
     assert_select "select[name='equipment[category]'] option[value=standing_rigging]", "Gréement dormant"
+    assert_select "select[name='equipment[category]'] option[value=running_rigging] + option[value=deck_hardware]", "Accastillage"
   end
 
   test "create with errors" do
