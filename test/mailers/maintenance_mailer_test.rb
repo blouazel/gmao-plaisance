@@ -34,6 +34,13 @@ class MaintenanceMailerTest < ActionMailer::TestCase
     assert_match "Contrôle gréement dormant", text
   end
 
+  test "weekly digest: the parts to order" do
+    text = MaintenanceMailer.weekly_digest(@user, today: Date.new(2026, 12, 14)).text_part.body.to_s
+
+    assert_match "À commander : Huile 15W40", text
+    assert_no_match(/achet/i, text)
+  end
+
   test "weekly digest leaves out the boats whose reminders are off" do
     boats(:alize).update!(reminders_enabled: false)
 

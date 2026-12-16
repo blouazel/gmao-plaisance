@@ -52,7 +52,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select ".gb-hours", 3 # two engines on Alizé, the outboard of Goéland
     assert_select ".gb-hours__eq", "Alizé · Moteur bâbord · Yanmar 3YM30"
 
-    assert_select "#stock-title", "Pièces à acheter"
+    assert_select "#stock-title", "Pièces à commander"
     assert_select ".gb-part .gb-task__title", "Huile 15W40"
     assert_select "a[href='#{parts_path(anchor: "to-buy")}']", "Ouvrir le stock"
   end

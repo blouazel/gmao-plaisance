@@ -11,6 +11,7 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Stock de pièces"
+    assert_select "#to-buy-title", "À commander"
     assert_select "#to-buy .gb-part", 1
     assert_select "#to-buy .gb-task__title", "Huile 15W40"
     assert_select "#to-buy .gb-task__note", /Manque 2,5.L pour Vidange huile moteur \(Alizé\) · seuil 5.L/
