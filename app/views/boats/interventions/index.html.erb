@@ -13,11 +13,13 @@
 
 <% if @interventions.any? %>
   <% by_year = @interventions.group_by { |intervention| intervention.performed_on.year } %>
-  <% Intervention.labor_cost_by_year(@interventions).each do |year, cents| %>
+  <% Intervention.costs_by_year(@interventions).each do |year, costs| %>
     <section class="section" aria-labelledby="year-<%= year %>">
       <div class="year-head">
         <h2 id="year-<%= year %>" class="data"><%= year %></h2>
-        <p class="small muted"><%= t(".year_summary", count: by_year[year].size, cost: format_money(cents)) %></p>
+        <p class="small muted">
+          <%= t(".year_summary", count: by_year[year].size, cost: format_money(costs[:labor])) %><%= t(".year_equipment", cost: format_money(costs[:equipment])) if costs[:equipment].positive? %>
+        </p>
       </div>
       <ul class="task-list" role="list">
         <% by_year[year].each do |intervention| %>

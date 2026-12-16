@@ -211,6 +211,8 @@ fr:
         provider_name: "Nom du professionnel"
         labor_cost: "Main d'œuvre"
         labor_cost_cents: "Main d'œuvre"
+        equipment_price: "Prix de l'équipement"
+        equipment_price_cents: "Prix de l'équipement"
         notes: "Notes"
         photos: "Photos"
         invoices: "Factures"
@@ -790,6 +792,7 @@ fr:
         year_summary:
           one: "1 intervention · main d'œuvre %{cost}"
           other: "%{count} interventions · main d'œuvre %{cost}"
+        year_equipment: " · équipements %{cost}"
         empty: "Aucune intervention enregistrée. Touchez « Intervention » après chaque entretien ou réparation."
         empty_equipment: "Aucune intervention sur cet équipement."
       show:
@@ -835,6 +838,7 @@ fr:
         title_hint: "Proposé depuis l'opération choisie, modifiable."
         equipment_of_task: "Équipement : %{equipment} (celui de la tâche)."
         equipment_replaced: "Équipement : %{equipment} (celui qui a été remplacé)."
+        equipment_price_hint: "Prix d'achat du nouvel équipement, en euros, hors main d'œuvre."
         provider_placeholder: "Chantier naval du port"
         cost_hint: "En euros, hors pièces."
         notes_placeholder: "Huile 15W40, joint de bouchon changé…"
@@ -938,7 +942,7 @@ fr:
       title: "Journal d'interventions"
       description: "Date, bateau, équipement, heures, coûts, pièces utilisées."
       filename: "journal"
-      headers: [ "Date", "Bateau", "Équipement", "Opération", "Heures", "Réalisée par", "Professionnel", "Main d'œuvre (€)", "Pièces (€)", "Pièces utilisées", "Notes" ]
+      headers: [ "Date", "Bateau", "Équipement", "Opération", "Heures", "Réalisée par", "Professionnel", "Main d'œuvre (€)", "Prix de l'équipement (€)", "Pièces (€)", "Pièces utilisées", "Notes" ]
     tasks:
       title: "Échéancier"
       description: "Tâches ouvertes, de la plus urgente à la moins urgente."

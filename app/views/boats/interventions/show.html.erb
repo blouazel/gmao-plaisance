@@ -22,6 +22,9 @@
     <% if @intervention.labor_cost_cents %>
       <div><dt><%= Intervention.human_attribute_name(:labor_cost) %></dt><dd class="data"><%= format_money(@intervention.labor_cost_cents) %></dd></div>
     <% end %>
+    <% if @intervention.equipment_price_cents %>
+      <div><dt><%= Intervention.human_attribute_name(:equipment_price) %></dt><dd class="data"><%= format_money(@intervention.equipment_price_cents) %></dd></div>
+    <% end %>
     <% if (replacement = @intervention.equipment_replacement) %>
       <div><dt><%= t(".previous_unit") %></dt><dd><%= replacement_unit(replacement.previous_make_and_model, replacement.previous_serial_number, replacement.previous_installed_on) %></dd></div>
       <div><dt><%= t(".new_unit") %></dt><dd><%= replacement_unit(replacement.make_and_model, replacement.serial_number) %></dd></div>

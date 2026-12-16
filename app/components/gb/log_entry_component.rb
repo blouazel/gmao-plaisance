@@ -1,6 +1,7 @@
 module Gb
   # Ligne du journal d'interventions (gb-entry) : date en colonne, titre,
-  # contexte (« Moteur bâbord · Moi ») et coût de main d'œuvre. La ligne
+  # contexte (« Moteur bâbord · Moi ») et coût (main d'œuvre et prix de
+  # l'équipement d'un remplacement). La ligne
   # entière est un lien vers la fiche de l'intervention.
   #
   #   render Gb::LogEntryComponent.new(intervention: intervention)
@@ -39,9 +40,9 @@ module Gb
       end
 
       def cost
-        return unless @intervention.labor_cost_cents&.positive?
+        return unless @intervention.cost_cents&.positive?
 
-        tag.span(helpers.format_money(@intervention.labor_cost_cents), class: "gb-entry__cost")
+        tag.span(helpers.format_money(@intervention.cost_cents), class: "gb-entry__cost")
       end
   end
 end

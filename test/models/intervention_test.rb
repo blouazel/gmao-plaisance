@@ -112,11 +112,19 @@ class InterventionTest < ActiveSupport::TestCase
     assert intervention.tap(&:validate).errors.of_kind?(:invoices, :too_big)
   end
 
-  test "labor cost by year, most recent first" do
-    totals = Intervention.labor_cost_by_year(boats(:alize).interventions)
+  test "labor and equipment bought by year, most recent first" do
+    interventions(:rigging_inspection).update!(equipment_price_cents: 120000)
+    totals = Intervention.costs_by_year(boats(:alize).interventions)
 
-    assert_equal({ 2026 => 18500 + 32050, 2025 => 0 }, totals)
+    assert_equal({ 2026 => { labor: 18500 + 32050, equipment: 120000 }, 2025 => { labor: 0, equipment: 0 } }, totals)
     assert_equal [ 2026, 2025 ], totals.keys
+  end
+
+  test "the cost of an intervention adds labor and the equipment bought" do
+    assert_nil free_intervention.cost_cents
+    assert_equal 8000, free_intervention(equipment_price: "80").cost_cents
+    assert_equal 13000, free_intervention(labor_cost: "50", equipment_price: "80").cost_cents
+    assert free_intervention(equipment_price: "cher").tap(&:validate).errors.of_kind?(:equipment_price, :not_an_amount)
   end
 
   test "the journal of a boat is newest first" do

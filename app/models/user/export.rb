@@ -52,6 +52,7 @@ class User::Export
             Intervention.human_attribute_name("performed_by.#{intervention.performed_by}"),
             intervention.provider_name,
             euros(intervention.labor_cost_cents),
+            euros(intervention.equipment_price_cents),
             euros(intervention.parts_cost_cents),
             intervention.stock_movements.map { |movement| "#{movement.part.name} × #{decimal(movement.used_quantity)}" }.join(", ").presence,
             intervention.notes

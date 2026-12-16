@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -224,9 +224,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "equipment_price_cents"
     t.index ["boat_id", "performed_on"], name: "index_interventions_on_boat_id_and_performed_on"
     t.index ["equipment_id", "performed_on"], name: "index_interventions_on_equipment_id_and_performed_on"
     t.index ["maintenance_task_id"], name: "index_interventions_on_maintenance_task_id", unique: true
+    t.check_constraint "equipment_price_cents >= 0", name: "interventions_equipment_price_positive"
     t.check_constraint "hours >= 0", name: "interventions_hours_positive"
     t.check_constraint "labor_cost_cents >= 0", name: "interventions_labor_cost_positive"
     t.check_constraint "performed_by = ANY (ARRAY[0, 1])", name: "interventions_performed_by_known"

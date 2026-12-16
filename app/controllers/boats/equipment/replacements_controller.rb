@@ -21,7 +21,7 @@ class Boats::Equipment::ReplacementsController < ApplicationController
   private
     def replacement_params
       attributes = params.expect(replacement: [ :replaced_on, :brand, :model_ref, :serial_number, :warranty_until, :hours,
-        :apply_catalog_plan, :performed_by, :provider_name, :labor_cost, :notes, kept_plan_ids: [], photos: [], invoices: [] ])
+        :apply_catalog_plan, :performed_by, :provider_name, :labor_cost, :equipment_price, :notes, kept_plan_ids: [], photos: [], invoices: [] ])
       keep_attachments(Intervention.new, attributes, many: %i[ photos invoices ]).to_h
     end
 
