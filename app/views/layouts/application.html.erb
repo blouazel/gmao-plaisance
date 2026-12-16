@@ -46,7 +46,7 @@
   <body class="<%= yield :body_class %>" data-controller="connection"
         data-action="online@window->connection#online offline@window->connection#offline turbo:fetch-request-error@document->connection#offline turbo:load@document->connection#loaded">
     <a class="skip-link" href="#main"><%= t("app.skip_to_content") %></a>
-    <header class="<%= class_names("app-header", "app-header--sidebar": content_for?(:sidebar)) %>">
+    <header class="app-header">
       <%= link_to root_path, class: "app-header__brand" do %>
         <%= render Gb::LogoComponent.new(size: 40) %>
         <span><%= t("app.name") %></span>

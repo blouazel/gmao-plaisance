@@ -90,7 +90,6 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
   test "show has the equipment tree in a sidebar, the boat as the current page" do
     get boat_path(boats(:alize))
 
-    assert_select "header.app-header--sidebar"
     assert_select ".app-frame--sidebar aside.app-sidebar nav.sidebar[aria-label='Équipements de Alizé']" do
       assert_select ".sidebar__boat[aria-current=page][href=?]", boat_path(boats(:alize))
       assert_select ".tree .tree .tree__name", text: "Moteur bâbord"
@@ -120,7 +119,6 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".app-frame"
     assert_select ".app-frame--sidebar", 0
-    assert_select ".app-header--sidebar", 0
     assert_select ".app-sidebar", 0
   end
 

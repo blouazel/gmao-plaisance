@@ -135,6 +135,13 @@ class FleetTest < ApplicationSystemTestCase
     assert_in_delta tree["left"], brand["left"], 1
     assert_in_delta main["right"], nav["right"], 1
 
+    # The dashboard's header keeps the same 32 px margins.
+    visit root_path
+    brand, nav = [ ".app-header__brand", ".app-header__nav" ].map { |selector| evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()") }
+    assert_in_delta 32, brand["left"], 1
+    assert_in_delta evaluate_script("document.documentElement.clientWidth") - 32, nav["right"], 1
+
+    visit boat_equipment_path(mistral, equipment(:mistral_engine))
     page.current_window.resize_to(390, 844)
     assert_no_selector ".app-sidebar"
     assert_selector "h1", text: "Moteur"
