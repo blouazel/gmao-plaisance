@@ -32,6 +32,36 @@ class Boats::MaintenancePlansControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1710, task.due_hours
   end
 
+  test "new offers months or years for the calendar interval" do
+    get new_boat_equipment_maintenance_plan_path(@boat, @engine)
+
+    assert_select "input[name='maintenance_plan[interval_count]']"
+    assert_select "select[name='maintenance_plan[interval_unit]'] option", 2
+    assert_select "select[name='maintenance_plan[interval_unit]'] option[value='years']", "années"
+  end
+
+  test "create a plan every 3 years" do
+    rigging = equipment(:rigging)
+    post boat_equipment_maintenance_plans_path(@boat, rigging), params: { maintenance_plan: {
+      title: "Changer les haubans", interval_count: "3", interval_unit: "years", season: "", last_done_on: "2026-04-10"
+    } }
+
+    plan = rigging.maintenance_plans.find_by!(title: "Changer les haubans")
+    assert_equal 36, plan.interval_months
+    assert_equal Date.new(2029, 4, 10), plan.open_task.due_on
+
+    follow_redirect!
+    assert_select ".details dd", "tous les 3 ans"
+  end
+
+  test "edit shows a plan of 36 months in years" do
+    plan = equipment(:rigging).maintenance_plans.create!(title: "Révision du radeau", interval_months: 36)
+    get edit_boat_equipment_maintenance_plan_path(@boat, equipment(:rigging), plan)
+
+    assert_select "input[name='maintenance_plan[interval_count]'][value='3']"
+    assert_select "select[name='maintenance_plan[interval_unit]'] option[selected][value='years']"
+  end
+
   test "create with errors" do
     assert_no_difference -> { MaintenancePlan.count } do
       post boat_equipment_maintenance_plans_path(@boat, @engine), params: { maintenance_plan: { title: "Vidange" } }

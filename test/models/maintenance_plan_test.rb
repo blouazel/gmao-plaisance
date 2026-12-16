@@ -35,6 +35,47 @@ class MaintenancePlanTest < ActiveSupport::TestCase
     assert_not new_plan(interval_hours: 12.5).valid?
   end
 
+  test "the calendar interval can be entered in years, stored in months" do
+    plan = new_plan(interval_count: 3, interval_unit: "years")
+
+    assert plan.valid?
+    assert_equal 36, plan.interval_months
+    assert_equal [ 3, "years" ], [ plan.interval_count, plan.interval_unit ]
+    assert_equal 6, new_plan(interval_count: "6", interval_unit: "months").tap(&:validate).interval_months
+  end
+
+  test "an interval in years is at most 20 years, as in months" do
+    plan = new_plan(interval_count: 21, interval_unit: "years")
+
+    assert_not plan.valid?
+    assert plan.errors.of_kind?(:interval_count, :less_than_or_equal_to)
+    assert new_plan(interval_count: 20, interval_unit: "years").valid?
+    assert_not new_plan(interval_count: 0, interval_unit: "years").valid?
+    assert_not new_plan(interval_count: 2, interval_unit: "weeks").valid?
+  end
+
+  test "an emptied interval in a unit leaves no calendar interval" do
+    plan = maintenance_plans(:oil_change)
+    plan.assign_attributes(interval_count: "", interval_unit: "years")
+
+    assert plan.valid?
+    assert_nil plan.interval_months
+  end
+
+  test "existing intervals read in years from two whole years on" do
+    assert_equal [ 3, "years" ], new_plan(interval_months: 36).then { [ it.interval_count, it.interval_unit ] }
+    assert_equal [ 12, "months" ], new_plan(interval_months: 12).then { [ it.interval_count, it.interval_unit ] }
+    assert_equal [ 18, "months" ], new_plan(interval_months: 18).then { [ it.interval_count, it.interval_unit ] }
+    assert_equal [ nil, "months" ], new_plan(season: :wintering).then { [ it.interval_count, it.interval_unit ] }
+  end
+
+  test "a plan every 3 years is due 3 years after the last operation" do
+    plan = new_plan(equipment: equipment(:rigging), interval_count: 3, interval_unit: "years", last_done_on: Date.new(2025, 2, 28))
+    plan.save!
+
+    assert_equal Date.new(2028, 2, 28), plan.open_task.due_on
+  end
+
   test "the database refuses a plan without a trigger" do
     plan = new_plan(interval_months: 12)
     plan.save!

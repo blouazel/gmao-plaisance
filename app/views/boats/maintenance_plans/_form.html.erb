@@ -11,16 +11,21 @@
     <p class="field__hint" id="trigger-hint"><%= t(equipment.tracks_hours? ? ".trigger_hint_hours" : ".trigger_hint") %></p>
     <div class="field-row">
       <div class="field">
-        <%= form.label :interval_months %>
-        <%= form.number_field :interval_months, min: 1, max: 240, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "trigger-hint" } %>
+        <%= form.label :interval_count %>
+        <%= form.number_field :interval_count, min: 1, max: 240, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "trigger-hint" } %>
       </div>
-      <% if equipment.tracks_hours? || plan.interval_hours %>
-        <div class="field">
-          <%= form.label :interval_hours %>
-          <%= form.number_field :interval_hours, min: 1, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "trigger-hint" } %>
-        </div>
-      <% end %>
+      <div class="field">
+        <%= form.label :interval_unit %>
+        <%= form.select :interval_unit, MaintenancePlan::INTERVAL_UNITS.keys.map { |unit| [ MaintenancePlan.human_attribute_name("interval_unit.#{unit}"), unit ] },
+              {}, aria: { describedby: "trigger-hint" } %>
+      </div>
     </div>
+    <% if equipment.tracks_hours? || plan.interval_hours %>
+      <div class="field">
+        <%= form.label :interval_hours %>
+        <%= form.number_field :interval_hours, min: 1, step: 1, inputmode: "numeric", class: "input--data", aria: { describedby: "trigger-hint" } %>
+      </div>
+    <% end %>
     <div class="field">
       <%= form.label :season %>
       <%= form.select :season, MaintenancePlan.seasons.keys.map { |season| [ MaintenancePlan.human_attribute_name("season.#{season}"), season ] },
