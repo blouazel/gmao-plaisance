@@ -11,6 +11,7 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Stock de pièces"
+    assert_select "#to-buy-title", "À commander"
     assert_select "#to-buy .gb-part", 1
     assert_select "#to-buy .gb-task__title", "Huile 15W40"
     assert_select "#to-buy .gb-task__note", /Manque 2,5.L pour Vidange huile moteur \(Alizé\) · seuil 5.L/
@@ -37,6 +38,7 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".parts__row", /Vidange huile moteur/
     assert_select ".parts__row .data", "−5,5 L"
     assert_select ".parts__row a[href='#{boat_intervention_path(boats(:alize), interventions(:oil_change_last_year))}']"
+    assert_select ".parts__row", /Réception/
     assert_select ".parts__row .data", "+8,5 L"
   end
 

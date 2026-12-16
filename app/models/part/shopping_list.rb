@@ -1,4 +1,4 @@
-# The "à acheter" list: parts at or below their reorder threshold, and parts
+# The "à commander" list: parts at or below their reorder threshold, and parts
 # the tasks that are overdue or due soon will use and the stock does not cover.
 #
 #   list = Part::ShoppingList.new(Current.user)
