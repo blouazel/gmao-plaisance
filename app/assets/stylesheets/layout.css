@@ -5,10 +5,10 @@
  */
 *, *::before, *::after { box-sizing: border-box; }
 
-/* Gouttière latérale commune à l'en-tête, au corps de page et aux éléments
-   fixés : le corps occupe toujours la même largeur que l'en-tête. Sur grand
-   écran, elle grandit pour garder une colonne d'au plus --content-max,
-   centrée. Les formulaires gardent une largeur de saisie confortable
+/* Gouttière latérale commune au corps de page et aux éléments fixés. Sur
+   grand écran, elle grandit pour garder une colonne d'au plus --content-max,
+   centrée ; l'en-tête, lui, garde alors des marges de --space-8 sur toutes
+   les pages (voir la colonne latérale plus bas). Les formulaires gardent une largeur de saisie confortable
    (--form-max). Les % se rapportent à la largeur de la page. */
 :root {
   --content-max: 1040px;
@@ -110,6 +110,9 @@ p { margin: 0 0 var(--space-4); }
   }
   .app-frame--sidebar .app-main { padding-left: var(--space-8); padding-right: var(--space-8); }
   .app-frame--sidebar .fab-dock { right: var(--space-8); }
+  /* En-tête aligné sur les mêmes marges : logo et nom au-dessus du cadre de
+     l'arborescence, bouton du compte au-dessus du bord droit du corps. */
+  .app-header { padding-left: var(--space-8); padding-right: var(--space-8); }
   .app-frame--sidebar .app-sidebar {
     display: block;
     position: sticky;
