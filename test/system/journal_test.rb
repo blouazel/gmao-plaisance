@@ -150,4 +150,32 @@ class JournalTest < ApplicationSystemTestCase
     assert_select "Opération", selected: "Vidange huile moteur"
     assert_field "Intitulé", with: "Vidange huile moteur"
   end
+
+  test "the labor field shows only for an intervention done by a professional" do
+    visit new_boat_intervention_path(boats(:alize), equipment_id: equipment(:rigging).id)
+
+    assert_checked_field "Moi", visible: :all
+    assert_no_field "Main d'œuvre"
+    choose "Un professionnel", allow_label_click: true
+    assert_field "Main d'œuvre"
+    fill_in "Main d'œuvre", with: "120"
+    choose "Moi", allow_label_click: true
+    assert_no_field "Main d'œuvre"
+    fill_in "Intitulé", with: "Changement des ridoirs"
+    click_on "Enregistrer l'intervention"
+
+    assert_selector "h1", text: "Changement des ridoirs"
+    assert_no_text "Main d'œuvre"
+    assert_nil Intervention.find_by!(title: "Changement des ridoirs").labor_cost_cents
+  end
+
+  test "replacing an equipment by myself: the price of the new unit, no labor" do
+    visit new_boat_equipment_replacement_path(boats(:alize), equipment(:port_engine))
+
+    assert_field "Prix de l'équipement"
+    assert_no_field "Main d'œuvre"
+    choose "Un professionnel", allow_label_click: true
+    assert_field "Prix de l'équipement"
+    assert_field "Main d'œuvre"
+  end
 end

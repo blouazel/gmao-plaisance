@@ -67,27 +67,29 @@
       <%= form.label :provider_name %>
       <%= form.text_field :provider_name, maxlength: 100, placeholder: t(".provider_placeholder") %>
     </div>
+
+    <% if intervention.replacement? %>
+    <div class="field">
+      <%= form.label :equipment_price, Intervention.human_attribute_name(:equipment_price) %>
+      <div class="input-unit">
+        <%= form.text_field :equipment_price, inputmode: "decimal", class: "input--data", placeholder: "0,00", aria: { describedby: "equipment-price-hint" } %>
+        <span aria-hidden="true">€</span>
+      </div>
+      <small class="field__hint" id="equipment-price-hint"><%= t("boats.interventions.form.equipment_price_hint") %></small>
+    </div>
+    <% end %>
+
+    <%# La main d'œuvre est payée à un professionnel : rien à saisir quand le propriétaire fait lui-même. %>
+    <div class="field" data-conditional-target="part" data-conditional-when="professional">
+      <%= form.label :labor_cost %>
+      <div class="input-unit">
+        <%= form.text_field :labor_cost, inputmode: "decimal", class: "input--data", placeholder: "0,00", aria: { describedby: "cost-hint" } %>
+        <span aria-hidden="true">€</span>
+      </div>
+      <small class="field__hint" id="cost-hint"><%= t(".cost_hint") %></small>
+    </div>
   </div>
 
-  <% if intervention.replacement? %>
-  <div class="field">
-    <%= form.label :equipment_price, Intervention.human_attribute_name(:equipment_price) %>
-    <div class="input-unit">
-      <%= form.text_field :equipment_price, inputmode: "decimal", class: "input--data", placeholder: "0,00", aria: { describedby: "equipment-price-hint" } %>
-      <span aria-hidden="true">€</span>
-    </div>
-    <small class="field__hint" id="equipment-price-hint"><%= t("boats.interventions.form.equipment_price_hint") %></small>
-  </div>
-  <% end %>
-
-  <div class="field">
-    <%= form.label :labor_cost %>
-    <div class="input-unit">
-      <%= form.text_field :labor_cost, inputmode: "decimal", class: "input--data", placeholder: "0,00", aria: { describedby: "cost-hint" } %>
-      <span aria-hidden="true">€</span>
-    </div>
-    <small class="field__hint" id="cost-hint"><%= t(".cost_hint") %></small>
-  </div>
 
   <div class="field">
     <%= form.label :notes %>

@@ -112,6 +112,26 @@ class InterventionTest < ActiveSupport::TestCase
     assert intervention.tap(&:validate).errors.of_kind?(:invoices, :too_big)
   end
 
+  test "labor is kept only for a professional" do
+    intervention = free_intervention(performed_by: :owner, labor_cost: "120")
+    assert intervention.valid?
+    assert_nil intervention.labor_cost_cents
+
+    intervention = free_intervention(performed_by: :professional, labor_cost: "120")
+    assert intervention.valid?
+    assert_equal 12000, intervention.labor_cost_cents
+  end
+
+  test "labor saved on the owner's own work before is not counted" do
+    owner_work = interventions(:oil_change_last_year)
+    owner_work.update_column(:labor_cost_cents, 9000)
+
+    assert_nil owner_work.billed_labor_cents
+    assert_nil owner_work.cost_cents
+    assert_equal({ labor: 0, equipment: 0 }, Intervention.costs_by_year(boats(:alize).interventions)[2025])
+    assert_equal 18500, interventions(:impeller_replacement).billed_labor_cents
+  end
+
   test "labor and equipment bought by year, most recent first" do
     interventions(:rigging_inspection).update!(equipment_price_cents: 120000)
     totals = Intervention.costs_by_year(boats(:alize).interventions)
@@ -123,7 +143,7 @@ class InterventionTest < ActiveSupport::TestCase
   test "the cost of an intervention adds labor and the equipment bought" do
     assert_nil free_intervention.cost_cents
     assert_equal 8000, free_intervention(equipment_price: "80").cost_cents
-    assert_equal 13000, free_intervention(labor_cost: "50", equipment_price: "80").cost_cents
+    assert_equal 13000, free_intervention(performed_by: :professional, labor_cost: "50", equipment_price: "80").cost_cents
     assert free_intervention(equipment_price: "cher").tap(&:validate).errors.of_kind?(:equipment_price, :not_an_amount)
   end
 

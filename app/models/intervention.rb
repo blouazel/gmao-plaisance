@@ -39,7 +39,7 @@ class Intervention < ApplicationRecord
 
   before_validation :follow_task, if: :maintenance_task
   before_validation :forget_hours_without_meter
-  before_validation :forget_provider, unless: :professional?
+  before_validation :forget_professional_work, unless: :professional?
 
   validates :title, presence: true, length: { maximum: 100 }
   validates :performed_on, presence: true
@@ -66,14 +66,20 @@ class Intervention < ApplicationRecord
   def self.costs_by_year(interventions)
     interventions.group_by { |intervention| intervention.performed_on.year }
       .transform_values do |list|
-        { labor: list.sum { it.labor_cost_cents.to_i }, equipment: list.sum { it.equipment_price_cents.to_i } }
+        { labor: list.sum { it.billed_labor_cents.to_i }, equipment: list.sum { it.equipment_price_cents.to_i } }
       end
       .sort.reverse.to_h
   end
 
   # What the log shows it cost: labor and equipment bought (the parts are counted in the stock).
   def cost_cents
-    labor_cost_cents.to_i + equipment_price_cents.to_i if labor_cost_cents || equipment_price_cents
+    billed_labor_cents.to_i + equipment_price_cents.to_i if billed_labor_cents || equipment_price_cents
+  end
+
+  # Labor is paid to a professional only. An intervention done by the owner
+  # has none, even one saved with a labor cost before that rule.
+  def billed_labor_cents
+    labor_cost_cents if professional?
   end
 
   def closes_task? = maintenance_task_id.present?
@@ -136,8 +142,10 @@ class Intervention < ApplicationRecord
       self.hours = nil unless equipment&.tracks_hours?
     end
 
-    def forget_provider
+    # The owner's own work has no provider and no labor to pay.
+    def forget_professional_work
       self.provider_name = nil
+      self.labor_cost_cents = nil
     end
 
     def equipment_on_boat
