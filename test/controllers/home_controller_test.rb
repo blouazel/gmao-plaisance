@@ -23,6 +23,16 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Mistral", response.body
   end
 
+  test "shows the fleet first, right under the title" do
+    sign_in_as users(:one)
+    get root_path
+
+    sections = css_select("main section[aria-labelledby]").map { |s| s["aria-labelledby"] }
+    assert_equal "fleet-title", sections.first
+    assert_select "#fleet-title", "Ma flotte"
+    assert_select "section[aria-labelledby=fleet-title] a[href='#{new_boat_path}']", "Ajouter un bateau"
+  end
+
   test "dashboard: tiles, overdue, due soon and upcoming tasks, engine hours" do
     sign_in_as users(:one)
     get root_path

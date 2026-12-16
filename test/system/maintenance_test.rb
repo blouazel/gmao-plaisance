@@ -16,7 +16,8 @@ class MaintenanceTest < ApplicationSystemTestCase
 
     click_on "Ajouter un plan"
     fill_in "Opération", with: "Vidange tribord"
-    fill_in "Tous les (mois)", with: "12"
+    fill_in "Tous les", with: "12"
+    select "mois", from: "Unité"
     fill_in "Toutes les (heures)", with: "200"
     fill_in "Heures à la dernière intervention", with: "900"
     click_on "Créer le plan"

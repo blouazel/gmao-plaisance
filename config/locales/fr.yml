@@ -117,11 +117,16 @@ fr:
         title: "Opération"
         instructions: "Consignes"
         interval_months: "Tous les (mois)"
+        interval_count: "Tous les"
+        interval_unit: "Unité"
         interval_hours: "Toutes les (heures)"
         season: "Saison"
         active: "Plan actif"
         last_done_on: "Date de la dernière intervention"
         last_done_hours: "Heures à la dernière intervention"
+      maintenance_plan/interval_unit:
+        months: "mois"
+        years: "années"
       maintenance_plan/season:
         wintering: "Hivernage"
         recommissioning: "Remise en service"
@@ -375,6 +380,9 @@ fr:
       months:
         one: "mois"
         other: "%{count} mois"
+      years:
+        one: "an"
+        other: "%{count} ans"
       season:
         wintering: "à l'hivernage"
         recommissioning: "à la remise en service"
@@ -636,8 +644,8 @@ fr:
       form:
         title_placeholder: "Vidange huile moteur"
         trigger: "Fréquence"
-        trigger_hint: "Tous les N mois, ou bien une saison."
-        trigger_hint_hours: "Tous les N mois, toutes les N heures, ou les deux : le premier atteint fixe l'échéance. Ou bien une saison."
+        trigger_hint: "Tous les N mois ou N années, ou bien une saison."
+        trigger_hint_hours: "Tous les N mois ou N années, toutes les N heures, ou les deux : le premier atteint fixe l'échéance. Ou bien une saison."
         no_season: "Aucune"
         season_hint: "Hivernage au %{wintering}, remise en service au %{recommissioning} : dates réglables dans la fiche du bateau."
         last_done: "Dernière intervention connue"
