@@ -180,6 +180,9 @@ p { margin: 0 0 var(--space-4); }
 .sidebar__add { display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-3); font: var(--text-label); }
 /* Formulaires : pas plus larges que --form-max, alignés à gauche sous le titre. */
 .app-main > .card:has(> form), .app-main > form { max-width: var(--form-max); }
+/* La zone de suppression qui suit un formulaire prend la même largeur que lui. */
+.app-main > .card:has(> form) ~ .danger-zone, .app-main > form ~ .danger-zone { max-width: var(--form-max); }
+.app-main > .card + .danger-zone { margin-top: var(--space-6); }
 
 .card {
   padding: var(--space-4);

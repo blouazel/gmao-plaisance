@@ -177,6 +177,19 @@ class FleetTest < ApplicationSystemTestCase
     page.current_window.resize_to(390, 844)
   end
 
+  test "on a computer screen, the delete zone of a form is as wide as the form" do
+    page.current_window.resize_to(1440, 900)
+    visit edit_boat_equipment_path(boats(:other_users_boat), equipment(:mistral_engine))
+
+    form, zone = rect(".app-main > .card"), rect(".danger-zone")
+    assert_operator form["width"], :<, rect(".app-main")["width"] - 64
+    assert_in_delta form["left"], zone["left"], 1
+    assert_in_delta form["width"], zone["width"], 1
+    assert_in_delta form["width"], rect(".danger-zone .gb-btn")["width"], 1
+  ensure
+    page.current_window.resize_to(390, 844)
+  end
+
   private
     def rect(selector)
       evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()")
