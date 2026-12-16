@@ -197,6 +197,30 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".file-list__name", "invoice.pdf"
   end
 
+  test "show an intervention done by the owner: no labor, even one saved before" do
+    interventions(:oil_change_last_year).update_column(:labor_cost_cents, 9000)
+
+    get boat_intervention_path(@boat, interventions(:oil_change_last_year))
+
+    assert_select ".details dd", "Moi"
+    assert_select ".details dt", { text: "Main d'œuvre", count: 0 }
+    assert_select ".details dd", { text: "90,00 €", count: 0 }
+  end
+
+  test "update: done by the owner, the provider and the labor are dropped" do
+    intervention = interventions(:impeller_replacement)
+
+    patch boat_intervention_path(@boat, intervention), params: { intervention: {
+      performed_by: "owner", provider_name: "Chantier du port", labor_cost: "190"
+    } }
+
+    assert_redirected_to boat_intervention_path(@boat, intervention)
+    intervention.reload
+    assert intervention.owner?
+    assert_nil intervention.provider_name
+    assert_nil intervention.labor_cost_cents
+  end
+
   test "show an intervention that closed a task" do
     get boat_intervention_path(@boat, interventions(:oil_change_last_year))
 
@@ -219,7 +243,7 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
 
     patch boat_intervention_path(@boat, intervention), params: { intervention: {
       title: "Turbine neuve", performed_on: "2026-06-12", equipment_id: equipment(:starboard_engine).id, hours: "1100",
-      labor_cost: "190", performed_by: "owner", provider_name: "Chantier du port", photos: [ fixture_file_upload("photo.jpg", "image/jpeg") ]
+      labor_cost: "190", performed_by: "professional", provider_name: "Gréement Services", photos: [ fixture_file_upload("photo.jpg", "image/jpeg") ]
     } }
 
     assert_redirected_to boat_intervention_path(@boat, intervention)
@@ -227,8 +251,7 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     intervention.reload
     assert_equal [ "Turbine neuve", Date.new(2026, 6, 12), equipment(:starboard_engine), 1100, 19000 ],
       [ intervention.title, intervention.performed_on, intervention.equipment, intervention.hours, intervention.labor_cost_cents ]
-    assert intervention.owner?
-    assert_nil intervention.provider_name
+    assert_equal "Gréement Services", intervention.provider_name
     assert_equal 2, intervention.photos.count
     assert_equal [ Date.new(2026, 6, 12), 1100 ], [ intervention.hour_meter_reading.read_on, intervention.hour_meter_reading.hours ]
   end

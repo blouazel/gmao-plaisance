@@ -19,8 +19,8 @@
       <div><dt><%= Intervention.human_attribute_name(:hours) %></dt><dd class="data"><%= format_hours(@intervention.hours) %></dd></div>
     <% end %>
     <div><dt><%= Intervention.human_attribute_name(:performed_by) %></dt><dd><%= performed_by_label(@intervention) %></dd></div>
-    <% if @intervention.labor_cost_cents %>
-      <div><dt><%= Intervention.human_attribute_name(:labor_cost) %></dt><dd class="data"><%= format_money(@intervention.labor_cost_cents) %></dd></div>
+    <% if @intervention.billed_labor_cents %>
+      <div><dt><%= Intervention.human_attribute_name(:labor_cost) %></dt><dd class="data"><%= format_money(@intervention.billed_labor_cents) %></dd></div>
     <% end %>
     <% if @intervention.equipment_price_cents %>
       <div><dt><%= Intervention.human_attribute_name(:equipment_price) %></dt><dd class="data"><%= format_money(@intervention.equipment_price_cents) %></dd></div>

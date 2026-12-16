@@ -10,7 +10,7 @@ class MaintenanceTask::CompletionTest < ActiveSupport::TestCase
   test "records the intervention, closes the task and opens the next one from the actual operation" do
     task = maintenance_tasks(:oil_change) # due 20 November 2026 or 1200 h, done late
 
-    completion = complete(task, performed_on: Date.new(2026, 12, 5), hours: 1251, labor_cost: "45", notes: "Huile 15W40")
+    completion = complete(task, performed_on: Date.new(2026, 12, 5), hours: 1251, performed_by: "professional", labor_cost: "45", notes: "Huile 15W40")
 
     assert completion.errors.empty?
     assert task.reload.done?
