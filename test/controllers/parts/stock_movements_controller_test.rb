@@ -12,7 +12,7 @@ class Parts::StockMovementsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Entrée de stock"
-    assert_select "label", "Quantité achetée (litre)"
+    assert_select "label", "Quantité reçue (litre)"
     assert_select "input[name='stock_movement[occurred_on]'][value='2026-12-12']"
   end
 

@@ -38,6 +38,7 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".parts__row", /Vidange huile moteur/
     assert_select ".parts__row .data", "−5,5 L"
     assert_select ".parts__row a[href='#{boat_intervention_path(boats(:alize), interventions(:oil_change_last_year))}']"
+    assert_select ".parts__row", /Réception/
     assert_select ".parts__row .data", "+8,5 L"
   end
 

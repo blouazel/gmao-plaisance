@@ -36,7 +36,7 @@ module PartsHelper
     Part.units.keys.map { |unit| [ Part.human_attribute_name("unit.#{unit}"), unit ] }
   end
 
-  # "Achat", "Inventaire", or the intervention that used the part, linked.
+  # "Réception", "Inventaire", or the intervention that used the part, linked.
   def movement_label(movement)
     return t("parts.movement.#{movement.kind}") unless movement.consumption?
 

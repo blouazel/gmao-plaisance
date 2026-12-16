@@ -409,7 +409,7 @@ fr:
       piece: "pc"
       liter: "L"
     movement:
-      purchase: "Achat"
+      purchase: "Réception"
       adjustment: "Inventaire"
       consumption: "%{title} · %{boat}"
     shopping:
@@ -471,7 +471,7 @@ fr:
           purchase: "Entrée de stock"
           adjustment: "Inventaire"
         on_hand: "en stock : %{quantity}"
-        bought: "Quantité achetée (%{unit})"
+        bought: "Quantité reçue (%{unit})"
         counted: "Quantité comptée (%{unit})"
         counted_hint: "Ce que vous avez réellement en stock : l'écart est enregistré comme un ajustement."
         submit:
