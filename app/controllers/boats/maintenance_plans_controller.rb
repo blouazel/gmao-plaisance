@@ -44,7 +44,7 @@ class Boats::MaintenancePlansController < ApplicationController
     end
 
     def plan_params
-      permitted = [ :title, :instructions, :interval_months, :interval_hours, :season ]
+      permitted = [ :title, :instructions, :interval_months, :interval_count, :interval_unit, :interval_hours, :season ]
       permitted += [ :last_done_on, :last_done_hours ] if action_name == "create"
       permitted << :active if action_name == "update"
       params.expect(maintenance_plan: permitted)

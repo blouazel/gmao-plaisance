@@ -1,12 +1,21 @@
 module MaintenancePlansHelper
-  # "tous les 12 mois ou 200 h", "tous les mois", "à l'hivernage"
+  # "tous les 6 mois ou 200 h", "tous les 3 ans", "tous les mois", "à l'hivernage"
   def plan_frequency(plan)
     return t("maintenance_plans.frequency.season.#{plan.season}") if plan.seasonal?
 
     parts = []
-    parts << t("maintenance_plans.frequency.months", count: plan.interval_months) if plan.interval_months
+    parts << plan_calendar_interval(plan.interval_months) if plan.interval_months
     parts << format_hours(plan.interval_hours) if plan.interval_hours
     t("maintenance_plans.frequency.every", interval: parts.join(t("maintenance_plans.frequency.or")))
+  end
+
+  # "3 ans" from two whole years on, months otherwise ("12 mois", "18 mois").
+  def plan_calendar_interval(months)
+    if MaintenancePlan.interval_unit_for(months) == "years"
+      t("maintenance_plans.frequency.years", count: months / 12)
+    else
+      t("maintenance_plans.frequency.months", count: months)
+    end
   end
 
   # "1 pièce", "5,5 L"

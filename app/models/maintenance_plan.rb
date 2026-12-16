@@ -1,5 +1,6 @@
 # A recurring operation on a piece of equipment ("Vidange huile moteur"):
-# every N months, every N hours (the first reached wins), or once a season.
+# every N months or years, every N hours (the first reached wins), or once a
+# season. The calendar interval is stored in months: "every 3 years" is 36.
 #
 # An active plan always has exactly one open task. It is opened when the plan
 # is created (or reactivated), then by MaintenanceTask::Completion each time
@@ -18,15 +19,24 @@ class MaintenancePlan < ApplicationRecord
   attribute :last_done_on, :date
   attribute :last_done_hours, :integer
 
+  # The form enters the calendar interval as a count and a unit ("3 années").
+  INTERVAL_UNITS = { "months" => 1, "years" => 12 }.freeze
+  attribute :interval_count, :integer
+  attribute :interval_unit, :string
+
   scope :active, -> { where(active: true) }
 
   normalizes :title, with: ->(value) { value.squish.presence }
   normalizes :instructions, with: ->(value) { value.strip.presence }
 
   validates :title, presence: true, length: { maximum: 100 }
-  validates :interval_months, numericality: { only_integer: true, in: 1..240 }, allow_nil: true
+  validates :interval_months, numericality: { only_integer: true, in: 1..240 }, allow_nil: true, unless: :interval_in_unit?
+  validates :interval_unit, inclusion: { in: INTERVAL_UNITS.keys }, if: :interval_in_unit?
+  validates :interval_count, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: :max_interval_count },
+    allow_nil: true, if: :interval_in_unit?
   validates :interval_hours, numericality: { only_integer: true, in: 1..100_000 }, allow_nil: true
   validates :last_done_hours, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+  before_validation :convert_interval_to_months, if: :interval_in_unit?
   validate :one_trigger
   validate :hours_need_an_hour_meter
   validate :last_done_on_not_in_future, on: :create
@@ -36,6 +46,34 @@ class MaintenancePlan < ApplicationRecord
   after_update :reschedule_open_task, if: -> { active? && !saved_change_to_active? && schedule_changed? }
 
   def seasonal? = season.present?
+
+  def interval_count=(value)
+    @interval_in_unit = true
+    super
+  end
+
+  def interval_unit=(value)
+    @interval_in_unit = true
+    super
+  end
+
+  # Years from two whole years on (36 is "3 années"), months otherwise
+  # (12 stays "12 mois", as most owners count an annual service).
+  def self.interval_unit_for(months)
+    months && months >= 24 && (months % 12).zero? ? "years" : "months"
+  end
+
+  def interval_unit
+    return super if interval_in_unit?
+
+    self.class.interval_unit_for(interval_months)
+  end
+
+  def interval_count
+    return super if interval_in_unit?
+
+    interval_months && interval_months / INTERVAL_UNITS.fetch(interval_unit)
+  end
 
   # Due date and hours of the task that follows an operation done on
   # +performed_on+ at +hours+ (engine hours, nil when not read).
@@ -98,6 +136,15 @@ class MaintenancePlan < ApplicationRecord
     end
 
     def today = equipment.boat.user.today
+
+    def interval_in_unit? = @interval_in_unit
+
+    def max_interval_count = 240 / INTERVAL_UNITS.fetch(interval_unit, 1)
+
+    def convert_interval_to_months
+      factor = INTERVAL_UNITS[interval_unit]
+      self.interval_months = interval_count && factor && interval_count * factor
+    end
 
     def one_trigger
       if seasonal?
