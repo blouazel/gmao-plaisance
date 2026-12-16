@@ -87,6 +87,41 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tree .tree .tree__name", text: "Turbine"
   end
 
+  test "show has the equipment tree in a sidebar, the boat as the current page" do
+    get boat_path(boats(:alize))
+
+    assert_select ".app-frame--sidebar aside.app-sidebar nav.sidebar[aria-label='Équipements de Alizé']" do
+      assert_select ".sidebar__boat[aria-current=page][href=?]", boat_path(boats(:alize))
+      assert_select ".tree .tree .tree__name", text: "Moteur bâbord"
+      assert_select ".tree .tree .tree .tree__name", text: "Turbine"
+      # Only the top-level systems show, their branches folded.
+      assert_select "div[hidden] .tree__name", text: "Moteur bâbord"
+      assert_select "button.sidebar__toggle[aria-expanded=true]", 0
+      assert_select "button.sidebar__toggle[aria-expanded=false]", 2 # Propulsion, Moteur bâbord
+      assert_select ".tree__item[aria-current]", 0
+      assert_select ".tree__meta", 0
+      assert_select "a.sidebar__add[href=?]", new_boat_equipment_path(boats(:alize))
+    end
+    # The tree of the page itself is hidden on large screens, not duplicated in the markup of the sidebar.
+    assert_select "main .section--sidebar-duplicate .tree__meta", minimum: 1
+  end
+
+  test "the sidebar of a boat without equipment says so" do
+    boats(:goeland).equipment.destroy_all
+    get boat_path(boats(:goeland))
+
+    assert_select ".app-sidebar .tree", 0
+    assert_select ".app-sidebar .sidebar__empty", "Aucun équipement."
+  end
+
+  test "pages outside a boat have no sidebar" do
+    get root_path
+
+    assert_select ".app-frame"
+    assert_select ".app-frame--sidebar", 0
+    assert_select ".app-sidebar", 0
+  end
+
   test "show summarizes the schedule" do
     travel_to Date.new(2026, 12, 12)
     get boat_path(boats(:alize))

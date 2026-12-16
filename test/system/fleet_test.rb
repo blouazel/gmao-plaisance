@@ -107,4 +107,32 @@ class FleetTest < ApplicationSystemTestCase
     assert_text "Moteur ajouté avec 3 opérations d'entretien du constructeur."
     assert_text "Remplacement du filtre à huile"
   end
+
+  test "on a computer screen, the equipment tree sits on the left of the page" do
+    page.current_window.resize_to(1280, 800)
+    mistral = boats(:other_users_boat)
+    mistral.equipment.create!(name: "Turbine", parent: equipment(:mistral_engine))
+    visit boat_path(mistral)
+
+    within ".app-sidebar" do
+      assert_selector ".sidebar__boat[aria-current=page]", text: "Mistral"
+      assert_no_link "Turbine"
+      click_on "Sous-équipements de Moteur"
+      click_on "Turbine"
+    end
+    assert_selector "h1", text: "Turbine"
+    assert_selector ".app-sidebar a[aria-current=page]", text: "Turbine"
+    within(".app-sidebar") { click_on "Moteur" }
+    assert_selector "h1", text: "Moteur"
+    # The sidebar is left of the page body, both inside the width of the header.
+    sidebar, main, header = %w[ .app-sidebar .app-main .app-header__brand ].map { |selector| evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()") }
+    assert_operator sidebar["right"], :<, main["left"]
+    assert_in_delta header["left"], sidebar["left"], 1
+
+    page.current_window.resize_to(390, 844)
+    assert_no_selector ".app-sidebar"
+    assert_selector "h1", text: "Moteur"
+  ensure
+    page.current_window.resize_to(390, 844)
+  end
 end

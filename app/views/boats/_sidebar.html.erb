@@ -1,0 +1,25 @@
+<%# Arborescence des équipements du bateau, à gauche du corps de page sur grand
+    écran (voir le layout). current : l'équipement de la page, mis en évidence ;
+    seules ses branches parentes et ses sous-équipements sont dépliés. %>
+<% current = local_assigns[:current] %>
+<%# Requête propre : sans l'équipement en cours de création (boat.equipment.new). %>
+<% items = Equipment.where(boat: boat).in_tree_order.to_a %>
+<% by_id = items.index_by(&:id) %>
+<% open_ids = [] %>
+<% node = current && by_id[current.id] %>
+<% while node %>
+  <% open_ids << node.id %>
+  <% node = by_id[node.parent_id] %>
+<% end %>
+<nav class="sidebar" aria-label="<%= t("boats.sidebar.label", name: boat.name) %>">
+  <%= link_to boat_path(boat), class: "sidebar__boat", aria: { current: ("page" if current.nil? && current_page?(boat_path(boat))) } do %>
+    <span class="sidebar__boat-name"><%= boat.name %></span>
+    <span class="sidebar__title"><%= t("boats.sidebar.title") %></span>
+  <% end %>
+  <% if items.any? %>
+    <%= render "boats/sidebar_tree", boat: boat, by_parent: items.group_by(&:parent_id), parent_id: nil, current: current, open_ids: open_ids %>
+  <% else %>
+    <p class="sidebar__empty"><%= t("boats.sidebar.empty") %></p>
+  <% end %>
+  <%= link_to t("boats.sidebar.add_equipment"), new_boat_equipment_path(boat), class: "sidebar__add" %>
+</nav>

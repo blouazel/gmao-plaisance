@@ -173,4 +173,31 @@ class Boats::EquipmentControllerTest < ActionDispatch::IntegrationTest
     get edit_boat_equipment_path(@boat, engine)
     assert_select ".catalog-offer", 0
   end
+
+  test "the sidebar marks the equipment shown as the current page" do
+    get boat_equipment_path(@boat, equipment(:impeller))
+
+    assert_select ".app-sidebar" do
+      assert_select ".tree__item[aria-current=page]", 1
+      assert_select ".tree__item[aria-current=page][href=?]", boat_equipment_path(@boat, equipment(:impeller)), text: "Turbine"
+      assert_select ".sidebar__boat[aria-current]", 0
+      assert_select ".tree__name", text: "Gréement"
+      # The branches leading to it are unfolded.
+      assert_select "button.sidebar__toggle[aria-expanded=true]", 2
+      assert_select "div[hidden] .tree__name", text: "Turbine", count: 0
+    end
+  end
+
+  test "the sidebar of a new sub-item marks its parent" do
+    get new_boat_equipment_path(@boat, parent_id: equipment(:propulsion).id)
+
+    assert_select ".app-sidebar .tree__item[aria-current=page][href=?]", boat_equipment_path(@boat, equipment(:propulsion))
+  end
+
+  test "the sidebar lists only the equipment of this boat" do
+    get boat_equipment_path(@boat, equipment(:propulsion))
+
+    assert_select ".app-sidebar .tree__name", text: equipment(:outboard).name, count: 0
+    assert_select ".app-sidebar .tree__item", @boat.equipment.count
+  end
 end
