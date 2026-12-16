@@ -71,6 +71,21 @@ class Equipment < ApplicationRecord
     hour_meter_readings.pick(:hours)
   end
 
+  USAGE_WINDOW = 365
+  USAGE_MIN_SPAN = 30
+
+  # Average hours run per day over the year before the latest reading, to
+  # estimate when a deadline in hours will be reached. Nil when the readings
+  # span less than a month or show no use. Works on the loaded readings.
+  def hours_per_day
+    readings = hour_meter_readings.to_a
+    latest = readings.first or return
+    oldest = readings.select { |reading| reading.read_on >= latest.read_on - USAGE_WINDOW }.last
+    days = (latest.read_on - oldest.read_on).to_i
+    used = latest.hours - oldest.hours
+    used.fdiv(days) if days >= USAGE_MIN_SPAN && used.positive?
+  end
+
   def ancestors
     node, list = parent, []
     while node
