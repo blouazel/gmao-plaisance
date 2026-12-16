@@ -8,6 +8,8 @@ class Boats::Equipment::ReplacementsControllerTest < ActionDispatch::Integration
     @engine = equipment(:port_engine)
   end
 
+  def money(cents) = ApplicationController.helpers.format_money(cents)
+
   test "the equipment page offers to replace it" do
     get boat_equipment_path(@boat, @engine)
 
@@ -21,13 +23,14 @@ class Boats::Equipment::ReplacementsControllerTest < ActionDispatch::Integration
     assert_select "h1", "Remplacer Moteur bâbord"
     assert_select ".replacement-current", /Yanmar 3YM30/
     assert_select "input[name='replacement[hours]'][required]"
+    assert_select "label[for=replacement_equipment_price]", "Prix de l'équipement"
     assert_select "input[name='replacement[kept_plan_ids][]'][type=checkbox][checked]", 2
   end
 
   test "replace an engine with a new meter, leaving a plan" do
     post boat_equipment_replacement_path(@boat, @engine), params: { replacement: {
       replaced_on: "2026-12-01", brand: "Volvo Penta", model_ref: "D1-30", hours: "0", performed_by: "professional",
-      provider_name: "Chantier du port", labor_cost: "450", kept_plan_ids: [ "", maintenance_plans(:wintering).id ]
+      provider_name: "Chantier du port", labor_cost: "450", equipment_price: "8 900", kept_plan_ids: [ "", maintenance_plans(:wintering).id ]
     } }
 
     assert_redirected_to boat_equipment_path(@boat, @engine)
@@ -44,6 +47,17 @@ class Boats::Equipment::ReplacementsControllerTest < ActionDispatch::Integration
     assert_select "h1", "Remplacement : Yanmar 3YM30 → Volvo Penta D1-30"
     assert_select "dd", /Yanmar 3YM30/
     assert_select "dd", HourMeterReading.format_hours(1248)
+    assert_select "dt", "Prix de l'équipement"
+    assert_select "dd", money(890000)
+
+    get boat_interventions_path(@boat)
+    assert_select "#year-2026 + p", /main d'œuvre #{money(95550)} · équipements #{money(890000)}/
+    assert_select ".gb-entry__cost", money(935000)
+
+    get edit_boat_intervention_path(@boat, intervention)
+    assert_select "input[name='intervention[equipment_price]'][value='8900,00']"
+    patch boat_intervention_path(@boat, intervention), params: { intervention: { equipment_price: "8 500" } }
+    assert_equal 850000, intervention.reload.equipment_price_cents
 
     get edit_boat_intervention_path(@boat, intervention)
     assert_select "form[action='#{boat_intervention_path(@boat, intervention)}'] input[name='_method'][value=delete]", 0

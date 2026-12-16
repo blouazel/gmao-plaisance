@@ -16,7 +16,7 @@ class Equipment::ReplacementTest < ActiveSupport::TestCase
 
   test "replacing a winch keeps the old one in the log and fits the new one" do
     replacement = replace(serial_number: "H-99", warranty_until: Date.new(2029, 12, 1), performed_by: "professional",
-      provider_name: "Accastillage du port", labor_cost: "80")
+      provider_name: "Accastillage du port", labor_cost: "80", equipment_price: "1 249,90")
 
     assert_difference -> { @boat.interventions.count } do
       assert replacement.save, replacement.errors.full_messages.to_sentence
@@ -24,7 +24,8 @@ class Equipment::ReplacementTest < ActiveSupport::TestCase
 
     intervention = replacement.intervention
     assert_equal "Remplacement : Lewmar 40 ST → Harken 46.2 STA", intervention.title
-    assert_equal [ Date.new(2026, 12, 1), 8000, "Accastillage du port" ], [ intervention.performed_on, intervention.labor_cost_cents, intervention.provider_name ]
+    assert_equal [ Date.new(2026, 12, 1), 8000, 124990, "Accastillage du port" ],
+      [ intervention.performed_on, intervention.labor_cost_cents, intervention.equipment_price_cents, intervention.provider_name ]
     assert intervention.replacement?
 
     record = replacement.record
@@ -106,6 +107,14 @@ class Equipment::ReplacementTest < ActiveSupport::TestCase
 
     assert_not replacement.save
     assert replacement.errors.of_kind?(:hours, :blank)
+  end
+
+  test "the price of the equipment must be an amount" do
+    replacement = replace(equipment_price: "beaucoup")
+
+    assert_not replacement.save
+    assert replacement.errors.of_kind?(:equipment_price, :not_an_amount)
+    assert_equal "beaucoup", replacement.equipment_price
   end
 
   test "the new unit needs a make, a model or a serial number" do

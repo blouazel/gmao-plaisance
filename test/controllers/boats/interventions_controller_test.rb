@@ -117,6 +117,19 @@ class Boats::InterventionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invoice.pdf", intervention.invoices.first.filename.to_s
   end
 
+  test "the price of an equipment only comes with a replacement" do
+    get new_boat_intervention_path(@boat)
+    assert_select "input[name='intervention[equipment_price]']", 0
+
+    post boat_interventions_path(@boat), params: { intervention: {
+      equipment_id: equipment(:rigging).id, title: "Changement des ridoirs", performed_on: "2026-12-01", equipment_price: "300"
+    } }
+    assert_nil @boat.interventions.first.equipment_price_cents
+
+    patch boat_intervention_path(@boat, interventions(:rigging_inspection)), params: { intervention: { equipment_price: "300" } }
+    assert_nil interventions(:rigging_inspection).reload.equipment_price_cents
+  end
+
   test "create closing a task: the next one is opened" do
     assert_difference -> { Intervention.count } do
       assert_no_difference -> { MaintenanceTask.open.count } do

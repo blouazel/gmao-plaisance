@@ -22,7 +22,7 @@ class Equipment::Replacement
   include ActiveModel::Model
   include ActiveModel::Attributes
 
-  INTERVENTION_ATTRIBUTES = %i[ performed_by provider_name labor_cost notes photos invoices ].freeze
+  INTERVENTION_ATTRIBUTES = %i[ performed_by provider_name labor_cost equipment_price notes photos invoices ].freeze
 
   attribute :replaced_on, :date
   attribute :brand, :string
@@ -35,7 +35,7 @@ class Equipment::Replacement
   attr_reader :equipment, :intervention, :record, :orphaned_parts
   attr_writer :kept_plan_ids
 
-  delegate :performed_by, :provider_name, :labor_cost, :notes, to: :intervention
+  delegate :performed_by, :provider_name, :labor_cost, :equipment_price, :notes, to: :intervention
 
   validates :replaced_on, presence: true
   validates :hours, presence: true, if: -> { equipment.tracks_hours? }

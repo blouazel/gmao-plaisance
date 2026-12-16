@@ -30,13 +30,22 @@ class User::ExportTest < ActiveSupport::TestCase
     assert_equal "Un professionnel", impeller[5]
     assert_equal "Chantier du port", impeller[6]
     assert_equal "185,00", impeller[7]
+    assert_nil impeller[8]
+  end
+
+  test "interventions give the price of the equipment of a replacement" do
+    Equipment::Replacement.new(equipment(:rigging), replaced_on: Date.new(2026, 12, 1), brand: "Wichard", equipment_price: "1 890").save!
+
+    header, *lines = rows("interventions")
+    assert_equal "Prix de l'équipement (€)", header[8]
+    assert_equal "1890,00", lines.find { |line| line[3] == "Remplacement par Wichard" }[8]
   end
 
   test "interventions list the parts used and their cost" do
     line = rows("interventions").find { |row| row[0] == "2025-11-20" }
 
-    assert_equal "Filtre à huile × 1, Huile 15W40 × 5,5", line[9]
-    assert_equal "71,15", line[8] # 18,90 + 5,5 × 9,50
+    assert_equal "Filtre à huile × 1, Huile 15W40 × 5,5", line[10]
+    assert_equal "71,15", line[9] # 18,90 + 5,5 × 9,50
   end
 
   test "tasks: open tasks, most urgent first, with a written status" do

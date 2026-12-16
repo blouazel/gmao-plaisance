@@ -27,6 +27,8 @@ class Intervention < ApplicationRecord
   accepts_nested_attributes_for :stock_movements, reject_if: ->(attributes) { StockMovement.blank_consumption?(attributes) }
 
   money_attribute :labor_cost
+  # Price of the new unit, on a replacement.
+  money_attribute :equipment_price
   attachment_rules :photos, content_types: IMAGES, max_count: MAX_FILES
   attachment_rules :invoices, content_types: DOCUMENTS, max_count: MAX_FILES
 
@@ -59,11 +61,19 @@ class Intervention < ApplicationRecord
   after_update :reschedule_next_task, if: -> { saved_change_to_hours? || saved_change_to_performed_on? }
   after_update :date_replacement, if: -> { saved_change_to_performed_on? && replacement? }
 
-  # Labor cost per year, most recent first: { 2026 => 32000, 2025 => 0 }.
-  def self.labor_cost_by_year(interventions)
+  # Labor and equipment bought per year, most recent first:
+  # { 2026 => { labor: 32000, equipment: 189000 }, 2025 => { labor: 0, equipment: 0 } }.
+  def self.costs_by_year(interventions)
     interventions.group_by { |intervention| intervention.performed_on.year }
-      .transform_values { |list| list.sum { |intervention| intervention.labor_cost_cents.to_i } }
+      .transform_values do |list|
+        { labor: list.sum { it.labor_cost_cents.to_i }, equipment: list.sum { it.equipment_price_cents.to_i } }
+      end
       .sort.reverse.to_h
+  end
+
+  # What the log shows it cost: labor and equipment bought (the parts are counted in the stock).
+  def cost_cents
+    labor_cost_cents.to_i + equipment_price_cents.to_i if labor_cost_cents || equipment_price_cents
   end
 
   def closes_task? = maintenance_task_id.present?
