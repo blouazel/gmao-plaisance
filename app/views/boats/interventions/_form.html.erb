@@ -9,6 +9,8 @@
     <% open_tasks = creating ? open_tasks(boat) : [] %>
     <% if intervention.closes_task? && !creating %>
       <%= tag.p t(".equipment_of_task", equipment: task.equipment.display_name), class: "field__hint" %>
+    <% elsif intervention.replacement? %>
+      <%= tag.p t(".equipment_replaced", equipment: intervention.equipment.display_name), class: "field__hint" %>
     <% else %>
       <%= render Gb::EquipmentPickerComponent.new(form: form, equipment: boat.equipment) %>
     <% end %>

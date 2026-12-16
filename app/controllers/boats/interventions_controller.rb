@@ -55,7 +55,7 @@ class Boats::InterventionsController < ApplicationController
 
   # Only a free intervention: one that closed a task stays with it in the log.
   def destroy
-    return head :unprocessable_entity if @intervention.closes_task?
+    return head :unprocessable_entity if @intervention.tied_to_equipment?
 
     @intervention.destroy!
     redirect_to boat_interventions_path(@boat), notice: t(".success", title: @intervention.title), status: :see_other
@@ -75,10 +75,10 @@ class Boats::InterventionsController < ApplicationController
       keep_attachments(Intervention.new, permitted_params, many: %i[ photos invoices ])
     end
 
-    # The equipment of an intervention that closed a task is the task's.
+    # The equipment of an intervention that closed a task is the task's; a replacement stays on its equipment.
     def update_params
       attributes = permitted_params
-      attributes.delete(:equipment_id) if @intervention.closes_task?
+      attributes.delete(:equipment_id) if @intervention.tied_to_equipment?
       keep_attachments(@intervention, attributes, many: %i[ photos invoices ])
     end
 

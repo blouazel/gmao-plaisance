@@ -29,7 +29,7 @@
   </section>
 <% end %>
 
-<% unless @intervention.closes_task? %>
+<% unless @intervention.tied_to_equipment? %>
   <section class="section section-gap danger-zone" aria-labelledby="danger-zone">
     <h2 id="danger-zone" class="visually-hidden"><%= t(".destroy") %></h2>
     <%= button_to t(".destroy"), boat_intervention_path(@boat, @intervention), method: :delete, class: "gb-btn gb-btn--secondary",

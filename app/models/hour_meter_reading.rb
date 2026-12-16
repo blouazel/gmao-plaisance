@@ -1,12 +1,16 @@
 # One reading of an hour meter. Readings never go backwards: a value cannot be
 # lower than an earlier reading (same day included: it was entered before),
-# nor higher than a reading dated later.
+# nor higher than a reading dated later. A meter replaced with its equipment
+# starts a new sequence (see Equipment::Replacement).
 class HourMeterReading < ApplicationRecord
   belongs_to :equipment
   # Set when the reading comes from an intervention's hours.
   belongs_to :intervention, optional: true
+  # Set when the meter was replaced with its equipment: the reading belongs to the old unit.
+  belongs_to :equipment_replacement, optional: true, inverse_of: :retired_readings
 
   scope :chronological, -> { order(:read_on, :hours, :id) }
+  scope :current, -> { where(equipment_replacement_id: nil) }
 
   validates :read_on, presence: true
   validates :hours, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 1_000_000 }
@@ -37,7 +41,7 @@ class HourMeterReading < ApplicationRecord
 
   private
     def siblings
-      equipment.hour_meter_readings.unscope(:order).where.not(id: id)
+      HourMeterReading.where(equipment_id: equipment_id, equipment_replacement_id: equipment_replacement_id).where.not(id: id)
     end
 
     def equipment_tracks_hours

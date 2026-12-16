@@ -7,7 +7,10 @@ class Equipment < ApplicationRecord
   belongs_to :parent, class_name: "Equipment", optional: true, inverse_of: :children
   has_many :children, -> { in_tree_order }, class_name: "Equipment", foreign_key: :parent_id,
     dependent: :destroy, inverse_of: :parent
-  has_many :hour_meter_readings, -> { chronological.reverse_order }, dependent: :destroy
+  # Units it replaced, newest first. Before the readings: the old meter's go with them.
+  has_many :replacements, -> { newest_first }, class_name: "EquipmentReplacement", dependent: :destroy, inverse_of: :equipment
+  # The readings of its current meter: those of a meter replaced with an older unit are kept by the replacement.
+  has_many :hour_meter_readings, -> { current.chronological.reverse_order }, dependent: :destroy
   has_many :maintenance_plans, -> { order(:title) }, dependent: :destroy, inverse_of: :equipment
   has_many :maintenance_tasks, dependent: :destroy
   has_many :interventions, -> { newest_first }, dependent: :destroy, inverse_of: :equipment

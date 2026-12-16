@@ -216,6 +216,27 @@ class InterventionTest < ActiveSupport::TestCase
     assert_equal 1, parts(:impeller).reload.quantity_on_hand
   end
 
+  test "destroying the equipment keeps the parts it used out of the stock" do
+    assert_no_difference [ -> { parts(:oil).reload.quantity_on_hand }, -> { parts(:oil_filter).reload.quantity_on_hand } ] do
+      assert_no_difference -> { StockMovement.count } do
+        equipment(:port_engine).destroy!
+      end
+    end
+
+    oil_used = stock_movements(:oil_used).reload
+    assert oil_used.adjustment?
+    assert_nil oil_used.intervention_id
+    assert_equal BigDecimal("-5.5"), oil_used.quantity
+    assert_equal parts(:oil).stock_movements.sum(:quantity), parts(:oil).reload.quantity_on_hand
+  end
+
+  test "destroying the boat keeps the parts its journal used out of the common stock" do
+    assert_no_difference -> { parts(:oil).reload.quantity_on_hand } do
+      boats(:alize).destroy!
+    end
+    assert parts(:oil).destroy, "no intervention uses the part any more"
+  end
+
   test "correcting the parts used corrects the stock" do
     intervention = interventions(:oil_change_last_year)
     oil_used = stock_movements(:oil_used)

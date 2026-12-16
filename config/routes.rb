@@ -23,6 +23,7 @@ Rails.application.routes.draw do
         scope module: :equipment do
           resources :documents, only: :destroy
           resource :catalog_fitting, only: :create
+          resource :replacement, only: %i[ new create ]
         end
       end
       resources :maintenance_tasks, except: :destroy do

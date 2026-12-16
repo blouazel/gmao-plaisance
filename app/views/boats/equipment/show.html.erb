@@ -37,8 +37,15 @@
       <div><dt><%= Equipment.human_attribute_name(:side) %></dt><dd><%= Equipment.human_attribute_name("side.#{@equipment.side}") %></dd></div>
     <% end %>
   </dl>
+  <% if (replacement = @equipment.replacements.includes(:intervention).first) %>
+    <p class="field__hint">
+      <%= link_to t(replacement.previous_make_and_model ? ".replaced" : ".replaced_unknown", date: l(replacement.replaced_on), previous: replacement.previous_make_and_model),
+            boat_intervention_path(@boat, replacement.intervention) %>
+    </p>
+  <% end %>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_boat_equipment_path(@boat, @equipment)).with_content(t(".edit")) %>
+    <%= render Gb::ButtonComponent.new(variant: :secondary, href: new_boat_equipment_replacement_path(@boat, @equipment)).with_content(t(".replace")) %>
   </div>
 </section>
 

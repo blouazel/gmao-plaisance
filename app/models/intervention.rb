@@ -14,7 +14,10 @@ class Intervention < ApplicationRecord
   belongs_to :equipment
   belongs_to :maintenance_task, optional: true
   has_one :hour_meter_reading, dependent: :destroy
-  # Parts used, taken out of the stock. Destroyed with the intervention, they go back in.
+  # Set when it is the replacement of the equipment by another unit.
+  has_one :equipment_replacement, dependent: :destroy, inverse_of: :intervention
+  # Parts used, taken out of the stock. Deleting the intervention puts them
+  # back in; destroying its equipment or boat does not (see #keep_parts_used).
   has_many :stock_movements, -> { order(:id) }, dependent: :destroy, inverse_of: :intervention
   has_many_attached :photos
   has_many_attached :invoices
@@ -47,10 +50,14 @@ class Intervention < ApplicationRecord
   validate :performed_on_not_in_future
   validate :hours_fit_the_meter
   validate :one_row_per_part
+  validate :replacement_stays_on_its_equipment
 
+  before_destroy :keep_parts_used, if: :destroyed_by_association, prepend: true
+  before_destroy :keep_replacement, unless: :destroyed_by_association, prepend: true
   after_save :sync_hour_meter_reading, if: -> { saved_change_to_hours? || saved_change_to_performed_on? || saved_change_to_equipment_id? }
   after_update :date_stock_movements, if: :saved_change_to_performed_on?
   after_update :reschedule_next_task, if: -> { saved_change_to_hours? || saved_change_to_performed_on? }
+  after_update :date_replacement, if: -> { saved_change_to_performed_on? && replacement? }
 
   # Labor cost per year, most recent first: { 2026 => 32000, 2025 => 0 }.
   def self.labor_cost_by_year(interventions)
@@ -60,6 +67,11 @@ class Intervention < ApplicationRecord
   end
 
   def closes_task? = maintenance_task_id.present?
+
+  def replacement? = equipment_replacement.present?
+
+  # Closing a task or recording a replacement ties it to its equipment, and it cannot be deleted.
+  def tied_to_equipment? = closes_task? || replacement?
 
   # Rows of the parts +task+'s plan expects, proposed as used ("pré-remplies
   # depuis le plan, modifiables"): what was entered for that task, else the
@@ -87,13 +99,14 @@ class Intervention < ApplicationRecord
   # The reading these hours make on the meter, built or corrected in memory:
   # the one already linked to this intervention, or the same reading taken
   # apart that day, or a new one. Nil without hours or without a meter.
+  # Before a replacement that came with a new meter, it is the old meter's.
   def meter_reading
     return unless hours && performed_on && equipment&.tracks_hours?
 
-    reading = hour_meter_reading ||
-      equipment.hour_meter_readings.find_by(read_on: performed_on, hours: hours, intervention_id: nil) ||
-      HourMeterReading.new
-    reading.assign_attributes(equipment: equipment, read_on: performed_on, hours: hours)
+    old_meter = equipment.replacements.meter_reset.after(performed_on).reorder(Intervention.arel_table[:performed_on].asc).first
+    readings = old_meter ? old_meter.retired_readings : equipment.hour_meter_readings
+    reading = hour_meter_reading || readings.find_by(read_on: performed_on, hours: hours, intervention_id: nil) || HourMeterReading.new
+    reading.assign_attributes(equipment: equipment, equipment_replacement: old_meter, read_on: performed_on, hours: hours)
     reading
   end
 
@@ -157,6 +170,32 @@ class Intervention < ApplicationRecord
         hour_meter_reading&.destroy!
         self.hour_meter_reading = nil
       end
+    end
+
+    def replacement_stays_on_its_equipment
+      errors.add(:equipment, :replaced) if persisted? && replacement? && will_save_change_to_equipment_id?
+    end
+
+    # The replacement changed the equipment and its plans: deleting the entry
+    # would not undo it, and would lose what was there before.
+    def keep_replacement
+      return unless replacement?
+
+      errors.add(:base, :replacement_kept)
+      throw :abort
+    end
+
+    # Its equipment or boat is destroyed, not the intervention by mistake: the
+    # parts were really used and stay out of the stock. Their consumptions
+    # become adjustments, so that the stock keeps adding up its movements.
+    def keep_parts_used
+      stock_movements.update_all(kind: StockMovement.kinds[:adjustment], intervention_id: nil, updated_at: Time.current)
+      stock_movements.reset
+    end
+
+    # The new unit was installed on the corrected date.
+    def date_replacement
+      equipment.update!(installed_on: performed_on) if equipment.installed_on == performed_on_before_last_save
     end
 
     def date_stock_movements
