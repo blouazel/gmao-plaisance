@@ -141,6 +141,35 @@ class MaintenanceTaskTest < ActiveSupport::TestCase
     assert_equal %w[oil_change rigging_check wintering].map { |name| maintenance_tasks(name) }, tasks
   end
 
+  test "by urgency: nearest deadline first within a status, hours estimated at the engine's pace" do
+    fault = ->(**attributes) { boats(:alize).maintenance_tasks.new(kind: :corrective, title: "Tâche", **attributes) }
+    # Port engine: 48 h in 197 days, about 0.24 h a day.
+    by_hours = fault.(equipment: equipment(:port_engine), baseline_hours: 1100, due_hours: 1268)  # 20 h left: 5 March 2027
+    by_date = fault.(equipment: equipment(:rigging), due_on: Date.new(2027, 6, 1))
+    both = fault.(equipment: equipment(:port_engine), due_on: Date.new(2028, 1, 1), baseline_hours: 1100, due_hours: 1300) # hours first: July 2027
+    no_pace = fault.(equipment: equipment(:starboard_engine), baseline_hours: 1000, due_hours: 1300)
+    undated = fault.(equipment: equipment(:rigging))
+    tasks = [ undated, no_pace, maintenance_tasks(:wintering), both, by_date, by_hours ]
+
+    assert_equal [ :upcoming ], tasks.map(&:due_status).uniq
+    assert_equal Date.new(2027, 3, 5), by_hours.deadline.estimated_on
+    assert_equal Date.new(2027, 7, 14), both.deadline.estimated_on
+    assert_nil no_pace.deadline.estimated_on
+    assert_equal [ by_hours, by_date, both, maintenance_tasks(:wintering), no_pace, undated ], MaintenanceTask.by_urgency(tasks)
+  end
+
+  test "by urgency: the most overdue first, an overdue in hours placed at its estimated date" do
+    late_by_hours = boats(:alize).maintenance_tasks.new(kind: :corrective, title: "Tâche", equipment: equipment(:port_engine),
+      baseline_hours: 1000, due_hours: 1240) # 8 h over: about 33 days ago
+    late_by_date = boats(:alize).maintenance_tasks.new(kind: :corrective, title: "Tâche", equipment: equipment(:rigging),
+      due_on: Date.new(2026, 12, 1))
+
+    assert_equal :overdue, late_by_hours.due_status
+    assert_equal Date.new(2026, 11, 10), late_by_hours.deadline.estimated_on
+    assert_equal [ maintenance_tasks(:oil_change), late_by_hours, late_by_date ],
+      MaintenanceTask.by_urgency([ late_by_date, late_by_hours, maintenance_tasks(:oil_change) ])
+  end
+
   test "a preventive task needs a plan, a corrective one has none" do
     task = boats(:alize).maintenance_tasks.new(kind: :preventive, equipment: equipment(:rigging), title: "Contrôle")
     assert_not task.valid?

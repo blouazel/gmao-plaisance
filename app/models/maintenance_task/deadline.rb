@@ -49,9 +49,21 @@ class MaintenanceTask::Deadline
   def due_soon? = status == :due_soon
   def upcoming? = status == :upcoming
 
-  # Sorts by status, then by how soon (date first, then hours).
+  # Date the task falls due: its due date, or the day its hours should be
+  # reached at the engine's recent pace, whichever comes first. Nil when
+  # neither is known (no due date, and hours without a usable pace).
+  def estimated_on
+    return @estimated_on if defined?(@estimated_on)
+
+    @estimated_on = [ task.due_on, hours_reached_on ].compact.min
+  end
+
+  # Sorts by status, then nearest deadline first. Within a status, tasks
+  # with a known or estimated date come first, by date; then those due in
+  # hours only, by hours left; then those with no deadline at all.
   def sort_key
-    [ STATUSES.index(status), by_date&.left || Float::INFINITY, by_hours&.left || Float::INFINITY, task.id.to_i ]
+    rank = if estimated_on then 0 elsif by_hours then 1 else 2 end
+    [ STATUSES.index(status), rank, estimated_on, by_hours&.left || Float::INFINITY, task.id.to_i ]
   end
 
   private
@@ -60,6 +72,11 @@ class MaintenanceTask::Deadline
       elsif left <= soon then :due_soon
       else :upcoming
       end
+    end
+
+    def hours_reached_on
+      pace = by_hours && task.equipment.hours_per_day or return
+      today + (by_hours.left / pace).ceil
     end
 
     def user = task.boat.user

@@ -122,4 +122,34 @@ class EquipmentTest < ActiveSupport::TestCase
     assert_not boat.equipment.new(name: "Guindeau").catalog_fittable?
     assert_not boat.equipment.new(name: "Moteur", catalog_product: catalog_products(:yanmar_3ym30)).catalog_fittable?
   end
+
+  test "hours per day: average over the year before the latest reading" do
+    assert_in_delta 48.0 / 197, equipment(:port_engine).hours_per_day
+  end
+
+  test "hours per day: unknown with a single reading" do
+    assert_nil equipment(:starboard_engine).hours_per_day
+    assert_nil equipment(:outboard).hours_per_day
+  end
+
+  test "hours per day: unknown when the readings span less than a month" do
+    engine = equipment(:starboard_engine)
+    engine.hour_meter_readings.create!(read_on: Date.new(2026, 10, 1), hours: 1170)
+
+    assert_nil engine.reload.hours_per_day
+  end
+
+  test "hours per day: unknown when the engine has not run" do
+    engine = equipment(:starboard_engine)
+    engine.hour_meter_readings.create!(read_on: Date.new(2026, 8, 1), hours: 1180)
+
+    assert_nil engine.reload.hours_per_day
+  end
+
+  test "hours per day: readings older than a year are left out" do
+    engine = equipment(:port_engine)
+    engine.hour_meter_readings.create!(read_on: Date.new(2025, 1, 1), hours: 500)
+
+    assert_in_delta 48.0 / 197, engine.reload.hours_per_day
+  end
 end
