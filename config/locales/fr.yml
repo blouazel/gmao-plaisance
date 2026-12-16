@@ -5,6 +5,8 @@ fr:
     toggle_theme: "Changer de thème"
     account_nav: "Compte"
     account: "Compte et préférences"
+    account_page: "Mon compte"
+    dark_mode: "Mode sombre"
     skip_to_content: "Aller au contenu"
     offline:
       title: "Hors connexion : le serveur ne répond pas."
