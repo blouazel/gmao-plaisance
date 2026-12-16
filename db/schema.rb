@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -92,7 +92,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170000) do
     t.index ["boat_model_id", "key"], name: "index_catalog_equipment_models_on_boat_model_id_and_key", unique: true
     t.index ["boat_model_id"], name: "index_catalog_equipment_models_on_boat_model_id"
     t.index ["parent_id"], name: "index_catalog_equipment_models_on_parent_id"
-    t.check_constraint "category >= 0 AND category <= 12", name: "catalog_equipment_models_category_known"
+    t.check_constraint "category >= 0 AND category <= 13", name: "catalog_equipment_models_category_known"
   end
 
   create_table "catalog_maintenance_plans", force: :cascade do |t|
@@ -172,7 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170000) do
     t.index ["boat_id", "parent_id", "position"], name: "index_equipment_on_boat_id_and_parent_id_and_position"
     t.index ["catalog_equipment_model_id"], name: "index_equipment_on_catalog_equipment_model_id"
     t.index ["catalog_product_id"], name: "index_equipment_on_catalog_product_id"
-    t.check_constraint "category >= 0 AND category <= 12", name: "equipment_category_known"
+    t.check_constraint "category >= 0 AND category <= 13", name: "equipment_category_known"
     t.check_constraint "parent_id <> id", name: "equipment_not_own_parent"
     t.check_constraint "side = ANY (ARRAY[0, 1, 2])", name: "equipment_side_known"
   end

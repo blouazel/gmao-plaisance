@@ -23,8 +23,8 @@ class Equipment < ApplicationRecord
 
   # Top-level systems of a boat. A sub-item inherits its parent's category unless one is chosen.
   enum :category, {
-    propulsion: 0, standing_rigging: 1, running_rigging: 2, sails: 3, hull_and_deck: 4, steering: 5,
-    electrical: 6, electronics: 7, plumbing: 8, safety: 9, anchoring: 10, comfort: 11, tender: 12
+    propulsion: 0, standing_rigging: 1, running_rigging: 2, deck_hardware: 13, sails: 3, hull_and_deck: 4,
+    steering: 5, electrical: 6, electronics: 7, plumbing: 8, safety: 9, anchoring: 10, comfort: 11, tender: 12
   }, prefix: true, validate: { allow_nil: true }
 
   scope :roots, -> { where(parent_id: nil) }

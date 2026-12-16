@@ -58,7 +58,20 @@ class Catalog::BoatModelTest < ActiveSupport::TestCase
       assert_equal below, model.equipment_models.find_by!(key: "underwater_hull").children.map(&:name), slug
       assert_equal on_deck, model.equipment_models.find_by!(key: "deck").children.map(&:name), slug
     end
-    assert_equal "running_rigging", Catalog::EquipmentModel.joins(:boat_model).find_by!(key: "cleats", boat_model: { slug: "sailboat" }).parent.key
+  end
+
+  test "the sailboat keeps its lines in the running rigging and its deck gear in the deck hardware" do
+    Catalog.load
+    model = Catalog::BoatModel.find_by!(slug: "sailboat")
+    children = ->(key) { model.equipment_models.find_by!(key: key).children.map(&:name) }
+
+    assert_equal [ "Gréement dormant", "Gréement courant", "Accastillage", "Voiles" ],
+      model.equipment_models.where(parent_id: nil).map(&:name)[1, 4]
+    assert_equal [ "Bôme", "Drisses et balancines", "Écoutes", "Bosses de ris", "Hale-bas", "Lazy-bag et lazy-jacks" ],
+      children.("running_rigging")
+    assert_equal [ "Winchs", "Bloqueurs", "Poulies et renvois", "Taquets", "Rails et chariots de génois",
+      "Rail d'écoute de grand-voile", "Enrouleur de génois" ], children.("deck_hardware")
+    assert_equal "deck_hardware", model.equipment_models.find_by!(key: "deck_hardware").category
   end
 
   test "loading updates items by key and removes the ones no longer listed" do

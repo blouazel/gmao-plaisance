@@ -121,7 +121,8 @@ fr:
       equipment/category:
         propulsion: "Propulsion"
         standing_rigging: "Gréement dormant"
-        running_rigging: "Gréement courant et accastillage"
+        running_rigging: "Gréement courant"
+        deck_hardware: "Accastillage"
         sails: "Voiles"
         hull_and_deck: "Coque et pont"
         steering: "Barre"

@@ -90,7 +90,7 @@ class EquipmentTest < ActiveSupport::TestCase
   end
 
   test "the database refuses an unknown category" do
-    assert_raises(ActiveRecord::StatementInvalid) { equipment(:rigging).update_column(:category, 13) }
+    assert_raises(ActiveRecord::StatementInvalid) { equipment(:rigging).update_column(:category, 14) }
   end
 
   test "documents: PDF or images" do

@@ -79,8 +79,9 @@ equipment:
       - { key: turnbuckles, name: Ridoirs et cadènes }
       - { key: mast_step, name: Pied de mât }
 
+  # Les cordages qui établissent et règlent les voiles.
   - key: running_rigging
-    name: Gréement courant et accastillage
+    name: Gréement courant
     category: running_rigging
     children:
       - { key: boom, name: Bôme }
@@ -106,7 +107,14 @@ equipment:
           - { key: reefing_line_2, name: Bosse de ris 2 }
           - { key: reefing_line_3, name: Bosse de ris 3, preselected: false }
           - { key: tack_reefing_line, name: Bosse d'empointure }
-      - { key: furler, name: Enrouleur de génois }
+      - { key: vang, name: Hale-bas }
+      - { key: lazy_bag, name: Lazy-bag et lazy-jacks }
+
+  # Le matériel de pont qui guide, bloque et reprend ces cordages.
+  - key: deck_hardware
+    name: Accastillage
+    category: deck_hardware
+    children:
       - key: winches
         name: Winchs
         children:
@@ -126,8 +134,7 @@ equipment:
       - { key: cleats, name: Taquets }
       - { key: genoa_tracks, name: Rails et chariots de génois }
       - { key: mainsheet_traveller, name: Rail d'écoute de grand-voile }
-      - { key: vang, name: Hale-bas }
-      - { key: lazy_bag, name: Lazy-bag et lazy-jacks }
+      - { key: furler, name: Enrouleur de génois }
 
   - key: sails
     name: Voiles
