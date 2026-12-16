@@ -369,7 +369,20 @@ a.gb-task:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
   bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   z-index: 10;
 }
-.has-fab .app-main { padding-bottom: calc(var(--space-8) + var(--touch-comfort) + var(--space-5)); }
+.has-fab .app-main { padding-bottom: calc(var(--space-8) + var(--fab-height) + var(--space-5)); }
+/* Plus grand que les autres boutons, en pilule, cerclé d'un anneau de la
+   couleur du fond puis d'un filet primary (pas une ombre) : il se détache de
+   ce qui passe dessous, même d'un autre bouton plein. */
+:root { --fab-height: 56px; }
+.fab-dock .gb-btn--fab {
+  gap: var(--space-2);
+  min-height: var(--fab-height);
+  padding: 0 var(--space-6) 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: 17px;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--primary);
+}
+.fab-dock .gb-btn--fab svg { width: 24px; height: 24px; }
 
 /* Champ avec unité (€) */
 .input-unit { position: relative; }
