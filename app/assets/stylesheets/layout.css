@@ -96,25 +96,20 @@ p { margin: 0 0 var(--space-4); }
 
 /* Colonne latérale des équipements (pages d'un bateau) : sur grand écran
    seulement, collée à gauche de la fenêtre (marge --space-8) plutôt qu'à la
-   gouttière centrée de l'en-tête. Le corps de page, d'au plus --main-max, est
-   centré dans la place qui reste à droite ; la colonne reste visible au
+   gouttière centrée de l'en-tête. Le corps de page occupe le reste, son bord
+   droit aligné sur celui de l'en-tête ; la colonne reste visible au
    défilement, sous l'en-tête collé. */
 .app-sidebar { display: none; }
 @media (min-width: 1024px) {
-  :root { --sidebar-width: 272px; --main-max: 880px; --app-header-height: calc(var(--touch-comfort) + 2 * var(--space-3) + 1px); }
+  :root { --sidebar-width: 272px; --app-header-height: calc(var(--touch-comfort) + 2 * var(--space-3) + 1px); }
   .app-frame--sidebar {
     display: grid;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     column-gap: var(--space-8);
     align-items: start;
-    padding: 0 var(--space-8);
+    padding: 0 var(--gutter) 0 var(--space-8);
   }
-  .app-frame--sidebar .app-main { justify-self: center; width: 100%; max-width: var(--main-max); padding-left: 0; padding-right: 0; }
-  /* Bouton « + Intervention » aligné sur le bord droit du corps centré
-     (les % d'un élément fixe se rapportent à la fenêtre). */
-  .app-frame--sidebar .fab-dock {
-    right: calc(var(--space-8) + max(0px, (100% - 3 * var(--space-8) - var(--sidebar-width) - var(--main-max)) / 2));
-  }
+  .app-frame--sidebar .app-main { padding-left: 0; padding-right: 0; }
   .app-frame--sidebar .app-sidebar {
     display: block;
     position: sticky;

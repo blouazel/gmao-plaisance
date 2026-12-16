@@ -124,12 +124,11 @@ class FleetTest < ApplicationSystemTestCase
     assert_selector ".app-sidebar a[aria-current=page]", text: "Turbine"
     within(".app-sidebar") { click_on "Moteur" }
     assert_selector "h1", text: "Moteur"
-    # The sidebar hugs the left of the window; the page body is centred in the room left on its right.
-    sidebar, main = %w[ .app-sidebar .app-main ].map { |selector| evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()") }
-    width = evaluate_script("document.documentElement.clientWidth")
+    # The sidebar hugs the left of the window, left of the page body, whose right edge is the header's.
+    sidebar, main, nav = %w[ .app-sidebar .app-main .app-header__nav ].map { |selector| evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()") }
     assert_in_delta 32, sidebar["left"], 1
-    assert_operator sidebar["right"] + 32, :<=, main["left"]
-    assert_in_delta main["left"] - (sidebar["right"] + 32), (width - 32) - main["right"], 1
+    assert_operator sidebar["right"], :<, main["left"]
+    assert_in_delta nav["right"], main["right"], 1
 
     page.current_window.resize_to(390, 844)
     assert_no_selector ".app-sidebar"
