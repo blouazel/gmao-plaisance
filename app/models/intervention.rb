@@ -14,7 +14,8 @@ class Intervention < ApplicationRecord
   belongs_to :equipment
   belongs_to :maintenance_task, optional: true
   has_one :hour_meter_reading, dependent: :destroy
-  # Parts used, taken out of the stock. Destroyed with the intervention, they go back in.
+  # Parts used, taken out of the stock. Deleting the intervention puts them
+  # back in; destroying its equipment or boat does not (see #keep_parts_used).
   has_many :stock_movements, -> { order(:id) }, dependent: :destroy, inverse_of: :intervention
   has_many_attached :photos
   has_many_attached :invoices
@@ -48,6 +49,7 @@ class Intervention < ApplicationRecord
   validate :hours_fit_the_meter
   validate :one_row_per_part
 
+  before_destroy :keep_parts_used, if: :destroyed_by_association, prepend: true
   after_save :sync_hour_meter_reading, if: -> { saved_change_to_hours? || saved_change_to_performed_on? || saved_change_to_equipment_id? }
   after_update :date_stock_movements, if: :saved_change_to_performed_on?
   after_update :reschedule_next_task, if: -> { saved_change_to_hours? || saved_change_to_performed_on? }
@@ -157,6 +159,14 @@ class Intervention < ApplicationRecord
         hour_meter_reading&.destroy!
         self.hour_meter_reading = nil
       end
+    end
+
+    # Its equipment or boat is destroyed, not the intervention by mistake: the
+    # parts were really used and stay out of the stock. Their consumptions
+    # become adjustments, so that the stock keeps adding up its movements.
+    def keep_parts_used
+      stock_movements.update_all(kind: StockMovement.kinds[:adjustment], intervention_id: nil, updated_at: Time.current)
+      stock_movements.reset
     end
 
     def date_stock_movements
