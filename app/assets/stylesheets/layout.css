@@ -110,6 +110,9 @@ p { margin: 0 0 var(--space-4); }
   }
   .app-frame--sidebar .app-main { padding-left: var(--space-8); padding-right: var(--space-8); }
   .app-frame--sidebar .fab-dock { right: var(--space-8); }
+  /* En-tête aligné sur les mêmes marges : logo et nom au-dessus du cadre de
+     l'arborescence, bouton du compte au-dessus du bord droit du corps. */
+  .app-header--sidebar { padding-left: var(--space-8); padding-right: var(--space-8); }
   .app-frame--sidebar .app-sidebar {
     display: block;
     position: sticky;

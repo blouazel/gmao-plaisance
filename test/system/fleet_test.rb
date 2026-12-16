@@ -130,6 +130,10 @@ class FleetTest < ApplicationSystemTestCase
     assert_in_delta 0, sidebar["left"], 1
     assert_in_delta tree["left"] - sidebar["left"], sidebar["right"] - tree["right"], 2
     assert_in_delta main["left"] - sidebar["right"], width - main["right"], 2
+    # The header follows the same margins: brand over the tree's frame, account button over the body's right edge.
+    brand, nav = [ ".app-header__brand", ".app-header__nav" ].map { |selector| evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()") }
+    assert_in_delta tree["left"], brand["left"], 1
+    assert_in_delta main["right"], nav["right"], 1
 
     page.current_window.resize_to(390, 844)
     assert_no_selector ".app-sidebar"
