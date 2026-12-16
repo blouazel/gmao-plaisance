@@ -14,14 +14,16 @@
 #
 # The plans count from the equipment's installation, or from today and its
 # current hours when it already has readings: nothing is known of the
-# services done before.
+# services done before. A replacement gives its own date and hours instead.
 #
 #   Equipment::PlanCopy.new(equipment).copy(product.maintenance_plans)
+#   Equipment::PlanCopy.new(equipment, last_done_on: replaced_on, last_done_hours: 0).copy(...)
 class Equipment::PlanCopy
   attr_reader :equipment
 
-  def initialize(equipment)
+  def initialize(equipment, last_done_on: nil, last_done_hours: nil)
     @equipment = equipment
+    @baseline = { last_done_on: last_done_on, last_done_hours: last_done_hours } if last_done_on
   end
 
   def copy(templates)

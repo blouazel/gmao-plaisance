@@ -32,6 +32,25 @@ fr:
     hours: "%{value}\u00A0h"
     meters: "%{value}\u00A0m"
 
+  activemodel:
+    attributes:
+      replacement:
+        replaced_on: "Date du remplacement"
+        brand: "Marque"
+        model_ref: "Modèle"
+        serial_number: "N° de série"
+        warranty_until: "Garantie jusqu'au"
+        hours: "Heures au compteur"
+    errors:
+      models:
+        replacement:
+          attributes:
+            model_ref:
+              blank: "doit être rempli : indiquez au moins la marque, le modèle ou le n° de série du nouvel équipement"
+            replaced_on:
+              before_installation: "ne peut pas précéder l'installation de l'équipement actuel (%{date})"
+              in_future: "ne peut pas être dans le futur"
+
   activerecord:
     models:
       user:
@@ -254,6 +273,9 @@ fr:
           attributes:
             base:
               task_not_open: "Cette tâche est déjà close : rechargez la page."
+              replacement_kept: "Un remplacement reste dans le journal : corrigez-le plutôt que de le supprimer."
+            equipment:
+              replaced: "ne peut pas changer : ce remplacement concerne l'équipement d'origine"
             stock_movements:
               invalid: "utilisées : vérifiez les quantités"
               duplicate_part: "utilisées : une même pièce figure deux fois, gardez une seule ligne"
@@ -500,6 +522,10 @@ fr:
       default_name:
         engine: "Moteur"
         propeller: "Hélice"
+    replacement:
+      title:
+        from_to: "Remplacement : %{previous} → %{new_unit}"
+        by: "Remplacement par %{new_unit}"
 
   boats:
     show:
@@ -582,6 +608,9 @@ fr:
         no_history: "Aucune intervention sur cet équipement."
         all_history: "Voir tout l'historique"
         report_fault: "Signaler une panne"
+        replace: "Remplacer l'équipement"
+        replaced: "Remplacé le %{date}, avant : %{previous}"
+        replaced_unknown: "Remplacé le %{date}"
         plans_source: "Plans copiés du catalogue (%{name}). Source : %{source}"
         catalog_product: "Plan d'entretien constructeur"
         choose_product:
@@ -628,6 +657,27 @@ fr:
       documents:
         destroy:
           success: "Document retiré : %{name}."
+      replacements:
+        new:
+          title: "Remplacer %{name}"
+          intro: "Un nouvel équipement au même poste : la fiche, l'historique et les plans restent, et l'ancien modèle reste dans le journal."
+          current: "Actuellement"
+          unknown: "Marque et modèle non renseignés"
+          installed_on: "installé le %{date}"
+          new_unit: "Nouvel équipement"
+          hours_hint: "Le compteur du nouvel équipement ce jour-là. S'il est plus bas que le dernier relevé (%{hours}), un nouveau compteur commence et les anciens relevés restent avec l'ancien équipement."
+          hours_hint_empty: "Le compteur du nouvel équipement ce jour-là."
+          plans: "Plans d'entretien à garder"
+          plans_hint: "Les plans gardés repartent de la date du remplacement. Les autres sont désactivés, sans être supprimés."
+          plan_from_catalog: "plan constructeur du %{name}"
+          no_plans: "Aucun plan actif sur cet équipement."
+          work: "L'intervention"
+          submit: "Remplacer l'équipement"
+        create:
+          success: "%{name} remplacé. Les plans gardés repartent du %{date}."
+          orphaned_parts:
+            one: "Cette pièce ne sert plus à aucun plan actif : %{names}. Vous pouvez l'ajuster ou la retirer du stock."
+            other: "Ces pièces ne servent plus à aucun plan actif : %{names}. Vous pouvez les ajuster ou les retirer du stock."
       catalog_fittings:
         create:
           success:
@@ -743,6 +793,11 @@ fr:
       show:
         details: "Détails"
         closed_task: "Tâche close"
+        previous_unit: "Avant"
+        new_unit: "Après"
+        previous_hours: "Dernier relevé de l'ancien compteur"
+        unit_unknown: "Non renseigné"
+        unit_installed_on: "installé le %{date}"
         fault: "Panne : %{title}"
         next_due: "Prochaine échéance"
         edit: "Modifier l'intervention"
@@ -777,6 +832,7 @@ fr:
         hours_hint_edit: "Corrigées ici, elles corrigent aussi le relevé du compteur et, si l'intervention a clos une tâche, l'échéance suivante."
         title_hint: "Proposé depuis l'opération choisie, modifiable."
         equipment_of_task: "Équipement : %{equipment} (celui de la tâche)."
+        equipment_replaced: "Équipement : %{equipment} (celui qui a été remplacé)."
         provider_placeholder: "Chantier naval du port"
         cost_hint: "En euros, hors pièces."
         notes_placeholder: "Huile 15W40, joint de bouchon changé…"

@@ -1,0 +1,137 @@
+<% content_for :title, t(".title", name: @equipment.display_name) %>
+<% content_for :sidebar, render("boats/sidebar", boat: @boat, current: @equipment) %>
+<% replacement = @replacement %>
+
+<div class="page-head">
+  <h1><%= t(".title", name: @equipment.display_name) %></h1>
+  <p class="muted"><%= t(".intro") %></p>
+</div>
+
+<%= form_with model: replacement, scope: :replacement, url: boat_equipment_replacement_path(@boat, @equipment), class: "card form" do |form| %>
+  <%= render "shared/form_errors", record: replacement %>
+
+  <div class="fieldset">
+    <p class="replacement-current"><strong><%= t(".current") %></strong>
+      <span class="muted"><%= @equipment.make_and_model || t(".unknown") %><% if @equipment.serial_number %> · <span class="data"><%= @equipment.serial_number %></span><% end %><% if @equipment.installed_on %> · <%= t(".installed_on", date: l(@equipment.installed_on)) %><% end %></span>
+    </p>
+  </div>
+
+  <fieldset class="fieldset">
+    <legend><%= t(".new_unit") %></legend>
+    <div class="field">
+      <%= form.label :replaced_on %>
+      <%= form.date_field :replaced_on, required: true, max: Current.user.today %>
+    </div>
+
+    <%# Marque et modèle : suggestions du catalogue, comme dans la fiche d'un équipement. %>
+    <% match = replacement.catalog_match %>
+    <div class="fieldset" data-controller="catalog-match"
+         data-catalog-match-products-value="<%= catalog_products_for_suggestions.to_json %>"
+         data-catalog-match-label-value="<%= t("boats.equipment.form.apply_catalog_plan", name: "%{name}") %>"
+         data-catalog-match-hint-value="<%= t("boats.equipment.form.apply_catalog_plan_hint", count: "%{count}") %>">
+      <div class="field-row">
+        <% { brand: [ "brand", "Harken" ], model_ref: [ "model", "46.2 STA" ] }.each do |attribute, (target, placeholder)| %>
+          <div class="field">
+            <%= form.label attribute %>
+            <div class="autocomplete">
+              <%= form.text_field attribute, placeholder: placeholder, autocomplete: "off", autocorrect: "off", spellcheck: false,
+                    maxlength: 100, aria: { describedby: "brand-hint" },
+                    data: { catalog_match_target: target, action: "input->catalog-match#update keydown->catalog-match#accept" } %>
+              <div class="autocomplete__ghost" aria-hidden="true">
+                <span class="autocomplete__typed"></span><span class="autocomplete__rest" data-action="click->catalog-match#take"></span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <small class="field__hint" id="brand-hint"><%= t("boats.equipment.form.brand_hint") %></small>
+      <div class="field field--check catalog-offer" data-catalog-match-target="offer" <%= "hidden" unless match %>>
+        <%= form.check_box :apply_catalog_plan, { disabled: match.nil?, aria: { describedby: "apply-catalog-plan-hint" } }, "1", nil %>
+        <label for="replacement_apply_catalog_plan" data-catalog-match-target="label"><%= t("boats.equipment.form.apply_catalog_plan", name: match.name) if match %></label>
+        <small class="field__hint" id="apply-catalog-plan-hint" data-catalog-match-target="hint"><%= t("boats.equipment.form.apply_catalog_plan_hint", count: match.maintenance_plans.size) if match %></small>
+      </div>
+    </div>
+
+    <div class="field">
+      <%= form.label :serial_number %>
+      <%= form.text_field :serial_number, maxlength: 100 %>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <%= form.label :warranty_until %>
+        <%= form.date_field :warranty_until %>
+      </div>
+      <% if @equipment.tracks_hours? %>
+        <div class="field">
+          <%= form.label :hours %>
+          <%= form.number_field :hours, min: 0, step: 1, inputmode: "numeric", class: "input--data", required: true, aria: { describedby: "hours-hint" } %>
+        </div>
+      <% end %>
+    </div>
+    <% if @equipment.tracks_hours? %>
+      <% latest = @equipment.latest_reading %>
+      <small class="field__hint" id="hours-hint"><%= latest ? t(".hours_hint", hours: format_hours(latest.hours)) : t(".hours_hint_empty") %></small>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="fieldset" aria-describedby="plans-hint">
+    <legend><%= t(".plans") %></legend>
+    <% if replacement.plans.any? %>
+      <%= hidden_field_tag "replacement[kept_plan_ids][]", "", id: nil %>
+      <% replacement.plans.each do |plan| %>
+        <div class="field field--check">
+          <%= check_box_tag "replacement[kept_plan_ids][]", plan.id, replacement.kept_plan_ids.include?(plan.id), id: "replacement_kept_plan_#{plan.id}",
+                aria: { describedby: "plan-meta-#{plan.id}" } %>
+          <label for="replacement_kept_plan_<%= plan.id %>"><%= plan.title %></label>
+          <% product = plan.catalog_maintenance_plan&.product %>
+          <small class="field__hint" id="plan-meta-<%= plan.id %>"><%= [ plan_frequency(plan), (t(".plan_from_catalog", name: product.name) if product) ].compact.join(" · ") %></small>
+        </div>
+      <% end %>
+      <small class="field__hint" id="plans-hint"><%= t(".plans_hint") %></small>
+    <% else %>
+      <p class="muted" id="plans-hint"><%= t(".no_plans") %></p>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="fieldset">
+    <legend><%= t(".work") %></legend>
+    <div data-controller="conditional" class="form">
+      <fieldset class="field segmented">
+        <legend><%= Intervention.human_attribute_name(:performed_by) %></legend>
+        <% Intervention.performed_bies.each_key do |who| %>
+          <%= form.radio_button :performed_by, who, data: { conditional_target: "source", action: "conditional#update" } %>
+          <%= form.label :performed_by, Intervention.human_attribute_name("performed_by.#{who}"), value: who %>
+        <% end %>
+      </fieldset>
+      <div class="field" data-conditional-target="part" data-conditional-when="professional">
+        <%= form.label :provider_name, Intervention.human_attribute_name(:provider_name) %>
+        <%= form.text_field :provider_name, maxlength: 100, placeholder: t("boats.interventions.form.provider_placeholder") %>
+      </div>
+    </div>
+    <div class="field">
+      <%= form.label :labor_cost, Intervention.human_attribute_name(:labor_cost) %>
+      <div class="input-unit">
+        <%= form.text_field :labor_cost, inputmode: "decimal", class: "input--data", placeholder: "0,00", aria: { describedby: "cost-hint" } %>
+        <span aria-hidden="true">€</span>
+      </div>
+      <small class="field__hint" id="cost-hint"><%= t("boats.interventions.form.cost_hint") %></small>
+    </div>
+    <div class="field">
+      <%= form.label :notes, Intervention.human_attribute_name(:notes) %>
+      <%= form.text_area :notes, rows: 3 %>
+    </div>
+    <div class="field">
+      <%= form.label :photos, Intervention.human_attribute_name(:photos) %>
+      <%= form.file_field :photos, multiple: true, accept: AttachmentRules::IMAGES.join(","), include_hidden: false %>
+    </div>
+    <div class="field">
+      <%= form.label :invoices, Intervention.human_attribute_name(:invoices) %>
+      <%= form.file_field :invoices, multiple: true, accept: AttachmentRules::DOCUMENTS.join(","), include_hidden: false, aria: { describedby: "files-hint" } %>
+      <small class="field__hint" id="files-hint"><%= t("boats.interventions.form.files_hint", size: AttachmentRules::MAX_SIZE / 1.megabyte) %></small>
+    </div>
+  </fieldset>
+
+  <%= render Gb::ButtonComponent.new(type: :submit).with_content(t(".submit")) %>
+<% end %>
+
+<p class="links"><%= link_to t("app.cancel"), boat_equipment_path(@boat, @equipment) %></p>

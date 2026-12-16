@@ -12,6 +12,15 @@ module InterventionsHelper
     ].compact.join(t("maintenance_tasks.or")).presence || t("maintenance_tasks.no_due")
   end
 
+  # The unit before or after a replacement: "Lewmar 40 ST · N° 1234 · installé le 3 mai 2018".
+  def replacement_unit(make_and_model, serial_number, installed_on = nil)
+    [
+      make_and_model || t("boats.interventions.show.unit_unknown"),
+      (tag.span(serial_number, class: "data") if serial_number),
+      (t("boats.interventions.show.unit_installed_on", date: l(installed_on)) if installed_on)
+    ].compact.then { |items| safe_join(items, " · ") }
+  end
+
   # "Moi", "Chantier du port (professionnel)"
   def performed_by_label(intervention)
     label = Intervention.human_attribute_name("performed_by.#{intervention.performed_by}")
