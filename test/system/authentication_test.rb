@@ -11,10 +11,12 @@ class AuthenticationTest < ApplicationSystemTestCase
     click_on "Créer le compte"
 
     assert_text "Bienvenue à bord."
-    click_on "Compte et préférences"
+    open_account_menu
+    click_on "Mon compte"
     assert_text "Connecté avec skipper@example.com."
 
-    click_on "Se déconnecter"
+    open_account_menu
+    within("#account-menu") { click_on "Se déconnecter" }
     assert_selector "h1", text: "Connexion"
 
     fill_in "Adresse e-mail", with: "skipper@example.com"
@@ -36,11 +38,18 @@ class AuthenticationTest < ApplicationSystemTestCase
     assert_equal expected, page.evaluate_script("document.documentElement.dataset.theme")
   end
 
-  test "signed in, the theme button saves the account's theme" do
+  test "signed in, the switch of the account menu saves the account's theme" do
     sign_in users(:one)
-    click_on "Changer de thème"
+    assert_no_button "Changer de thème"
+    open_account_menu
+    switch = find("#account-menu [role=switch]", text: "Mode sombre")
+    was_dark = switch["aria-checked"] == "true"
+
+    switch.click
     assert_selector "html[data-theme-preference]"
     expected = page.evaluate_script("document.documentElement.dataset.theme")
+    assert_equal was_dark ? "light" : "dark", expected
+    assert_equal (!was_dark).to_s, switch["aria-checked"]
 
     visit account_path
     assert_equal expected, users(:one).reload.theme
@@ -49,7 +58,8 @@ class AuthenticationTest < ApplicationSystemTestCase
 
   test "deleting the account" do
     sign_in users(:one)
-    click_on "Compte et préférences"
+    open_account_menu
+    click_on "Mon compte"
     fill_in "Mot de passe, pour confirmer", with: "password"
     accept_confirm { click_on "Supprimer définitivement le compte" }
 
@@ -57,7 +67,32 @@ class AuthenticationTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Créer un compte"
   end
 
+  test "the account menu works from the keyboard" do
+    sign_in users(:one)
+    button = find("button[aria-label='Compte et préférences']")
+
+    button.send_keys(:enter)
+    assert_selector "#account-menu:popover-open"
+    page.send_keys(:tab)
+    assert_equal "Mon compte", page.evaluate_script("document.activeElement.textContent.trim()")
+    page.send_keys(:tab)
+    assert_equal "Rappels par e-mail", page.evaluate_script("document.activeElement.textContent.trim()")
+
+    page.send_keys(:escape)
+    assert_no_selector "#account-menu:popover-open"
+    assert_equal "Compte et préférences", page.evaluate_script("document.activeElement.getAttribute('aria-label')")
+
+    button.send_keys(:enter)
+    page.send_keys(:tab, :tab, :enter)
+    assert_selector "h1", text: "Rappels par e-mail"
+  end
+
   private
+    def open_account_menu
+      click_on "Compte et préférences"
+      assert_selector "#account-menu:popover-open"
+    end
+
     def sign_in(user)
       visit new_session_path
       fill_in "Adresse e-mail", with: user.email_address

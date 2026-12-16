@@ -35,9 +35,33 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", /vos 2 bateaux/
   end
 
-  test "the header links to the account page" do
+  test "the header keeps the account, the email reminders and the theme in the account menu" do
     get root_path
-    assert_select ".app-header a[href=?][aria-label=?]", account_path, "Compte et préférences"
+    assert_select ".app-header__nav > button[popovertarget=account-menu][aria-label=?]", "Compte et préférences"
+    assert_select ".app-header__nav > a", 0
+    assert_select ".app-header__nav > button[data-controller=theme]", 0
+    assert_select ".app-header #account-menu[popover]" do
+      assert_select "p", users(:one).email_address
+      assert_select "a[href=?]", account_path, "Mon compte"
+      assert_select "a[href=?]", edit_reminder_settings_path, "Rappels par e-mail"
+      assert_select "button[role=switch][aria-checked=false][data-controller=theme][data-theme-url-value=?]", account_preferences_path, "Mode sombre"
+      assert_select "form[action=?] button", session_path, "Se déconnecter"
+    end
+  end
+
+  test "the account menu marks the current page and the dark theme" do
+    users(:one).update!(theme: :dark)
+    get edit_reminder_settings_path
+    assert_select "#account-menu a[href=?][aria-current=page]", edit_reminder_settings_path
+    assert_select "#account-menu a[href=?]:not([aria-current])", account_path
+    assert_select "#account-menu button[role=switch][aria-checked=true]"
+  end
+
+  test "signed out, the header only offers the theme button" do
+    sign_out
+    get new_session_path
+    assert_select ".app-header__nav > button[data-controller=theme][aria-label=?]", "Changer de thème"
+    assert_select "#account-menu", 0
   end
 
   test "destroy with the wrong password keeps the account" do
