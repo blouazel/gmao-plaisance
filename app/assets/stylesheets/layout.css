@@ -95,29 +95,30 @@ p { margin: 0 0 var(--space-4); }
 .app-main { padding: var(--space-6) var(--gutter) var(--space-8); }
 
 /* Colonne latérale des équipements (pages d'un bateau) : sur grand écran
-   seulement, collée à gauche de la fenêtre (marge --space-8) plutôt qu'à la
-   gouttière centrée de l'en-tête. Le corps de page occupe le reste, son bord
-   droit aligné sur celui de l'en-tête ; la colonne reste visible au
+   seulement, contre le bord gauche de la fenêtre, séparée du corps par un
+   filet. Le cadre de l'arborescence est centré dans la colonne (même marge
+   --space-8 de chaque côté) ; le corps de page occupe le reste, avec la même
+   marge --space-8 à gauche et à droite. La colonne reste visible au
    défilement, sous l'en-tête collé. */
 .app-sidebar { display: none; }
 @media (min-width: 1024px) {
-  :root { --sidebar-width: 272px; --app-header-height: calc(var(--touch-comfort) + 2 * var(--space-3) + 1px); }
+  :root { --sidebar-width: 304px; --app-header-height: calc(var(--touch-comfort) + 2 * var(--space-3) + 1px); }
   .app-frame--sidebar {
     display: grid;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-    column-gap: var(--space-8);
     align-items: start;
-    padding: 0 var(--gutter) 0 var(--space-8);
   }
-  .app-frame--sidebar .app-main { padding-left: 0; padding-right: 0; }
+  .app-frame--sidebar .app-main { padding-left: var(--space-8); padding-right: var(--space-8); }
+  .app-frame--sidebar .fab-dock { right: var(--space-8); }
   .app-frame--sidebar .app-sidebar {
     display: block;
     position: sticky;
     top: var(--app-header-height);
-    max-height: calc(100vh - var(--app-header-height));
+    height: calc(100vh - var(--app-header-height));
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-6) 0 var(--space-8);
+    padding: var(--space-6) var(--space-8) var(--space-8);
+    border-right: 1px solid var(--line);
   }
   .app-frame--sidebar .section--sidebar-duplicate { display: none; }
 }
