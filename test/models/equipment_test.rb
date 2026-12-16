@@ -67,14 +67,39 @@ class EquipmentTest < ActiveSupport::TestCase
     end
   end
 
-  test "a new item takes its parent's category unless one is chosen" do
+  test "an item under a system always takes the system's category" do
     alternator = boats(:alize).equipment.create!(name: "Alternateur", parent: equipment(:port_engine))
     assert alternator.category_propulsion?
 
     battery = boats(:alize).equipment.create!(name: "Batterie moteur", parent: equipment(:port_engine), category: :electrical)
-    assert battery.category_electrical?
+    assert battery.category_propulsion?
 
     assert_nil boats(:alize).equipment.create!(name: "Divers").category
+    assert boats(:alize).equipment.create!(name: "Électricité", category: :electrical).category_electrical?
+  end
+
+  test "a moved item takes its new system's category, with everything under it" do
+    engine, impeller = equipment(:port_engine), equipment(:impeller)
+
+    engine.update!(parent: equipment(:rigging))
+
+    assert engine.category_standing_rigging?
+    assert impeller.reload.category_standing_rigging?
+  end
+
+  test "changing a system's category changes it for everything under it" do
+    equipment(:propulsion).update!(category: :electrical)
+
+    assert_equal %w[electrical], %i[port_engine starboard_engine impeller].map { equipment(it).reload.category }.uniq
+  end
+
+  test "a system taken out of the tree keeps its category" do
+    engine = equipment(:port_engine)
+    engine.update!(parent: nil)
+    assert engine.category_propulsion?
+
+    engine.update!(category: :comfort)
+    assert equipment(:impeller).reload.category_comfort?
   end
 
   test "category has a French name" do

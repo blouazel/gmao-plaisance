@@ -1,15 +1,18 @@
-<%= form_with model: [ boat, equipment ], class: "form" do |form| %>
+<%= form_with model: [ boat, equipment ], class: "form", data: { controller: "conditional" } do |form| %>
   <%= render "shared/form_errors", record: equipment %>
 
   <div class="field">
     <%= form.label :name %>
     <%= form.text_field :name, required: true, maxlength: 100, autofocus: equipment.new_record?, placeholder: "Moteur" %>
   </div>
+  <%# Seul un système (sans parent) choisit sa catégorie : les équipements rangés dessous prennent la sienne. %>
   <div class="field">
     <%= form.label :parent_id %>
-    <%= form.select :parent_id, equipment_parent_options(equipment), include_blank: t(".no_parent") %>
+    <%= form.select :parent_id, equipment_parent_options(equipment), { include_blank: t(".no_parent") },
+          aria: { describedby: "parent-hint" }, data: { conditional_target: "source", action: "conditional#update" } %>
+    <small class="field__hint" id="parent-hint"><%= t(".parent_hint") %></small>
   </div>
-  <div class="field">
+  <div class="field" data-conditional-target="part" data-conditional-when="blank">
     <%= form.label :category %>
     <%= form.select :category, Equipment.categories.keys.map { |category| [ Equipment.human_attribute_name("category.#{category}"), category ] },
           { include_blank: t(".no_category") }, aria: { describedby: "category-hint" } %>
