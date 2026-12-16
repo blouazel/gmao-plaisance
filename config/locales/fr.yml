@@ -4,6 +4,8 @@ fr:
     sign_out: "Se déconnecter"
     toggle_theme: "Changer de thème"
     account_nav: "Compte"
+    sidebar_width: "Largeur de la colonne des équipements"
+    sidebar_width_hint: "Glisser pour élargir ou réduire la colonne, double-cliquer pour revenir à la largeur par défaut"
     account: "Compte et préférences"
     account_page: "Mon compte"
     dark_mode: "Mode sombre"

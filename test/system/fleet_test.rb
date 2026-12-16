@@ -148,4 +148,37 @@ class FleetTest < ApplicationSystemTestCase
   ensure
     page.current_window.resize_to(390, 844)
   end
+
+  test "on a computer screen, the equipment column is resized by dragging its edge, and keeps its width" do
+    page.current_window.resize_to(1280, 800)
+    visit boat_path(boats(:other_users_boat))
+    handle = find(".app-sidebar__resizer")
+    assert_equal "304", handle["aria-valuenow"]
+    assert_in_delta 304, rect(".app-sidebar")["width"], 1
+
+    page.driver.browser.action.drag_and_drop_by(handle.native, 96, 0).perform
+    assert_in_delta 400, rect(".app-sidebar")["width"], 2
+    assert_in_delta 400, handle["aria-valuenow"].to_i, 2
+    # The tree's frame keeps 32 px on each side, the logo stays over its left edge.
+    assert_in_delta 400 - 64, rect(".sidebar > .tree")["width"], 2
+    assert_in_delta rect(".sidebar > .tree")["left"], rect(".gb-logo")["left"], 1
+
+    visit boat_equipment_path(boats(:other_users_boat), equipment(:mistral_engine))
+    assert_in_delta 400, rect(".app-sidebar")["width"], 2
+
+    find(".app-sidebar__resizer").send_keys(:arrow_left)
+    assert_in_delta 384, rect(".app-sidebar")["width"], 2
+    find(".app-sidebar__resizer").send_keys(:home)
+    assert_in_delta 240, rect(".app-sidebar")["width"], 1
+
+    find(".app-sidebar__resizer").double_click
+    assert_in_delta 304, rect(".app-sidebar")["width"], 1
+  ensure
+    page.current_window.resize_to(390, 844)
+  end
+
+  private
+    def rect(selector)
+      evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()")
+    end
 end

@@ -102,6 +102,7 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".tree__meta", 0
       assert_select "a.sidebar__add[href=?]", new_boat_equipment_path(boats(:alize))
     end
+    assert_select ".app-frame--sidebar .app-sidebar__resizer[role=separator][aria-controls=app-sidebar][aria-valuemin='240'][aria-valuemax='560'][aria-valuenow='304']"
     # The tree of the page itself is hidden on large screens, not duplicated in the markup of the sidebar.
     assert_select "main .section--sidebar-duplicate .tree__meta", minimum: 1
   end
@@ -120,6 +121,7 @@ class BoatsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".app-frame"
     assert_select ".app-frame--sidebar", 0
     assert_select ".app-sidebar", 0
+    assert_select ".app-sidebar__resizer", 0
   end
 
   test "show summarizes the schedule" do
