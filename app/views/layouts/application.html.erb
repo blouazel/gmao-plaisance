@@ -29,6 +29,16 @@
       })();
     <% end %>
 
+    <%# Largeur de la colonne des équipements choisie sur cet appareil, posée
+        avant le premier rendu pour éviter un saut. %>
+    <%= javascript_tag nonce: true do %>
+      (function () {
+        var width = null;
+        try { width = parseInt(localStorage.getItem("sidebarWidth"), 10); } catch (e) {}
+        if (width >= <%= sidebar_widths[:min] %> && width <= <%= sidebar_widths[:max] %>) document.documentElement.style.setProperty("--sidebar-width", width + "px");
+      })();
+    <% end %>
+
     <%= yield :head %>
 
     <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
@@ -104,9 +114,20 @@
         sur grand écran, le corps de page se resserre pour lui faire place. %>
     <div class="<%= class_names("app-frame", "app-frame--sidebar": content_for?(:sidebar)) %>">
       <% if content_for?(:sidebar) %>
-        <aside class="app-sidebar" data-controller="sidebar">
+        <aside class="app-sidebar" id="app-sidebar" data-controller="sidebar">
           <%= yield :sidebar %>
         </aside>
+        <%# Poignée de largeur de la colonne : cliquer-glisser, flèches du clavier,
+            double-clic pour revenir à la largeur par défaut. %>
+        <div class="app-sidebar__resizer" role="separator" tabindex="0" aria-orientation="vertical"
+             aria-controls="app-sidebar" aria-label="<%= t("app.sidebar_width") %>"
+             aria-valuemin="<%= sidebar_widths[:min] %>" aria-valuemax="<%= sidebar_widths[:max] %>" aria-valuenow="<%= sidebar_widths[:default] %>"
+             title="<%= t("app.sidebar_width_hint") %>"
+             data-controller="sidebar-resize"
+             data-sidebar-resize-min-value="<%= sidebar_widths[:min] %>"
+             data-sidebar-resize-max-value="<%= sidebar_widths[:max] %>"
+             data-sidebar-resize-default-value="<%= sidebar_widths[:default] %>"
+             data-action="pointerdown->sidebar-resize#start keydown->sidebar-resize#key dblclick->sidebar-resize#reset"></div>
       <% end %>
 
       <main class="app-main" id="main" tabindex="-1">

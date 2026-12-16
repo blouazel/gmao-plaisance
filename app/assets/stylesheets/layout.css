@@ -100,19 +100,38 @@ p { margin: 0 0 var(--space-4); }
    --space-8 de chaque côté) ; le corps de page occupe le reste, avec la même
    marge --space-8 à gauche et à droite. La colonne reste visible au
    défilement, sous l'en-tête collé. */
-.app-sidebar { display: none; }
+.app-sidebar, .app-sidebar__resizer { display: none; }
 @media (min-width: 1024px) {
   :root { --sidebar-width: 304px; --app-header-height: calc(var(--touch-comfort) + 2 * var(--space-3) + 1px); }
   .app-frame--sidebar {
     display: grid;
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    /* Largeur choisie à la poignée, sans dépasser la moitié de la fenêtre. */
+    grid-template-columns: min(var(--sidebar-width), 50%) minmax(0, 1fr);
     align-items: start;
   }
+  .app-frame--sidebar > .app-sidebar { grid-row: 1; grid-column: 1; }
+  .app-frame--sidebar > .app-main { grid-row: 1; grid-column: 2; }
   .app-frame--sidebar .app-main { padding-left: var(--space-8); padding-right: var(--space-8); }
+  /* Poignée posée sur le filet de droite de la colonne, collée elle aussi. */
+  .app-sidebar__resizer {
+    grid-row: 1; grid-column: 1; justify-self: end;
+    position: sticky; top: var(--app-header-height); z-index: 2;
+    width: 16px; height: calc(100vh - var(--app-header-height));
+    margin-right: -8px;
+    cursor: col-resize; touch-action: none;
+  }
+  .app-sidebar__resizer::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 7px; width: 2px;
+    background: transparent;
+  }
+  .app-sidebar__resizer:hover::after, .app-sidebar__resizer.is-resizing::after { background: var(--primary); }
+  .app-sidebar__resizer:focus-visible { outline-offset: -2px; }
+  .is-resizing-sidebar, .is-resizing-sidebar * { cursor: col-resize !important; user-select: none; }
   .app-frame--sidebar .fab-dock { right: var(--space-8); }
   /* En-tête aligné sur les mêmes marges : logo et nom au-dessus du cadre de
      l'arborescence, bouton du compte au-dessus du bord droit du corps. */
   .app-header { padding-left: var(--space-8); padding-right: var(--space-8); }
+  .app-frame--sidebar .app-sidebar__resizer { display: block; }
   .app-frame--sidebar .app-sidebar {
     display: block;
     position: sticky;
