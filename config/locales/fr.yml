@@ -256,6 +256,7 @@ fr:
         too_big: "%{filename} : fichier trop lourd, %{size} Mo au maximum"
         too_many: "%{count} fichiers au maximum"
         not_an_amount: "n'est pas un montant : saisissez par exemple 120 ou 120,50"
+        whole_units: "doit être un nombre entier : une pièce se compte à l'unité, sans virgule"
       models:
         user:
           attributes:
@@ -268,6 +269,8 @@ fr:
             boat:
               invalid: "n'est pas l'un de vos bateaux"
               used_elsewhere: "ne peut pas changer : la pièce sert à des équipements d'un autre bateau, détachez-la d'abord"
+            unit:
+              fractional_quantities: "ne peut pas passer à la pièce : le stock ou un plan compte encore des fractions, ramenez-les à des nombres entiers d'abord"
             supplier_url:
               not_a_web_address: "n'est pas une adresse web : copiez celle de la page du produit, par exemple https://www.uship.fr/…"
         equipment_part:

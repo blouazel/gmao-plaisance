@@ -29,14 +29,15 @@
   <% if usable_parts.any? %>
     <% extra = intervention.extra_consumption(intervention.maintenance_task) %>
     <%= form.fields_for :stock_movements, extra, child_index: 0 do |fields| %>
-      <div class="field-row parts-extra">
+      <div class="field-row parts-extra" data-controller="quantity-unit">
         <div class="field">
           <%= fields.label :part_id, t(".other_part") %>
-          <%= fields.select :part_id, part_options(usable_parts), include_blank: t(".no_other_part") %>
+          <%= fields.select :part_id, part_options(usable_parts), { include_blank: t(".no_other_part") },
+                data: { quantity_unit_target: "unit", action: "quantity-unit#update" } %>
         </div>
         <div class="field parts-extra__quantity">
           <%= fields.label :used_quantity, t(".quantity") %>
-          <%= fields.number_field :used_quantity, value: quantity_field_value(extra.used_quantity), min: 0, step: 0.01, inputmode: "decimal", class: "input--data" %>
+          <%= fields.number_field :used_quantity, value: quantity_field_value(extra.used_quantity), **quantity_field_options(extra.part&.unit) %>
         </div>
       </div>
     <% end %>

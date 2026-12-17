@@ -18,10 +18,22 @@ class PlanPartTest < ActiveSupport::TestCase
     assert_equal "liter", plan_parts(:oil).unit
   end
 
-  test "litres keep two decimals" do
-    plan_part = @plan.plan_parts.create!(part: parts(:impeller), quantity: "2.25")
-
+  test "litres keep two decimals, pieces are whole" do
+    coolant = users(:one).parts.create!(name: "Liquide de refroidissement", unit: :liter)
+    plan_part = @plan.plan_parts.create!(part: coolant, quantity: "2.25")
     assert_equal BigDecimal("2.25"), plan_part.reload.quantity
+
+    halved = @plan.plan_parts.new(part: parts(:impeller), quantity: "1.5")
+    assert_not halved.valid?
+    assert halved.errors.of_kind?(:quantity, :whole_units)
+    assert @plan.plan_parts.new(part: parts(:impeller), quantity: "2").valid?
+  end
+
+  test "a new part counted by the piece takes a whole quantity" do
+    plan_part = @plan.plan_parts.new(new_part_name: "Joint de bouchon", new_part_unit: "piece", quantity: "0.5")
+
+    assert_not plan_part.valid?
+    assert plan_part.errors.of_kind?(:quantity, :whole_units)
   end
 
   test "a new part is created in the common stock" do

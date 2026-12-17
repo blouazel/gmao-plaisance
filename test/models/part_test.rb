@@ -71,6 +71,40 @@ class PartTest < ActiveSupport::TestCase
     assert_equal @user.today, movement.occurred_on
   end
 
+  test "pieces have a whole threshold and initial quantity, liters keep their decimals" do
+    part = @user.parts.new(name: "Courroie", reorder_threshold: "1.5", initial_quantity: "2.5")
+    assert_not part.valid?
+    assert part.errors.of_kind?(:reorder_threshold, :whole_units)
+    assert part.errors.of_kind?(:initial_quantity, :whole_units)
+
+    part.unit = :liter
+    assert part.valid?
+  end
+
+  test "liters become pieces only once their quantities are whole" do
+    oil = parts(:oil)
+    assert_not oil.update(unit: :piece), "5,5 L in the oil change plan"
+    assert oil.errors.of_kind?(:unit, :fractional_quantities)
+
+    plan_parts(:oil).update!(quantity: "5")
+    oil.reload.stock_movements.create!(kind: :purchase, quantity: "0.5", occurred_on: @user.today)
+    assert_not oil.reload.update(unit: :piece), "3,5 L in stock"
+    assert oil.errors.of_kind?(:unit, :fractional_quantities)
+
+    oil.reload.stock_movements.create!(kind: :purchase, quantity: "0.5", occurred_on: @user.today)
+    assert oil.reload.update(unit: :piece)
+  end
+
+  test "the database keeps the stock and threshold of pieces whole" do
+    assert_raises(ActiveRecord::StatementInvalid) do
+      Part.transaction(requires_new: true) { parts(:oil_filter).update_column(:reorder_threshold, 1.5) }
+    end
+    assert_raises(ActiveRecord::StatementInvalid) do
+      Part.transaction(requires_new: true) { Part.update_counters(parts(:oil_filter).id, quantity_on_hand: 0.5) }
+    end
+    assert_nothing_raised { Part.update_counters(parts(:oil).id, quantity_on_hand: 0.5) }
+  end
+
   test "below threshold at or under the reorder threshold" do
     assert parts(:oil).below_threshold?
     assert_not parts(:oil_filter).below_threshold?
