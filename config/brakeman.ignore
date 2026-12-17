@@ -1,0 +1,39 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 4,
+      "fingerprint": "338b326c3d4d8468a45229dc9ebdd4d2036d113ef74473168af7ed59f78f3cb8",
+      "check_name": "LinkToHref",
+      "message": "Potentially unsafe model attribute in `link_to` href",
+      "file": "app/views/parts/show.html.erb",
+      "line": 45,
+      "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
+      "code": "link_to(Current.user.parts.find(params[:id]).supplier_host, Current.user.parts.find(params[:id]).supplier_url, :target => \"_blank\", :rel => \"noopener noreferrer\", :aria => ({ :label => t(\".supplier_link\", :host => Current.user.parts.find(params[:id]).supplier_host) }))",
+      "render_path": [
+        {
+          "type": "controller",
+          "class": "PartsController",
+          "method": "show",
+          "line": 23,
+          "file": "app/controllers/parts_controller.rb",
+          "rendered": {
+            "name": "parts/show",
+            "file": "app/views/parts/show.html.erb"
+          }
+        }
+      ],
+      "location": {
+        "type": "template",
+        "template": "parts/show"
+      },
+      "user_input": "Current.user.parts.find(params[:id]).supplier_url",
+      "confidence": "Weak",
+      "cwe_id": [
+        79
+      ],
+      "note": "Part#supplier_url is validated as an http(s) address in the model and by the parts_supplier_url_web check constraint: a javascript: or data: link cannot be stored."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

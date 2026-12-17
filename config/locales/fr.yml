@@ -177,6 +177,7 @@ fr:
         unit_price: "Prix unitaire"
         unit_price_cents: "Prix unitaire"
         location: "Emplacement"
+        supplier_url: "Lien fournisseur"
         boat: "Bateau"
         boat_id: "Réservée au bateau"
         quantity_on_hand: "En stock"
@@ -266,6 +267,8 @@ fr:
             boat:
               invalid: "n'est pas l'un de vos bateaux"
               used_elsewhere: "ne peut pas changer : la pièce sert à des équipements d'un autre bateau, détachez-la d'abord"
+            supplier_url:
+              not_a_web_address: "n'est pas une adresse web : copiez celle de la page du produit, par exemple https://www.uship.fr/…"
         equipment_part:
           attributes:
             part:
@@ -482,6 +485,7 @@ fr:
       count: "Inventaire"
       details: "Fiche"
       edit: "Modifier la pièce"
+      supplier_link: "%{host} (ouvre un nouvel onglet)"
       plans: "Prévue dans"
       equipment: "Pièce de rechange de"
       no_equipment: "Rattachée à aucun équipement."
@@ -509,6 +513,7 @@ fr:
       boat_hint: "Laissez « Stock commun » pour une pièce qui sert à tous vos bateaux."
       location_placeholder: "Garage"
       locations: [ "À bord", "Garage" ]
+      supplier_url_hint: "Adresse de la page du produit chez votre fournisseur, pour la recommander en un clic."
       threshold_hint: "Quand le stock tombe à ce niveau, la pièce passe dans « À commander ». Vide : pas d'alerte."
       submit_new: "Ajouter la pièce"
       submit_edit: "Enregistrer"

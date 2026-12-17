@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -300,9 +300,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_090000) do
     t.decimal "reorder_threshold", precision: 10, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "supplier_url", limit: 2000
     t.index "user_id, COALESCE(boat_id, (0)::bigint), lower((name)::text)", name: "index_parts_unique_name", unique: true
     t.index ["boat_id"], name: "index_parts_on_boat_id"
     t.check_constraint "reorder_threshold >= 0::numeric", name: "parts_reorder_threshold_positive"
+    t.check_constraint "supplier_url::text ~* '^https?://'::text", name: "parts_supplier_url_web"
     t.check_constraint "unit = ANY (ARRAY[0, 1])", name: "parts_unit_known"
     t.check_constraint "unit_price_cents >= 0", name: "parts_unit_price_positive"
   end

@@ -72,6 +72,22 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Filtre à huile Yanmar", 2, 2 ], parts(:oil_filter).reload.then { |part| [ part.name, part.quantity_on_hand, part.reorder_threshold ] }
   end
 
+  test "the supplier link opens the supplier's page in a new tab" do
+    get edit_part_path(parts(:oil_filter))
+    assert_select "input[inputmode=url][name='part[supplier_url]']"
+
+    patch part_path(parts(:oil_filter)), params: { part: { supplier_url: "www.uship.fr/filtre-yanmar" } }
+    follow_redirect!
+
+    assert_select ".details a[href='https://www.uship.fr/filtre-yanmar'][target=_blank][rel~=noopener]", "www.uship.fr"
+  end
+
+  test "no supplier link, no line" do
+    get part_path(parts(:oil_filter))
+
+    assert_select ".details dt", { text: "Lien fournisseur", count: 0 }
+  end
+
   test "destroy an unused part" do
     assert_difference -> { Part.count }, -1 do
       delete part_path(parts(:impeller))
