@@ -9,7 +9,7 @@ module BoatsHelper
     ].compact.join(" · ")
   end
 
-  # Options for the "Rangé dans" select, indented to show the tree.
+  # Options for the "Équipement parent" select, indented to show the tree.
   def equipment_parent_options(equipment)
     equipment_tree_options(equipment.possible_parents)
   end

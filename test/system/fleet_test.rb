@@ -26,7 +26,7 @@ class FleetTest < ApplicationSystemTestCase
     { "Bâbord" => "Moteur bâbord", "Tribord" => "Moteur tribord" }.each do |side, display_name|
       click_on "Ajouter un équipement"
       fill_in "Nom", with: "Moteur"
-      select "Propulsion", from: "Rangé dans"
+      select "Propulsion", from: "Équipement parent"
       fill_in "Marque", with: "Yanmar"
       fill_in "Modèle", with: "3YM20"
       check "Compteur d'heures"

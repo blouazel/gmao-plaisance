@@ -21,7 +21,8 @@ class SplitDeckHardwareFromRunningRiggingTest < ActiveSupport::TestCase
     # Added by the owner: under the winches, directly under the running rigging, and in a category of their choice.
     @electric_winch = @boat.equipment.create!(name: "Winch électrique", parent: equipment_named("Winchs"))
     @boat.equipment.create!(name: "Bout de spi", parent: equipment_named("Gréement courant et accastillage"))
-    @harness_point = @boat.equipment.create!(name: "Point d'ancrage", parent: equipment_named("Taquets"), category: :safety)
+    @harness_point = @boat.equipment.create!(name: "Point d'ancrage", parent: equipment_named("Taquets"))
+    @harness_point.update_column(:category, Equipment.categories[:safety]) # chosen before categories followed the system
   end
 
   test "moves the deck hardware of existing boats to a system of its own, history included" do

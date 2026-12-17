@@ -21,7 +21,8 @@ class Equipment < ApplicationRecord
 
   enum :side, { center: 0, port: 1, starboard: 2 }, validate: { allow_nil: true }
 
-  # Top-level systems of a boat. A sub-item inherits its parent's category unless one is chosen.
+  # Top-level systems of a boat. Only a system (an item without parent) has
+  # its own; everything under it takes the system's, also when moved.
   enum :category, {
     propulsion: 0, standing_rigging: 1, running_rigging: 2, deck_hardware: 13, sails: 3, hull_and_deck: 4,
     steering: 5, electrical: 6, electronics: 7, plumbing: 8, safety: 9, anchoring: 10, comfort: 11, tender: 12
@@ -33,7 +34,8 @@ class Equipment < ApplicationRecord
 
   normalizes :name, :brand, :model_ref, :serial_number, with: ->(value) { value.squish.presence }
 
-  before_validation :inherit_category, if: -> { category.nil? && parent }
+  before_validation :inherit_category, if: :parent
+  after_update :spread_category, if: :saved_change_to_category?
 
   validates :name, presence: true, length: { maximum: 100 }
   validate :parent_in_same_boat
@@ -122,6 +124,10 @@ class Equipment < ApplicationRecord
   private
     def inherit_category
       self.category = parent.category
+    end
+
+    def spread_category
+      Equipment.where(id: subtree_ids - [ id ]).update_all(category: self.class.categories[category], updated_at: Time.current)
     end
 
     def parent_in_same_boat
