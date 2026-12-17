@@ -1,6 +1,6 @@
 module Gb
   # Ligne d'une pièce du stock (gb-task) : nom, contexte (« Stock commun ·
-  # Garage · réf. 119305-35151 ») et badge de stock. Le badge dit toujours la
+  # Garage · Yanmar · réf. 119305-35151 ») et badge de stock. Le badge dit toujours la
   # quantité en toutes lettres, la couleur ne fait que la doubler :
   # « Épuisé · 0 pièce », « Sous le seuil · 3 L », « 2 pièces ».
   #
@@ -40,6 +40,7 @@ module Gb
         [
           (helpers.part_scope(@part) if @show_scope),
           @part.location,
+          @part.manufacturer,
           (t("gb.part_row.reference", reference: @part.reference) if @part.reference)
         ].compact.join(" · ")
       end

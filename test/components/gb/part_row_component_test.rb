@@ -6,7 +6,7 @@ class Gb::PartRowComponentTest < ViewComponent::TestCase
 
     assert_selector "a.gb-task.gb-part[href='/parts/#{parts(:oil_filter).id}']"
     assert_selector ".gb-task__title", text: "Filtre à huile"
-    assert_selector ".gb-task__meta", text: "Stock commun · Garage · réf. 119305-35151"
+    assert_selector ".gb-task__meta", text: "Stock commun · Garage · Yanmar · réf. 119305-35151"
     assert_selector ".gb-pill--neutral", text: "2 pièces"
   end
 

@@ -71,8 +71,8 @@ class User::ExportTest < ActiveSupport::TestCase
     _, *lines = rows("parts")
 
     oil = lines.find { |line| line[0] == "Huile 15W40" }
-    assert_equal [ "Huile 15W40", nil, "Stock commun", "Garage", "3", "Litre", "5", "9,50" ], oil
-    assert_equal "Alizé", lines.find { |line| line[0] == parts(:impeller).name }[2]
+    assert_equal [ "Huile 15W40", nil, nil, "Stock commun", "Garage", "3", "Litre", "5", "9,50" ], oil
+    assert_equal "Alizé", lines.find { |line| line[0] == parts(:impeller).name }[3]
   end
 
   test "only exports the account's own data" do
@@ -85,6 +85,6 @@ class User::ExportTest < ActiveSupport::TestCase
 
     oil_filter = rows("parts").find { |line| line[0].include?("HYPERLINK") }
     assert_equal "'=HYPERLINK(\"http://x\")", oil_filter[0]
-    assert_equal "'-1+2", oil_filter[3]
+    assert_equal "'-1+2", oil_filter[4]
   end
 end

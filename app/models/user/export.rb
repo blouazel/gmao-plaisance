@@ -104,6 +104,7 @@ class User::Export
       user.parts.includes(:boat).map do |part|
         [
           part.name,
+          part.manufacturer,
           part.reference,
           part.boat&.name || I18n.t("exports.parts.shared_stock"),
           part.location,

@@ -172,6 +172,7 @@ fr:
         new_part_unit: "Unité"
       part:
         name: "Nom"
+        manufacturer: "Fabricant"
         reference: "Référence fabricant"
         unit: "Unité"
         unit_price: "Prix unitaire"
@@ -511,6 +512,7 @@ fr:
     form:
       name_placeholder: "Filtre à huile"
       boat_hint: "Laissez « Stock commun » pour une pièce qui sert à tous vos bateaux."
+      manufacturer_hint: "Les fabricants déjà saisis sur vos pièces et vos équipements sont proposés."
       location_placeholder: "Garage"
       locations: [ "À bord", "Garage" ]
       supplier_url_hint: "Adresse de la page du produit chez votre fournisseur, pour la recommander en un clic."
@@ -1016,7 +1018,7 @@ fr:
       title: "Stock de pièces"
       description: "Quantités, seuils d'alerte, prix unitaires, emplacements."
       filename: "stock"
-      headers: [ "Pièce", "Référence", "Bateau", "Emplacement", "En stock", "Unité", "Seuil d'alerte", "Prix unitaire (€)" ]
+      headers: [ "Pièce", "Fabricant", "Référence", "Bateau", "Emplacement", "En stock", "Unité", "Seuil d'alerte", "Prix unitaire (€)" ]
       shared_stock: "Stock commun"
 
   passwords:

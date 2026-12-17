@@ -5,6 +5,17 @@
     <%= form.label :name %>
     <%= form.text_field :name, required: true, maxlength: 100, autofocus: part.new_record?, placeholder: t(".name_placeholder") %>
   </div>
+  <div class="field">
+    <%= form.label :manufacturer %>
+    <%= form.text_field :manufacturer, maxlength: 100, list: "part-manufacturers", autocomplete: "off", placeholder: "Yanmar",
+          aria: { describedby: "manufacturer-hint" } %>
+    <datalist id="part-manufacturers">
+      <% manufacturer_suggestions.each do |manufacturer| %>
+        <option value="<%= manufacturer %>"></option>
+      <% end %>
+    </datalist>
+    <small class="field__hint" id="manufacturer-hint"><%= t(".manufacturer_hint") %></small>
+  </div>
   <div class="field-row">
     <div class="field">
       <%= form.label :reference %>

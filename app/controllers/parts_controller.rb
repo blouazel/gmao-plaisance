@@ -62,7 +62,7 @@ class PartsController < ApplicationController
 
     # boat_id is checked against the user's boats: an id from another account is a 404.
     def part_params
-      attributes = params.expect(part: [ :name, :reference, :unit, :unit_price, :location, :supplier_url, :boat_id, :reorder_threshold, :initial_quantity ])
+      attributes = params.expect(part: [ :name, :manufacturer, :reference, :unit, :unit_price, :location, :supplier_url, :boat_id, :reorder_threshold, :initial_quantity ])
       attributes[:boat_id] = boat_id_param(attributes[:boat_id]) if attributes.key?(:boat_id)
       attributes
     end

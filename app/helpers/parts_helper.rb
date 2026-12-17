@@ -16,6 +16,13 @@ module PartsHelper
     "#{sign}#{part_quantity(movement.quantity.abs, movement.part.unit)}"
   end
 
+  # Manufacturers already entered on the owner's parts and equipment, for a datalist.
+  def manufacturer_suggestions
+    (Current.user.parts.where.not(manufacturer: nil).pluck(:manufacturer) +
+      Equipment.where(boat: Current.user.boats).where.not(brand: nil).pluck(:brand))
+      .uniq(&:downcase).sort_by(&:downcase)
+  end
+
   # Where a part is kept: "Stock commun" or the boat it belongs to.
   def part_scope(part)
     part.boat ? part.boat.name : t("parts.common_stock")

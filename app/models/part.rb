@@ -31,12 +31,12 @@ class Part < ApplicationRecord
   scope :usable_on, ->(boat) { where(boat_id: [ nil, boat.id ]) }
   scope :below_threshold, -> { where("parts.quantity_on_hand <= parts.reorder_threshold") }
 
-  normalizes :name, :reference, :location, with: ->(value) { value.squish.presence }
+  normalizes :name, :manufacturer, :reference, :location, with: ->(value) { value.squish.presence }
   # "www.example.com/filtre" pasted from the address bar becomes an https link.
   normalizes :supplier_url, with: ->(value) { value.strip.presence&.then { |url| url.match?(%r{\A[a-z][a-z0-9+.-]*://}i) ? url : "https://#{url}" } }
 
   validates :name, presence: true, length: { maximum: 100 }, uniqueness: { scope: %i[ user_id boat_id ], case_sensitive: false }
-  validates :reference, :location, length: { maximum: 100 }
+  validates :manufacturer, :reference, :location, length: { maximum: 100 }
   validates :supplier_url, length: { maximum: 2000 }
   validate :supplier_url_is_a_web_address, if: :supplier_url
   validates :reorder_threshold, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
