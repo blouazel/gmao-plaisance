@@ -22,6 +22,28 @@ class PartTest < ActiveSupport::TestCase
     end
   end
 
+  test "the supplier link is a web address, https added when pasted without it" do
+    part = @user.parts.new(name: "Anode de saildrive", supplier_url: "  www.uship.fr/anode-saildrive?ref=12  ")
+    assert part.valid?
+    assert_equal "https://www.uship.fr/anode-saildrive?ref=12", part.supplier_url
+    assert_equal "www.uship.fr", part.supplier_host
+
+    assert_equal "http://example.com/filtre", @user.parts.new(supplier_url: "http://example.com/filtre").supplier_url
+    assert_nil @user.parts.new(supplier_url: " ").supplier_url
+
+    [ "javascript:alert(1)", "ftp://example.com/filtre", "filtre à huile", "https://localhost" ].each do |url|
+      part.supplier_url = url
+      assert_not part.valid?, url
+      assert part.errors.of_kind?(:supplier_url, :not_a_web_address), url
+    end
+  end
+
+  test "the database accepts only web addresses as supplier links" do
+    assert_raises(ActiveRecord::StatementInvalid) do
+      Part.where(id: parts(:oil_filter).id).update_all("supplier_url = 'javascript:alert(1)'")
+    end
+  end
+
   test "a part belongs to a boat of its owner only" do
     part = @user.parts.new(name: "Hélice", boat: boats(:other_users_boat))
 

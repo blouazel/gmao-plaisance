@@ -39,6 +39,12 @@
     <% if @part.unit_price_cents %>
       <div><dt><%= Part.human_attribute_name(:unit_price) %></dt><dd class="data"><%= format_money(@part.unit_price_cents) %></dd></div>
     <% end %>
+    <% if @part.supplier_url %>
+      <div>
+        <dt><%= Part.human_attribute_name(:supplier_url) %></dt>
+        <dd><%= link_to @part.supplier_host, @part.supplier_url, target: "_blank", rel: "noopener noreferrer", aria: { label: t(".supplier_link", host: @part.supplier_host) } %></dd>
+      </div>
+    <% end %>
   </dl>
   <div class="actions">
     <%= render Gb::ButtonComponent.new(variant: :secondary, href: edit_part_path(@part)).with_content(t(".edit")) %>

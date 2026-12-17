@@ -32,9 +32,13 @@ class Part < ApplicationRecord
   scope :below_threshold, -> { where("parts.quantity_on_hand <= parts.reorder_threshold") }
 
   normalizes :name, :reference, :location, with: ->(value) { value.squish.presence }
+  # "www.example.com/filtre" pasted from the address bar becomes an https link.
+  normalizes :supplier_url, with: ->(value) { value.strip.presence&.then { |url| url.match?(%r{\A[a-z][a-z0-9+.-]*://}i) ? url : "https://#{url}" } }
 
   validates :name, presence: true, length: { maximum: 100 }, uniqueness: { scope: %i[ user_id boat_id ], case_sensitive: false }
   validates :reference, :location, length: { maximum: 100 }
+  validates :supplier_url, length: { maximum: 2000 }
+  validate :supplier_url_is_a_web_address, if: :supplier_url
   validates :reorder_threshold, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
   validates :initial_quantity, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
   validate :boat_of_the_same_user
@@ -46,7 +50,17 @@ class Part < ApplicationRecord
 
   def common? = boat_id.nil?
 
+  # The site's name, shown instead of a long address: "www.uship.fr".
+  def supplier_host = supplier_url && URI.parse(supplier_url).host
+
   private
+    def supplier_url_is_a_web_address
+      uri = URI.parse(supplier_url)
+      errors.add(:supplier_url, :not_a_web_address) unless uri.is_a?(URI::HTTP) && uri.host.to_s.include?(".")
+    rescue URI::InvalidURIError
+      errors.add(:supplier_url, :not_a_web_address)
+    end
+
     def boat_of_the_same_user
       errors.add(:boat, :invalid) if boat && boat.user_id != user_id
     end
