@@ -34,4 +34,14 @@ class Catalog::MaintenancePlanTest < ActiveSupport::TestCase
     item.maintenance_plans.create!(key: "oil", title: "Révision", interval_months: 36)
     assert item.maintenance_plans.new(key: "oil", title: "Révision", interval_months: 36).invalid?
   end
+
+  test "a part counted by the piece has a whole quantity, in the model and in the database" do
+    plan = catalog_products(:yanmar_3ym30).maintenance_plans.first
+    filter = plan.plan_parts.new(name: "Filtre", unit: :piece, quantity: "1.5")
+    assert filter.invalid?
+    assert filter.errors.of_kind?(:quantity, :whole_units)
+    assert_raises(ActiveRecord::StatementInvalid) { filter.save!(validate: false) }
+
+    assert plan.plan_parts.new(name: "Huile", unit: :liter, quantity: "2.8").valid?
+  end
 end

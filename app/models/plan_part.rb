@@ -5,6 +5,8 @@
 # A part that is not in the stock yet is created with the plan's part: leave
 # part_id blank and give new_part_name and new_part_unit.
 class PlanPart < ApplicationRecord
+  include WholeQuantity
+
   belongs_to :maintenance_plan
   belongs_to :part
   belongs_to :catalog_plan_part, class_name: "Catalog::PlanPart", optional: true, inverse_of: :copies
@@ -17,6 +19,7 @@ class PlanPart < ApplicationRecord
   before_validation :build_new_part, if: -> { part.nil? && new_part_name.present? }
 
   validates :quantity, presence: true, numericality: { greater_than: 0, less_than: 100_000_000 }
+  validates_whole_quantity :quantity, if: -> { part&.piece? }
   validates :part_id, uniqueness: { scope: :maintenance_plan_id }, if: :part_id
   validate :part_usable_on_the_boat
 

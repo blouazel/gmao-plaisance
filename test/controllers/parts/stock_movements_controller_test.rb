@@ -14,6 +14,18 @@ class Parts::StockMovementsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Entrée de stock"
     assert_select "label", "Quantité reçue (litre)"
     assert_select "input[name='stock_movement[occurred_on]'][value='2026-12-12']"
+    assert_select "input[name='stock_movement[quantity]'][step='0.01'][min='0.01'][inputmode=decimal]"
+  end
+
+  test "pieces are counted by whole units" do
+    get new_part_stock_movement_path(parts(:oil_filter), kind: :adjustment)
+    assert_select "input[name='stock_movement[counted_quantity]'][step='1'][min='0'][inputmode=numeric]"
+
+    assert_no_difference -> { StockMovement.count } do
+      post part_stock_movements_path(parts(:oil_filter)), params: { stock_movement: { kind: "purchase", quantity: "1.5", occurred_on: "2026-12-10" } }
+    end
+    assert_response :unprocessable_entity
+    assert_select ".form-errors", /nombre entier/
   end
 
   test "a purchase adds to the stock" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -128,6 +128,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
     t.index ["maintenance_plan_id", "name"], name: "index_catalog_plan_parts_on_maintenance_plan_id_and_name", unique: true
     t.index ["maintenance_plan_id"], name: "index_catalog_plan_parts_on_maintenance_plan_id"
     t.check_constraint "quantity > 0::numeric", name: "catalog_plan_parts_quantity_positive"
+    t.check_constraint "unit <> 0 OR quantity = trunc(quantity)", name: "catalog_plan_parts_pieces_whole"
     t.check_constraint "unit = ANY (ARRAY[0, 1])", name: "catalog_plan_parts_unit_known"
   end
 
@@ -305,6 +306,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
     t.index ["boat_id"], name: "index_parts_on_boat_id"
     t.check_constraint "reorder_threshold >= 0::numeric", name: "parts_reorder_threshold_positive"
     t.check_constraint "supplier_url::text ~* '^https?://'::text", name: "parts_supplier_url_web"
+    t.check_constraint "unit <> 0 OR quantity_on_hand = trunc(quantity_on_hand) AND reorder_threshold = trunc(reorder_threshold)", name: "parts_pieces_whole"
     t.check_constraint "unit = ANY (ARRAY[0, 1])", name: "parts_unit_known"
     t.check_constraint "unit_price_cents >= 0", name: "parts_unit_price_positive"
   end

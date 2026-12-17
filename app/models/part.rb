@@ -7,6 +7,7 @@
 # (see StockMovement). It may go below zero when more was used than recorded.
 class Part < ApplicationRecord
   include MoneyAttribute
+  include WholeQuantity
 
   belongs_to :user
   belongs_to :boat, optional: true
@@ -41,6 +42,8 @@ class Part < ApplicationRecord
   validate :supplier_url_is_a_web_address, if: :supplier_url
   validates :reorder_threshold, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
   validates :initial_quantity, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
+  validates_whole_quantity :reorder_threshold, :initial_quantity, if: :piece?
+  validate :whole_quantities_before_counting_by_the_piece, if: -> { piece? && will_save_change_to_unit? }
   validate :boat_of_the_same_user
   validate :fits_its_equipment, if: -> { boat_id && will_save_change_to_boat_id? }
 
@@ -68,6 +71,12 @@ class Part < ApplicationRecord
     # A part kept for the equipment of a boat cannot become another boat's own.
     def fits_its_equipment
       errors.add(:boat, :used_elsewhere) if equipment.where.not(boat_id: boat_id).exists?
+    end
+
+    # Liters become pieces only once the stock and the plans hold whole ones.
+    def whole_quantities_before_counting_by_the_piece
+      fractions = [ quantity_on_hand, *plan_parts.pluck(:quantity) ].reject { |quantity| WholeQuantity.whole?(quantity) }
+      errors.add(:unit, :fractional_quantities) if fractions.any?
     end
 
     def record_initial_quantity
