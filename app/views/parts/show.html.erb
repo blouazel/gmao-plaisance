@@ -30,6 +30,9 @@
   <h2 id="details-title"><%= t(".details") %></h2>
   <dl class="card details">
     <div><dt><%= Part.human_attribute_name(:unit) %></dt><dd><%= Part.human_attribute_name("unit.#{@part.unit}") %></dd></div>
+    <% if @part.manufacturer %>
+      <div><dt><%= Part.human_attribute_name(:manufacturer) %></dt><dd><%= @part.manufacturer %></dd></div>
+    <% end %>
     <% if @part.reference %>
       <div><dt><%= Part.human_attribute_name(:reference) %></dt><dd class="data"><%= @part.reference %></dd></div>
     <% end %>

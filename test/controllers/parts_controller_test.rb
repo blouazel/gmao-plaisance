@@ -83,6 +83,28 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Filtre à huile Yanmar", 2, 2 ], parts(:oil_filter).reload.then { |part| [ part.name, part.quantity_on_hand, part.reorder_threshold ] }
   end
 
+  test "the manufacturer is entered with suggestions and shown on the part" do
+    parts(:oil).update!(manufacturer: "Motul")
+    get new_part_path
+    assert_select "input[name='part[manufacturer]'][list=part-manufacturers]"
+    assert_select "#part-manufacturers option", count: 2 # Yanmar on the oil filter and the engines, once; Motul
+    assert_select "#part-manufacturers option[value=Motul] + option[value=Yanmar]"
+
+    patch part_path(parts(:impeller)), params: { part: { manufacturer: "Jabsco" } }
+    follow_redirect!
+
+    assert_select ".details dd", "Jabsco"
+  end
+
+  test "manufacturer suggestions come only from the account's own parts and equipment" do
+    users(:two).parts.create!(name: "Courroie", manufacturer: "Volvo Penta")
+    boats(:other_users_boat).equipment.create!(name: "Moteur", brand: "Nanni")
+    get new_part_path
+
+    assert_select "#part-manufacturers option[value='Volvo Penta']", count: 0
+    assert_select "#part-manufacturers option[value=Nanni]", count: 0
+  end
+
   test "the supplier link opens the supplier's page in a new tab" do
     get edit_part_path(parts(:oil_filter))
     assert_select "input[inputmode=url][name='part[supplier_url]']"

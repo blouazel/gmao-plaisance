@@ -3,6 +3,7 @@
 oil_filter:
   user: one
   name: Filtre à huile
+  manufacturer: Yanmar
   reference: 119305-35151
   unit: piece
   unit_price_cents: 1890

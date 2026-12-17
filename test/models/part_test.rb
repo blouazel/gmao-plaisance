@@ -22,6 +22,17 @@ class PartTest < ActiveSupport::TestCase
     end
   end
 
+  test "the manufacturer is optional, squished, 100 characters at most" do
+    part = @user.parts.new(name: "Anode de saildrive", manufacturer: "  Tecnoseal \n ")
+    assert part.valid?
+    assert_equal "Tecnoseal", part.manufacturer
+    assert_nil @user.parts.new(manufacturer: " ").manufacturer
+
+    part.manufacturer = "x" * 101
+    assert_not part.valid?
+    assert part.errors.of_kind?(:manufacturer, :too_long)
+  end
+
   test "the supplier link is a web address, https added when pasted without it" do
     part = @user.parts.new(name: "Anode de saildrive", supplier_url: "  www.uship.fr/anode-saildrive?ref=12  ")
     assert part.valid?
