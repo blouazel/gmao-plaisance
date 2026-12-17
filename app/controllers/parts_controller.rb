@@ -16,6 +16,10 @@ class PartsController < ApplicationController
     @movements = @part.stock_movements.includes(intervention: :boat).to_a
     @plan_parts = @part.plan_parts.includes(maintenance_plan: { equipment: :boat }).sort_by { |plan_part| plan_part.maintenance_plan.title }
     @shopping_entry = Part::ShoppingList.new(Current.user).entry_for(@part)
+    @equipment_parts = @part.equipment_parts.includes(equipment: :boat)
+      .sort_by { |link| [ link.equipment.boat.name, link.equipment.display_name ] }
+    @boats = @part.boat_id ? Current.user.boats.where(id: @part.boat_id) : Current.user.boats
+    @boats = @boats.includes(:equipment)
   end
 
   def new

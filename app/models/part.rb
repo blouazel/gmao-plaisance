@@ -15,6 +15,9 @@ class Part < ApplicationRecord
   has_many :stock_movements, -> { newest_first }, dependent: :delete_all, inverse_of: :part
   has_many :plan_parts, dependent: :destroy
   has_many :maintenance_plans, through: :plan_parts
+  # Equipment it is a spare part of.
+  has_many :equipment_parts, dependent: :delete_all
+  has_many :equipment, through: :equipment_parts
 
   enum :unit, { piece: 0, liter: 1 }, default: :piece, validate: true
 
@@ -35,6 +38,7 @@ class Part < ApplicationRecord
   validates :reorder_threshold, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
   validates :initial_quantity, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
   validate :boat_of_the_same_user
+  validate :fits_its_equipment, if: -> { boat_id && will_save_change_to_boat_id? }
 
   after_create :record_initial_quantity, if: -> { initial_quantity&.positive? }
 
@@ -45,6 +49,11 @@ class Part < ApplicationRecord
   private
     def boat_of_the_same_user
       errors.add(:boat, :invalid) if boat && boat.user_id != user_id
+    end
+
+    # A part kept for the equipment of a boat cannot become another boat's own.
+    def fits_its_equipment
+      errors.add(:boat, :used_elsewhere) if equipment.where.not(boat_id: boat_id).exists?
     end
 
     def record_initial_quantity

@@ -1,0 +1,51 @@
+<%# Spare parts of an equipment: those kept for it and those its plans use. %>
+<% spare_parts = Equipment::SpareParts.new(equipment) %>
+<section class="section" id="spare-parts" aria-labelledby="spare-parts-title">
+  <h2 id="spare-parts-title"><%= t(".title") %></h2>
+  <% if spare_parts.any? %>
+    <ul class="card card--flush parts" role="list">
+      <% spare_parts.each do |entry| %>
+        <li class="parts__row">
+          <span>
+            <%= link_to entry.part.name, part_path(entry.part) %>
+            <span class="muted small"><%= [ entry.part.location, (t(".in_plans", plans: entry.plans.to_sentence) if entry.plans.any?) ].compact.join(" · ").presence %></span>
+          </span>
+          <%= render Gb::PartRowComponent.pill_for(entry.part) %>
+          <% if entry.link %>
+            <%= button_to boat_equipment_part_path(boat, equipment, entry.link), method: :delete,
+                  class: "gb-btn gb-btn--secondary gb-btn--icon",
+                  title: t(".destroy", name: entry.part.name), aria: { label: t(".destroy", name: entry.part.name) } do %>
+              <%= render "shared/icon_trash" %>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <p class="muted small"><%= t(".hint") %></p>
+  <% else %>
+    <p class="muted"><%= t(".empty") %></p>
+  <% end %>
+
+  <div class="card section-gap">
+    <%= form_with model: EquipmentPart.new, url: boat_equipment_parts_path(boat, equipment), class: "form" do |form| %>
+      <div data-controller="conditional" class="form">
+        <div class="field">
+          <%= form.label :part_id %>
+          <%= form.select :part_id, part_options(spare_parts.attachable_parts), { include_blank: t(".new_part") },
+                data: { conditional_target: "source", action: "conditional#update" } %>
+        </div>
+        <div class="field-row" data-conditional-target="part" data-conditional-when="blank">
+          <div class="field">
+            <%= form.label :new_part_name %>
+            <%= form.text_field :new_part_name, maxlength: 100, placeholder: t(".part_placeholder") %>
+          </div>
+          <div class="field">
+            <%= form.label :new_part_unit %>
+            <%= form.select :new_part_unit, unit_options %>
+          </div>
+        </div>
+      </div>
+      <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t(".add")) %>
+    <% end %>
+  </div>
+</section>

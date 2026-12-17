@@ -63,6 +63,46 @@
   </section>
 <% end %>
 
+<section class="section" id="equipment" aria-labelledby="equipment-title">
+  <h2 id="equipment-title"><%= t(".equipment") %></h2>
+  <% if @equipment_parts.any? %>
+    <ul class="card card--flush parts" role="list">
+      <% @equipment_parts.each do |link| %>
+        <% equipment = link.equipment %>
+        <li class="parts__row">
+          <span>
+            <%= link_to equipment.display_name, boat_equipment_path(equipment.boat, equipment) %>
+            <span class="muted small"><%= equipment.boat.name %></span>
+          </span>
+          <%= button_to part_equipment_part_path(@part, link), method: :delete,
+                class: "gb-btn gb-btn--secondary gb-btn--icon",
+                title: t(".destroy_equipment", name: equipment.display_name), aria: { label: t(".destroy_equipment", name: equipment.display_name) } do %>
+            <%= render "shared/icon_trash" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted"><%= t(".no_equipment") %></p>
+  <% end %>
+
+  <% if @boats.any? { |boat| boat.equipment.any? } %>
+    <div class="card section-gap">
+      <%= form_with model: EquipmentPart.new, url: part_equipment_parts_path(@part), class: "form" do |form| %>
+        <div class="field">
+          <%= form.label :equipment_id, t(".equipment_id") %>
+          <%= form.select :equipment_id,
+                @boats.select { |boat| boat.equipment.any? }.map { |boat| [ boat.name, equipment_tree_options(boat.equipment) ] },
+                { include_blank: t(".choose_equipment"), disabled: @equipment_parts.map(&:equipment_id) },
+                required: true, aria: { describedby: "equipment-hint" } %>
+          <small class="field__hint" id="equipment-hint"><%= t(".equipment_hint") %></small>
+        </div>
+        <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t(".add_equipment")) %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
 <section class="section" aria-labelledby="movements-title">
   <h2 id="movements-title"><%= t(".movements") %></h2>
   <% if @movements.any? %>

@@ -14,6 +14,9 @@ class Equipment < ApplicationRecord
   has_many :maintenance_plans, -> { order(:title) }, dependent: :destroy, inverse_of: :equipment
   has_many :maintenance_tasks, dependent: :destroy
   has_many :interventions, -> { newest_first }, dependent: :destroy, inverse_of: :equipment
+  # Spare parts kept for it: the parts stay in the stock when it goes.
+  has_many :equipment_parts, dependent: :delete_all
+  has_many :parts, through: :equipment_parts
   # Manuals, warranty, wiring diagrams…
   has_many_attached :documents
 
