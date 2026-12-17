@@ -53,6 +53,17 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ boats(:alize), 2, 1250 ], [ part.boat, part.quantity_on_hand, part.unit_price_cents ]
   end
 
+  test "the quantity fields follow the unit: whole pieces, liters to the hundredth" do
+    get new_part_path
+    assert_select "form[data-controller=quantity-unit]"
+    assert_select "select[name='part[unit]'][data-quantity-unit-target=unit]"
+    assert_select "input[name='part[reorder_threshold]'][step='1'][inputmode=numeric]"
+    assert_select "input[name='part[initial_quantity]'][step='1']"
+
+    get edit_part_path(parts(:oil))
+    assert_select "input[name='part[reorder_threshold]'][step='0.01'][value='5']"
+  end
+
   test "create with errors" do
     post parts_path, params: { part: { name: "Filtre à huile" } }
 

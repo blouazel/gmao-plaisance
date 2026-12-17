@@ -8,7 +8,7 @@
       <span class="muted small"><%= t("boats.maintenance_plans.show.in_stock", quantity: part_quantity(movement.part.quantity_on_hand, movement.part.unit)) %></span>
     </span>
     <span class="input-unit parts__quantity">
-      <%= fields.number_field :used_quantity, value: quantity_field_value(movement.used_quantity), min: 0, step: 0.01, inputmode: "decimal", class: "input--data" %>
+      <%= fields.number_field :used_quantity, value: quantity_field_value(movement.used_quantity), **quantity_field_options(movement.part.unit) %>
       <span aria-hidden="true"><%= t("parts.unit_short.#{movement.part.unit}") %></span>
     </span>
   </li>

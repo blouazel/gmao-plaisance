@@ -32,10 +32,32 @@ class StockMovementTest < ActiveSupport::TestCase
   end
 
   test "an inventory records the difference with the stock" do
-    movement = @part.stock_movements.create!(kind: :adjustment, counted_quantity: "0.5", occurred_on: Date.new(2026, 12, 1))
+    movement = @part.stock_movements.create!(kind: :adjustment, counted_quantity: "5", occurred_on: Date.new(2026, 12, 1))
 
-    assert_equal BigDecimal("-1.5"), movement.quantity
-    assert_equal BigDecimal("0.5"), @part.reload.quantity_on_hand
+    assert_equal 3, movement.quantity
+    assert_equal 5, @part.reload.quantity_on_hand
+  end
+
+  test "pieces move by whole units, liters to the hundredth" do
+    purchase = @part.stock_movements.new(kind: :purchase, quantity: "1.5", occurred_on: Date.new(2026, 12, 1))
+    assert_not purchase.valid?
+    assert purchase.errors.of_kind?(:quantity, :whole_units)
+
+    count = @part.stock_movements.new(kind: :adjustment, counted_quantity: "0.5", occurred_on: Date.new(2026, 12, 1))
+    assert_not count.valid?
+    assert count.errors.of_kind?(:counted_quantity, :whole_units)
+    assert_not count.errors.include?(:quantity)
+
+    oil = parts(:oil).stock_movements.create!(kind: :adjustment, counted_quantity: "2.8", occurred_on: Date.new(2026, 12, 1))
+    assert_equal BigDecimal("-0.2"), oil.quantity
+    assert_equal BigDecimal("2.8"), parts(:oil).reload.quantity_on_hand
+  end
+
+  test "a consumption of pieces is whole" do
+    movement = interventions(:oil_change_last_year).stock_movements.new(part: @part, used_quantity: "0.5")
+
+    assert_not movement.valid?
+    assert movement.errors.of_kind?(:quantity, :whole_units)
   end
 
   test "an inventory that finds what the stock says records nothing" do

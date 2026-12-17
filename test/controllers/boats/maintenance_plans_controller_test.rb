@@ -81,6 +81,17 @@ class Boats::MaintenancePlansControllerTest < ActionDispatch::IntegrationTest
     assert_select ".parts__row", text: /Huile 15W40[[:space:]]*en stock : 3[[:space:]]L[[:space:]]*5,5[[:space:]]L/
   end
 
+  test "show: the quantity of a part to add follows its unit" do
+    get boat_equipment_maintenance_plan_path(@boat, @engine, maintenance_plans(:oil_change))
+
+    assert_select "form[data-controller=quantity-unit]" do
+      assert_select "select[name='plan_part[part_id]'] option[value='#{parts(:oil).id}'][data-unit=liter]"
+      assert_select "select[name='plan_part[part_id]'] option[value='#{parts(:oil_filter).id}'][data-unit=piece]"
+      assert_select "select[name='plan_part[new_part_unit]'][data-quantity-unit-target=unit]"
+      assert_select "input[name='plan_part[quantity]'][step='1'][min='1'][data-quantity-unit-positive=true]"
+    end
+  end
+
   test "update reschedules the open task" do
     patch boat_equipment_maintenance_plan_path(@boat, @engine, maintenance_plans(:oil_change)),
       params: { maintenance_plan: { interval_hours: "250" } }

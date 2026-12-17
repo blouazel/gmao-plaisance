@@ -5,6 +5,17 @@ module PartsHelper
     t("plan_parts.units.#{unit}", count: quantity.to_d.abs == 1 ? 1 : 2, quantity: number)
   end
 
+  # Attributes of a quantity field for a part counted in +unit+: whole
+  # pieces, liters to the hundredth. +positive+ when zero is not a quantity.
+  # The quantity-unit controller follows a unit chosen in the form.
+  def quantity_field_options(unit, positive: false)
+    piece = unit.to_s != "liter"
+    {
+      min: positive ? (piece ? 1 : 0.01) : 0, step: piece ? 1 : 0.01, inputmode: piece ? "numeric" : "decimal",
+      class: "input--data", data: { quantity_unit_target: "quantity", quantity_unit_positive: positive }
+    }
+  end
+
   # Value of a quantity field: 1 => "1", 5.5 => "5.5".
   def quantity_field_value(quantity)
     quantity&.to_d&.to_s("F")&.delete_suffix(".0")
@@ -24,7 +35,7 @@ module PartsHelper
   # Common stock first, then each boat's parts, for a select.
   def part_options(parts)
     parts.group_by(&:boat).sort_by { |boat, _| boat ? [ 1, boat.name ] : [ 0, "" ] }.map do |boat, list|
-      [ boat ? boat.name : t("parts.common_stock"), list.map { |part| [ part_option_label(part), part.id ] } ]
+      [ boat ? boat.name : t("parts.common_stock"), list.map { |part| [ part_option_label(part), part.id, { data: { unit: part.unit } } ] } ]
     end
   end
 

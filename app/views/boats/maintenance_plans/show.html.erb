@@ -60,13 +60,13 @@
   <% end %>
 
   <div class="card section-gap">
-    <%= form_with model: [ @boat, @equipment, @plan, @plan_part ], class: "form" do |form| %>
+    <%= form_with model: [ @boat, @equipment, @plan, @plan_part ], class: "form", data: { controller: "quantity-unit" } do |form| %>
       <%= render "shared/form_errors", record: @plan_part %>
       <div data-controller="conditional" class="form">
         <div class="field">
           <%= form.label :part_id %>
           <%= form.select :part_id, part_options(Current.user.parts.usable_on(@boat).includes(:boat)), { include_blank: t(".new_part") },
-                data: { conditional_target: "source", action: "conditional#update" } %>
+                data: { conditional_target: "source", quantity_unit_target: "unit", action: "conditional#update quantity-unit#update" } %>
         </div>
         <div class="field-row" data-conditional-target="part" data-conditional-when="blank">
           <div class="field">
@@ -75,13 +75,14 @@
           </div>
           <div class="field">
             <%= form.label :new_part_unit %>
-            <%= form.select :new_part_unit, unit_options %>
+            <%= form.select :new_part_unit, unit_options, {}, data: { quantity_unit_target: "unit", action: "quantity-unit#update" } %>
           </div>
         </div>
       </div>
       <div class="field">
         <%= form.label :quantity %>
-        <%= form.number_field :quantity, required: true, min: 0.01, step: 0.01, inputmode: "decimal", class: "input--data" %>
+        <%= form.number_field :quantity, value: quantity_field_value(@plan_part.quantity), required: true,
+            **quantity_field_options(@plan_part.part&.unit || @plan_part.new_part_unit, positive: true) %>
       </div>
       <%= render Gb::ButtonComponent.new(variant: :secondary, type: :submit).with_content(t(".add_part")) %>
     <% end %>

@@ -6,6 +6,8 @@
 # A consumption is entered as a positive quantity used (#used_quantity) and
 # stored negative.
 class StockMovement < ApplicationRecord
+  include WholeQuantity
+
   belongs_to :part, inverse_of: :stock_movements
   belongs_to :intervention, optional: true
 
@@ -25,6 +27,7 @@ class StockMovement < ApplicationRecord
   validates :quantity, numericality: { greater_than: 0 }, if: :purchase?
   validates :occurred_on, presence: true
   validates :counted_quantity, numericality: { greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
+  validates_whole_quantity :quantity, :counted_quantity, if: -> { part&.piece? }
   validate :counted_quantity_changes_the_stock
   validate :occurred_on_not_in_future
   validates :intervention, presence: true, if: :consumption?
