@@ -24,6 +24,7 @@ Rails.application.routes.draw do
           resources :documents, only: :destroy
           resource :catalog_fitting, only: :create
           resource :replacement, only: %i[ new create ]
+          resources :parts, only: %i[ create destroy ]
         end
       end
       resources :maintenance_tasks, except: :destroy do
@@ -50,6 +51,7 @@ Rails.application.routes.draw do
   resources :parts do
     scope module: :parts do
       resources :stock_movements, only: %i[ new create destroy ]
+      resources :equipment_parts, only: %i[ create destroy ]
     end
   end
 

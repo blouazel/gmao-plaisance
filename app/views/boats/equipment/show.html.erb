@@ -115,6 +115,8 @@
   <% end %>
 </section>
 
+<%= render "boats/equipment/spare_parts", boat: @boat, equipment: @equipment %>
+
 <% if @equipment.children.any? %>
   <section class="section" aria-labelledby="children-title">
     <h2 id="children-title"><%= t(".children") %></h2>

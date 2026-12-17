@@ -62,9 +62,19 @@ class PartTest < ActiveSupport::TestCase
     part = parts(:impeller)
     maintenance_plans(:oil_change).plan_parts.create!(part: part, quantity: 1)
 
-    assert_difference -> { StockMovement.count } => -1, -> { PlanPart.count } => -1 do
+    assert_difference -> { StockMovement.count } => -1, -> { PlanPart.count } => -1, -> { EquipmentPart.count } => -1 do
       part.destroy!
     end
+  end
+
+  test "a part kept for the equipment of a boat cannot become another boat's own" do
+    part = parts(:oil_filter)
+    equipment(:port_engine).equipment_parts.create!(part: part)
+
+    assert_not part.update(boat: boats(:goeland))
+    assert part.errors.of_kind?(:boat, :used_elsewhere)
+    assert part.update(boat: boats(:alize))
+    assert part.update(boat: nil)
   end
 
   test "deleting a boat deletes its own parts" do

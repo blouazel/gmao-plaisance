@@ -73,6 +73,9 @@ fr:
       plan_part:
         one: "Pièce prévue"
         other: "Pièces prévues"
+      equipment_part:
+        one: "Pièce de rechange"
+        other: "Pièces de rechange"
       maintenance_task:
         one: "Tâche d'entretien"
         other: "Tâches d'entretien"
@@ -160,6 +163,13 @@ fr:
         new_part_name: "Nom de la nouvelle pièce"
         new_part_unit: "Unité"
         quantity: "Quantité"
+      equipment_part:
+        equipment: "Équipement"
+        equipment_id: "Équipement"
+        part: "Pièce"
+        part_id: "Pièce"
+        new_part_name: "Nom de la nouvelle pièce"
+        new_part_unit: "Unité"
       part:
         name: "Nom"
         reference: "Référence fabricant"
@@ -255,6 +265,14 @@ fr:
               taken: "existe déjà dans ce stock"
             boat:
               invalid: "n'est pas l'un de vos bateaux"
+              used_elsewhere: "ne peut pas changer : la pièce sert à des équipements d'un autre bateau, détachez-la d'abord"
+        equipment_part:
+          attributes:
+            part:
+              required: "à choisir dans le stock, ou nommez une nouvelle pièce"
+              invalid: "n'est pas utilisable sur ce bateau"
+            part_id:
+              taken: "est déjà rattachée à cet équipement"
         plan_part:
           attributes:
             part:
@@ -465,6 +483,13 @@ fr:
       details: "Fiche"
       edit: "Modifier la pièce"
       plans: "Prévue dans"
+      equipment: "Pièce de rechange de"
+      no_equipment: "Rattachée à aucun équipement."
+      equipment_hint: "Rattachez la pièce aux équipements qu'elle sert à entretenir ou à réparer : elle apparaîtra sur leur fiche."
+      equipment_id: "Équipement"
+      choose_equipment: "Choisir l'équipement…"
+      add_equipment: "Rattacher à l'équipement"
+      destroy_equipment: "Détacher de %{name}"
       movements: "Mouvements"
       no_movements: "Aucun mouvement pour l'instant."
       destroy_movement: "Supprimer ce mouvement"
@@ -477,7 +502,7 @@ fr:
       title: "Modifier la pièce"
       danger_zone: "Supprimer la pièce"
       destroy: "Supprimer cette pièce"
-      destroy_hint: "La retire aussi des plans d'entretien qui la prévoient. Impossible si une intervention l'a utilisée."
+      destroy_hint: "La retire aussi des plans d'entretien qui la prévoient et des équipements auxquels elle est rattachée. Impossible si une intervention l'a utilisée."
       destroy_confirm: "Supprimer %{name} du stock ?"
     form:
       name_placeholder: "Filtre à huile"
@@ -494,6 +519,12 @@ fr:
     destroy:
       success: "%{name} retirée du stock."
       used: "Cette pièce a été utilisée par des interventions : elle reste dans leur historique."
+    equipment_parts:
+      create:
+        success: "Pièce rattachée à %{name}."
+        no_equipment: "Choisissez l'équipement."
+      destroy:
+        success: "Pièce détachée de %{name}."
     stock_movements:
       new:
         title:
@@ -684,6 +715,20 @@ fr:
           orphaned_parts:
             one: "Cette pièce ne sert plus à aucun plan actif : %{names}. Vous pouvez l'ajuster ou la retirer du stock."
             other: "Ces pièces ne servent plus à aucun plan actif : %{names}. Vous pouvez les ajuster ou les retirer du stock."
+      spare_parts:
+        title: "Pièces de rechange"
+        empty: "Aucune pièce rattachée. Ajoutez par exemple « Filtre à gasoil » ou « Turbine de pompe à eau de mer »."
+        hint: "Avec les pièces prévues par ses plans d'entretien. Détacher une pièce la laisse dans le stock."
+        in_plans: "Prévue dans : %{plans}"
+        new_part: "Nouvelle pièce…"
+        part_placeholder: "Filtre à gasoil"
+        add: "Rattacher la pièce"
+        destroy: "Détacher %{name}"
+      parts:
+        create:
+          success: "Pièce rattachée : %{name}."
+        destroy:
+          success: "Pièce détachée : %{name}. Elle reste dans le stock."
       catalog_fittings:
         create:
           success:

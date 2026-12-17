@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -175,6 +175,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_190000) do
     t.check_constraint "category >= 0 AND category <= 13", name: "equipment_category_known"
     t.check_constraint "parent_id <> id", name: "equipment_not_own_parent"
     t.check_constraint "side = ANY (ARRAY[0, 1, 2])", name: "equipment_side_known"
+  end
+
+  create_table "equipment_parts", force: :cascade do |t|
+    t.bigint "equipment_id", null: false
+    t.bigint "part_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["equipment_id", "part_id"], name: "index_equipment_parts_on_equipment_id_and_part_id", unique: true
+    t.index ["part_id"], name: "index_equipment_parts_on_part_id"
   end
 
   create_table "equipment_replacements", force: :cascade do |t|
@@ -377,6 +386,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_190000) do
   add_foreign_key "equipment", "catalog_equipment_models", on_delete: :nullify
   add_foreign_key "equipment", "catalog_products", on_delete: :nullify
   add_foreign_key "equipment", "equipment", column: ["boat_id", "parent_id"], primary_key: ["boat_id", "id"], name: "fk_equipment_parent_same_boat"
+  add_foreign_key "equipment_parts", "equipment", on_delete: :cascade
+  add_foreign_key "equipment_parts", "parts", on_delete: :cascade
   add_foreign_key "equipment_replacements", "catalog_products", column: "previous_catalog_product_id", on_delete: :nullify
   add_foreign_key "equipment_replacements", "equipment", on_delete: :cascade
   add_foreign_key "equipment_replacements", "interventions", on_delete: :cascade
